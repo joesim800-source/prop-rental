@@ -436,6 +436,12 @@ label.f .req{color:var(--danger)}
 .inv-ph{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.inv-ph img{width:84px;height:60px;object-fit:cover;border-radius:6px}
 .b-toolbar{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:8px;padding-block:4px 6px}
 .vop-msg{margin-top:8px;border-left:3px solid var(--warn)}
+.so-tbl{width:100%;border-collapse:collapse;font-size:13px}.so-tbl th{text-align:left;font-weight:500;color:var(--muted);padding:4px 6px}.so-tbl td{padding:4px 6px;border-top:1px solid var(--line)}
+.so-ph{display:flex;flex-wrap:wrap;gap:8px}
+.so-phi{position:relative;width:84px;height:64px;padding:0;border:2px solid transparent;border-radius:8px;overflow:hidden;background:none;cursor:pointer;opacity:.55}
+.so-phi.on{border-color:var(--accent);opacity:1}.so-phi img{width:100%;height:100%;object-fit:cover;display:block}
+.so-phi b{position:absolute;top:3px;left:3px;background:var(--accent);color:var(--accent-ink);border-radius:9px;min-width:18px;height:18px;font-size:11px;line-height:18px;text-align:center}
+.so-review{color:var(--warn);background:var(--warn-soft)}.so-ready,.so-scheduled{color:var(--accent);background:var(--accent-soft)}.so-posted{color:var(--ok);background:var(--ok-soft)}
 </style>
 
 <header class="top"><div class="wrap">
@@ -664,7 +670,7 @@ function renderChrome(){
   document.documentElement.lang=lang==="zh"?"zh-CN":lang;
   $("#appName").textContent=t("app");$("#sub").textContent=t("sub");$("#addLbl").textContent=t("add");
   $("#addBtn").setAttribute("aria-label",t("add"));
-  const ph=tab==="bookings"?t("b").bsearch:tab==="viewings"?vt("tab")+"…":tab==="leads"?ldt("tab")+"…":tab==="reqs"?xt("rqTab")+"…":tab==="cobroke"?xt("cbTab")+"…":t("search");$("#q").placeholder=ph;
+  const ph=tab==="bookings"?t("b").bsearch:tab==="viewings"?vt("tab")+"…":tab==="leads"?ldt("tab")+"…":tab==="reqs"?xt("rqTab")+"…":tab==="cobroke"?xt("cbTab")+"…":tab==="social"?sot("tab")+"…":t("search");$("#q").placeholder=ph;
   $("#dealF").setAttribute("aria-label",t("deal"));$("#dealF").innerHTML=`<option value="">${esc(t("dealAll"))}</option>`+["rent","sale"].map(k=>`<option value="${k}" ${dealF===k?"selected":""}>${esc(t("dealOpts")[k])}</option>`).join("");
   $("#typeF").setAttribute("aria-label",t("cat"));$("#typeF").innerHTML=`<option value="">${esc(t("allTypes"))}</option>`+TYPE_GROUPS.map(([g])=>`<option value="${g}" ${typeF===g?"selected":""}>${esc(t("tg")[g])}</option>`).join("");$("#q").setAttribute("aria-label",ph);
   $("#langs").innerHTML=langButtons(lang,"data-lang");$("#langs").hidden=!on("langs");
@@ -676,7 +682,7 @@ function setLang(k){
   if(mode==="form")captureDraft();if(mode==="bform")captureBDraft();if(mode==="vform")captureVDraft();
   lang=k;try{localStorage.setItem("rlb-lang",k)}catch(_){}
   renderChrome();renderList();
-  if(mode==="detail")renderDetail();else if(mode==="form")renderForm();else if(mode==="share")renderShare();else if(mode==="bform")renderBookingForm();else if(mode==="bdetail")renderBooking();else if(mode==="agree")renderAgreement();else if(mode==="vform")renderViewingForm();else if(mode==="covers")renderCovers();else if(mode==="vdetail")renderViewing();else if(mode==="settings")renderSettings();else if(mode==="ldetail")renderLead();else if(mode==="cbdetail")renderCb();else if(mode==="rqdetail")renderRq();else if(mode==="aireply")renderAiReply();else if(mode==="inv")renderInv();else if(mode==="cbform"){cbCapture();renderCbForm()}else if(mode==="rqform"){rqCapture();renderRqForm()}
+  if(mode==="detail")renderDetail();else if(mode==="form")renderForm();else if(mode==="share")renderShare();else if(mode==="bform")renderBookingForm();else if(mode==="bdetail")renderBooking();else if(mode==="agree")renderAgreement();else if(mode==="vform")renderViewingForm();else if(mode==="covers")renderCovers();else if(mode==="vdetail")renderViewing();else if(mode==="settings")renderSettings();else if(mode==="ldetail")renderLead();else if(mode==="cbdetail")renderCb();else if(mode==="rqdetail")renderRq();else if(mode==="aireply")renderAiReply();else if(mode==="inv")renderInv();else if(mode==="social")renderSocialGen();else if(mode==="sodetail")renderSo();else if(mode==="cbform"){cbCapture();renderCbForm()}else if(mode==="rqform"){rqCapture();renderRqForm()}
 }
 
 /* ================= list ================= */
@@ -687,7 +693,7 @@ function filtered(){
 function renderList(){
   $("#renew").innerHTML=banners();
   const tb=t("b");
-  const TABS=[["listings",tb.tabL,listings.length,0],["leads",ldt("tab"),leads.length,leads.filter(ldDue).length,"leads"],["reqs",xt("rqTab"),reqs.filter(r=>r.status!=="closed").length,0,"reqs"],["viewings",vt("tab"),viewings.filter(vUpcoming).length,0,"viewings"],["bookings",tb.tabB,bookings.length,0,"bookings"],["cobroke",xt("cbTab"),cobroke.length,cobroke.filter(cbDue).length,"cobroke"]].filter(x=>!x[4]||on(x[4]));
+  const TABS=[["listings",tb.tabL,listings.length,0],["leads",ldt("tab"),leads.length,leads.filter(ldDue).length,"leads"],["reqs",xt("rqTab"),reqs.filter(r=>r.status!=="closed").length,0,"reqs"],["viewings",vt("tab"),viewings.filter(vUpcoming).length,0,"viewings"],["bookings",tb.tabB,bookings.length,0,"bookings"],["cobroke",xt("cbTab"),cobroke.length,cobroke.filter(cbDue).length,"cobroke"],["social",sot("tab"),social.length,social.filter(soDue).length,"social"]].filter(x=>!x[4]||on(x[4]));
   if(!TABS.some(x=>x[0]===tab))tab="listings";
   $("#tabs").innerHTML=TABS.map(([k,lab,n,d])=>`<button type="button" role="tab" data-tab="${k}" aria-selected="${tab===k}">${esc(lab)}${d?`<span class="tdot">${d}</span>`:`<b>${n}</b>`}</button>`).join("");
   $("#chips").hidden=$("#typeWrap").hidden=tab!=="listings";
@@ -696,6 +702,7 @@ function renderList(){
   if(tab==="leads")return renderLeads();
   if(tab==="reqs")return renderReqs();
   if(tab==="cobroke")return renderCobroke();
+  if(tab==="social")return renderSocialTab();
   const c={all:listings.length};for(const k in L.zh.st)c[k]=listings.filter(l=>l.status===k).length;
   $("#chips").innerHTML=[["all",t("all")],...Object.entries(t("st"))].map(([k,v])=>`<button type="button" class="chip" data-f="${k}" aria-pressed="${filter===k}">${esc(v)}<b>${c[k]}</b></button>`).join("");
   $("#addBtn").hidden=!canWrite||!db;
@@ -742,7 +749,7 @@ function renderDetail(){
       <div class="big-title">${esc(l.title||t("untitled"))}</div>
       <div class="addr">${(l.unitNo||l.address)?`<span title="${esc(t("addrPrivate"))}">${LOCK} ${esc([l.unitNo,l.address].filter(Boolean).join(", "))}</span>${l.area?" · ":""}`:""}${esc(l.area||"")}</div>
     </div>
-    ${on("share")||(on("viewings")&&canWrite&&l.status!=="sold")?`<div class="panel share-cta"><p>${esc(t("shareP"))}</p><div class="actions">${on("share")?`<button class="btn primary" type="button" data-act="share">${ICON_SHIELD}${t("share")}</button>`:""}${on("viewings")&&canWrite&&l.status!=="sold"?`<button class="btn" type="button" data-act="new-viewing">${vt("add")}</button>`:""}</div></div>`:""}
+    ${on("share")||on("social")||(on("viewings")&&canWrite&&l.status!=="sold")?`<div class="panel share-cta"><p>${esc(t("shareP"))}</p><div class="actions">${on("share")?`<button class="btn primary" type="button" data-act="share">${ICON_SHIELD}${t("share")}</button>`:""}${on("viewings")&&canWrite&&l.status!=="sold"?`<button class="btn" type="button" data-act="new-viewing">${vt("add")}</button>`:""}${on("social")&&canWrite?`<button class="btn" type="button" data-so="new:${esc(l.id)}">📣 ${esc(sot("btn"))}</button>`:""}</div></div>`:""}
     <div class="panel"><h3>${t("prop")}</h3><dl class="facts">${factsHTML(l)}</dl>${l.description?`<p class="desc" style="margin-top:14px">${esc(l.description)}</p>`:""}</div>
     <div class="panel private"><h3>${t("ownerInfo")} <span class="lock-tag">${LOCK}${t("internalOnly")}</span></h3>
       <div class="owner-card"><div class="avatar">${esc((o.name||"?").trim().charAt(0))}</div>
@@ -2460,6 +2467,7 @@ function renderSettings(){
       <p class="hint full" style="margin:0">${esc(S.remHint)}</p></div>`)}
     ${sec("tpl",S.tpl,`<p class="hint" style="margin:0 0 12px">${esc(S.tplHint)} {agent} {url} {deal}</p><div class="fields">${tpls}</div>`)}
     ${sec("ai",S.ai,`<div id="aiBox">${aiPanel()}</div>`)}
+    ${on("social")?sec("social",sot("set"),socialPanel()):""}
     ${sec("inv",yt("invDef"),`<p class="hint" style="margin:0 0 8px">${esc(yt("invDefHint"))}</p><textarea id="invDefTa" rows="8" ${dis}>${esc(invDefaults().join("\n"))}</textarea>`)}
     ${sec("agent",S.agent,`<div class="fields">${ag("agName")}${ag("agRen",'placeholder="PEA / REN"')}${ag("agBank",'placeholder="Maybank"')}${ag("agAcct",'inputmode="numeric"')}
       ${ag("feeM",'inputmode="decimal"')}${ag("sst",'inputmode="decimal"')}${ag("execDays",'inputmode="numeric"')}<p class="hint full" style="margin:0">${esc(S.agentHint)}</p></div>`)}
@@ -2853,7 +2861,7 @@ function extraBanner(){
   if(cd.length)h+=`<div class="renew fban"><h2>${esc(xt("cbDue"))} · ${cd.length}</h2>${cd.map(c=>`<div class="ren-row"><div class="ren-main"><b>${esc(c.title||cbSite(c.url))}</b><span>${esc([c.agentName,c.area].filter(Boolean).join(" · "))}</span></div><div class="actions"><a class="btn mini" href="${cbWa(c)}" target="_blank" rel="noopener" data-cb="sent:${esc(c.id)}">${esc(xt("cbWa"))}</a><button class="btn mini" type="button" data-cb="st:${esc(c.id)}:yes">${esc(xt("cbSt").yes)}</button><button class="btn mini" type="button" data-cb="st:${esc(c.id)}:no">${esc(xt("cbSt").no)}</button><button class="btn mini" type="button" data-cb="wait:${esc(c.id)}">${esc(xt("cbWait")(rem("cbDays")))}</button></div></div>`).join("")}</div>`;
   return h;
 }
-const banners=()=>followBanner()+extraBanner()+(on("viewings")?viewBanner():"")+(on("renewal")?renewBanner():"");
+const banners=()=>socialBanner()+followBanner()+extraBanner()+(on("viewings")?viewBanner():"")+(on("renewal")?renewBanner():"");
 
 
 /* ================= v6: WhatsApp app chooser, weather cover, several AI / chatbot connections ================= */
@@ -3465,9 +3473,203 @@ async function yAct(spec,el){
 document.addEventListener("click",e=>{const el=e.target.closest("[data-y]");if(!el)return;e.preventDefault();yAct(el.dataset.y,el)});
 
 document.addEventListener("click",e=>{const b=e.target.closest("[data-sl]");if(!b)return;e.preventDefault();const k=b.dataset.slang;sampleLang={app:lang,lg:b.dataset.sl,k};rerenderFor(k==="p"?"t":k)});
+
+/* ================= v9: social posting ================= */
+FEATS.push("social");
+const SPLAT=["xhs","fb","ig","threads","tiktok"];
+const SP_NAME={xhs:"小红书 RED",fb:"Facebook",ig:"Instagram",threads:"Threads",tiktok:"TikTok"};
+const SP_MAXPH={xhs:18,fb:10,ig:10,threads:10,tiktok:10};
+const SOC_DEF={plats:{xhs:{on:true,langs:["zh"]},fb:{on:true,langs:["en"]},ig:{on:true,langs:["en"]},threads:{on:false,langs:["en"]},tiktok:{on:false,langs:["en"]}},perDay:2,mix:"mix",times:"12:30, 20:30",daily:false,handle:"",notes:""};
+const socCfg=()=>{const c=appCfg.social||{};return {...SOC_DEF,...c,plats:Object.fromEntries(SPLAT.map(k=>[k,{...SOC_DEF.plats[k],...(c.plats||{})[k]}]))}};
+let social=[],soOpen=null,soGen=null,soConfirm=false;
+Object.assign(L.zh.S.f,{social:["社媒发布","房源帖和每日内容帖，小红书 / FB / IG / Threads / TikTok"]});
+Object.assign(L.ms.S.f,{social:["Siaran media sosial","Siaran rumah dan kandungan harian untuk RED / FB / IG / Threads / TikTok"]});
+Object.assign(L.en.S.f,{social:["Social posts","Listing posts and daily content for RED / FB / IG / Threads / TikTok"]});
+Object.assign(L.zh.S.secD,{social:"每个平台用什么语言、一天几篇、几点发"});Object.assign(L.ms.S.secD,{social:"Bahasa setiap platform, berapa siaran sehari, masa siaran"});Object.assign(L.en.S.secD,{social:"Language per platform, posts per day, posting times"});
+Object.assign(L.zh,{SO:{tab:"社媒",T:"社媒发布",btn:"社媒发布",set:"社媒设置",plat:"平台",lang:"语言",on:"用",perDay:"每天内容帖几篇",times:"发帖时间（用逗号分开）",mix:"内容主题",mixO:{mix:"小知识 + 新闻各半",tips:"只要小知识（看房、租房、买房）",news:"多一点新闻和政策"},daily:"每天早上自动准备内容帖（需审核）",handle:"你的名字 / 品牌（放在图卡上）",notes:"写文案的额外要求（可不填）",notesPh:"例：语气亲切；常提 Mont Kiara、Bangsar",setHint:"房源帖和每日内容帖都照这个表写。同一平台勾两种语言，就会各写一篇。",
+ gen:"AI 写文案",regen:"再写一次",writing:"AI 在写…",photos:"照片（勾选，按顺序；第一张是封面）",copyTxt:"复制文案",share:"分享照片到 app",saveCard:"保存图卡",sched:"排程时间",addQ:"加入待发",posted:"已发",markPosted:"标记已发",del:"删除",
+ st:{review:"待审核",ready:"可以发",scheduled:"已排程",posted:"已发"},cat:{listing:"房源",tip:"小知识",news:"新闻 / 政策"},qEmpty:"还没有社媒帖",qEmptyP:"在房源页按「社媒发布」，或在设置开启「每天自动准备内容帖」。",approve:"审核通过",due:"该发了",dueT:"社媒该发了",open:"打开",sources:"资料来源（发之前请点开核对）",
+ xhsTip:"小红书发帖时请勾选「AI 辅助创作」；不要在正文、图片或留言放电话、WhatsApp、微信。",shareTip:"手机分享照片时大部分 app 只收照片：先按「复制文案」，在 app 里贴上。",noAi:"还没设定 AI：请到设置 → AI 接口。",added:"已加入待发",saved:"已保存",title:"标题",body:"正文",tags:"标签",tipsNow:"现在写一篇小知识帖",saveEd:"保存修改",cardHint:"内容帖没有房源照片，用品牌图卡当配图。"}});
+Object.assign(L.ms,{SO:{tab:"Sosial",T:"Siaran media sosial",btn:"Siaran sosial",set:"Tetapan media sosial",plat:"Platform",lang:"Bahasa",on:"Guna",perDay:"Siaran kandungan sehari",times:"Masa siaran (pisah dengan koma)",mix:"Topik kandungan",mixO:{mix:"Separuh tip, separuh berita",tips:"Tip sahaja (lawatan, sewa, beli)",news:"Lebih banyak berita & polisi"},daily:"Sediakan siaran kandungan setiap pagi (perlu semakan)",handle:"Nama / jenama anda (pada kad gambar)",notes:"Arahan tambahan untuk teks (pilihan)",notesPh:"Cth: nada mesra; sebut Mont Kiara, Bangsar",setHint:"Siaran rumah dan kandungan harian ikut jadual ini. Tanda dua bahasa untuk satu platform = satu siaran bagi setiap bahasa.",
+ gen:"AI tulis teks",regen:"Tulis semula",writing:"AI sedang menulis…",photos:"Gambar (tanda ikut susunan; pertama = muka depan)",copyTxt:"Salin teks",share:"Kongsi gambar ke app",saveCard:"Simpan kad",sched:"Masa dijadualkan",addQ:"Tambah ke senarai",posted:"Sudah disiarkan",markPosted:"Tanda sudah disiar",del:"Padam",
+ st:{review:"Perlu semak",ready:"Sedia",scheduled:"Dijadualkan",posted:"Disiarkan"},cat:{listing:"Rumah",tip:"Tip",news:"Berita / polisi"},qEmpty:"Belum ada siaran",qEmptyP:"Tekan «Siaran sosial» di halaman rumah, atau hidupkan siaran harian dalam Tetapan.",approve:"Lulus semakan",due:"Masa siar",dueT:"Masa untuk siar",open:"Buka",sources:"Sumber (semak sebelum siar)",
+ xhsTip:"Semasa siar di RED, tanda «AI-assisted»; jangan letak telefon, WhatsApp atau WeChat dalam teks, gambar atau komen.",shareTip:"Kebanyakan app hanya terima gambar semasa kongsi: tekan «Salin teks» dahulu, kemudian tampal dalam app.",noAi:"AI belum ditetapkan: Tetapan → Sambungan AI.",added:"Ditambah ke senarai",saved:"Disimpan",title:"Tajuk",body:"Teks",tags:"Tag",tipsNow:"Tulis satu siaran tip sekarang",saveEd:"Simpan",cardHint:"Siaran kandungan tiada gambar rumah; kad jenama digunakan."}});
+Object.assign(L.en,{SO:{tab:"Social",T:"Social posts",btn:"Social post",set:"Social settings",plat:"Platform",lang:"Language",on:"Use",perDay:"Content posts per day",times:"Posting times (comma separated)",mix:"Content topics",mixO:{mix:"Half tips, half news",tips:"Tips only (viewing, renting, buying)",news:"More news & policy"},daily:"Prepare content posts every morning (needs review)",handle:"Your name / brand (on picture cards)",notes:"Extra writing instructions (optional)",notesPh:"e.g. friendly tone; mention Mont Kiara, Bangsar",setHint:"Listing posts and daily content follow this table. Tick two languages for one platform to get one post per language.",
+ gen:"AI: write copy",regen:"Write again",writing:"AI is writing…",photos:"Photos (tick in order; first = cover)",copyTxt:"Copy text",share:"Share photos to app",saveCard:"Save card",sched:"Scheduled time",addQ:"Add to queue",posted:"Posted",markPosted:"Mark as posted",del:"Delete",
+ st:{review:"To review",ready:"Ready",scheduled:"Scheduled",posted:"Posted"},cat:{listing:"Listing",tip:"Tip",news:"News / policy"},qEmpty:"No social posts yet",qEmptyP:"Tap «Social post» on a listing, or turn on daily content in Settings.",approve:"Approve",due:"Time to post",dueT:"Time to post",open:"Open",sources:"Sources (check before posting)",
+ xhsTip:"When posting on RED, tick «AI-assisted»; never put a phone, WhatsApp or WeChat in the text, pictures or comments.",shareTip:"Most apps only take the photos when sharing: tap «Copy text» first, then paste it in the app.",noAi:"AI is not set up: Settings → AI connection.",added:"Added to the queue",saved:"Saved",title:"Title",body:"Text",tags:"Tags",tipsNow:"Write a tip post now",saveEd:"Save changes",cardHint:"Content posts have no listing photos; a brand card is used."}});
+const sot=k=>t("SO")[k];
+const LNAME={zh:"中文",ms:"Bahasa Melayu",en:"English"};
+
+/* settings section */
+function socialPanel(){
+  const c=socCfg(),S=t("SO"),dis=canWrite?"":"disabled";
+  const rows=SPLAT.map(p=>`<tr><td><label class="check"><input type="checkbox" data-socon="${p}" ${c.plats[p].on?"checked":""} ${dis}>${esc(SP_NAME[p])}</label></td>${LANG_ORDER.map(lg=>`<td><label class="check"><input type="checkbox" data-soclang="${p}:${lg}" ${c.plats[p].langs.includes(lg)?"checked":""} ${dis}>${esc(L[lg].short)}</label></td>`).join("")}</tr>`).join("");
+  return `<p class="hint" style="margin:0 0 8px">${esc(S.setHint)}</p><table class="so-tbl"><tr><th>${esc(S.plat)}</th>${LANG_ORDER.map(lg=>`<th>${esc(LNAME[lg])}</th>`).join("")}</tr>${rows}</table>
+   <div class="fields" style="margin-top:12px"><label class="f">${esc(S.perDay)}<input type="number" min="0" max="10" data-socf="perDay" value="${esc(c.perDay)}" ${dis}></label><label class="f">${esc(S.times)}<input data-socf="times" value="${esc(c.times)}" ${dis}></label>
+   <label class="f full">${esc(S.mix)}<select data-socf="mix" ${dis}>${Object.entries(S.mixO).map(([k,v])=>`<option value="${k}" ${c.mix===k?"selected":""}>${esc(v)}</option>`).join("")}</select></label>
+   <label class="check full"><input type="checkbox" data-socf="daily" ${c.daily?"checked":""} ${dis}>${esc(S.daily)}</label>
+   <label class="f">${esc(S.handle)}<input data-socf="handle" value="${esc(c.handle)}" ${dis}></label><label class="f full">${esc(S.notes)}<textarea data-socf="notes" rows="2" placeholder="${esc(S.notesPh)}" ${dis}>${esc(c.notes)}</textarea></label></div>`;
+}
+document.addEventListener("change",e=>{
+  const d=e.target.dataset||{};if(!(d.socon||d.soclang||d.socf))return;
+  const c=socCfg();
+  if(d.socon)c.plats[d.socon].on=e.target.checked;
+  if(d.soclang){const [p,lg]=d.soclang.split(":"),a=new Set(c.plats[p].langs);e.target.checked?a.add(lg):a.delete(lg);c.plats[p].langs=LANG_ORDER.filter(x=>a.has(x));if(!c.plats[p].langs.length){c.plats[p].langs=[lg];e.target.checked=true}}
+  if(d.socf)c[d.socf]=e.target.type==="checkbox"?e.target.checked:d.socf==="perDay"?Number(e.target.value)||0:e.target.value;
+  appCfg.social=c;saveApp();
+});
+
+/* AI copy */
+const SP_RULES={
+ xhs:`Xiaohongshu (RED) note. Title max 20 characters with 1-2 emoji. Body 250-600 characters, short paragraphs, emoji bullet points, friendly first-person sharing tone, not a hard sell. End with 5-8 hashtags. STRICT RED RULES: no phone numbers, WhatsApp, WeChat, links, QR codes, or hints like "加我"/"联系我"/homophones of contact info; at most say "感兴趣可以私信" (DM me). No absolute or exaggerated words (最, 第一, 唯一, 顶级, 100%, 绝对, 保证). No fake urgency. Write each note differently from a template.`,
+ fb:`Facebook Page post. 80-200 words. Hook in the first line, key facts as short bullet lines with emoji, a clear call to action to comment or message the page. 3-5 hashtags at the end.`,
+ ig:`Instagram caption. Strong first line, 60-150 words with line breaks, a call to action to DM, then 5-8 relevant hashtags at the end.`,
+ threads:`Threads post. Under 450 characters, conversational, one short call to action, at most 1 hashtag.`,
+ tiktok:`TikTok photo-post caption. Under 150 characters plus 3-5 hashtags. Also give a 4-scene "script" in the same language describing what each photo slide should show, for the user to follow.`};
+async function soWrite({platform,lang,cat,listing,topic}){
+  const c=socCfg(),facts=listing?buildMsg(listing,"en",false,false):"";
+  const prompt=`You write social media posts for a Malaysian property agent${c.handle?` (${c.handle})`:""}.
+Platform rules: ${SP_RULES[platform]}
+Write in ${LNAME[lang]}${lang==="zh"?" (Simplified Chinese)":""}.
+${cat==="listing"?`This post promotes a property listing. Use ONLY these facts (safe to share). Never mention a unit number, exact street address, the owner's name or phone, or anything not listed:\n"""${facts}"""`:`This is a ${cat==="news"?"Malaysian property news / policy explainer":"practical tip"} post about: ${topic||"a useful tip for people renting or buying property in Malaysia (e.g. viewing checklist, deposits, tenancy agreement, stamp duty, moving in)"}. Only state facts you are sure are correct and current; if unsure, keep it general. No contact details.`}
+${c.notes?`Extra instructions from the agent: ${c.notes}`:""}
+Return JSON only: {"title": "...", "body": "...", "tags": ["#..."]${platform==="tiktok"?`, "script": "..."`:""}}`;
+  const r=await aiJSON(prompt);if(!r||!r.body)throw new Error("empty");
+  const tags=(Array.isArray(r.tags)?r.tags:String(r.tags||"").split(/\s+/)).map(s=>String(s).trim()).filter(Boolean).map(s=>s.startsWith("#")?s:"#"+s);
+  return {title:String(r.title||"").trim(),body:String(r.body||"").trim()+(r.script?`\n\n🎬 ${r.script}`:""),tags};
+}
+const soText=p=>[p.title,p.body,(p.tags||[]).join(" ")].filter(Boolean).join("\n\n");
+
+/* listing → social sheet */
+function openSocial(listingId){const l=listings.find(x=>x.id===listingId);if(!l)return;
+  const c=socCfg(),jobs=[];for(const p of SPLAT)if(c.plats[p].on)for(const lg of c.plats[p].langs)jobs.push({platform:p,lang:lg,title:"",body:"",tags:[],busy:false,err:""});
+  soGen={listingId,jobs,photos:(l.photos||[]).slice(0,9),at:""};mode="social";renderSocialGen()}
+function renderSocialGen(){
+  const l=listings.find(x=>x.id===soGen.listingId);if(!l)return closeSheet();const S=t("SO"),ph=l.photos||[];
+  const job=(j,i)=>`<div class="panel so-job"><h3>${esc(SP_NAME[j.platform])} · ${esc(LNAME[j.lang])}</h3>
+    ${j.body?`<label class="f">${esc(S.title)}<input data-soj="${i}:title" value="${esc(j.title)}"></label><label class="f" style="margin-top:8px">${esc(S.body)}<textarea data-soj="${i}:body" rows="8">${esc(j.body)}</textarea></label><label class="f" style="margin-top:8px">${esc(S.tags)}<input data-soj="${i}:tags" value="${esc(j.tags.join(" "))}"></label>`:""}
+    ${j.err?`<p class="err">${esc(j.err)}</p>`:""}
+    <div class="actions" style="margin-top:10px"><button class="btn ${j.body?"":"primary"}" type="button" data-so="gen:${i}" ${j.busy?"disabled":""}>${esc(j.busy?S.writing:j.body?S.regen:S.gen)}</button>${j.body?`<button class="btn" type="button" data-so="copyj:${i}">${esc(S.copyTxt)}</button><button class="btn" type="button" data-so="sharej:${i}">${esc(S.share)}</button><button class="btn" type="button" data-so="queue:${i}">${esc(S.addQ)}</button>`:""}</div>
+    ${j.platform==="xhs"&&j.body?`<p class="hint">${esc(S.xhsTip)}</p>`:""}</div>`;
+  $("#sheet").innerHTML=`<div class="sheet-bar"><div class="wrap"><button class="btn ghost" type="button" data-so="back:">‹ ${t("back")}</button><h2>${esc(S.T)} · ${esc(l.title||"")}</h2></div></div>
+  <div class="wrap sheet-main">
+    ${aiReady()?"":`<div class="notice">${esc(S.noAi)}</div>`}
+    <div class="panel"><h3>${esc(S.photos)}</h3>${ph.length?`<div class="so-ph">${ph.map(id=>{const k=soGen.photos.indexOf(id);return `<button type="button" class="so-phi${k>=0?" on":""}" data-so="ph:${esc(id)}"><img src="${img(id)}" alt="">${k>=0?`<b>${k+1}</b>`:""}</button>`}).join("")}</div>`:`<p class="hint" style="margin:0">—</p>`}
+      <label class="f" style="margin-top:10px">${esc(S.sched)}<input type="datetime-local" id="soAt" value="${esc(soGen.at)}"></label><p class="hint">${esc(S.shareTip)}</p></div>
+    ${soGen.jobs.map(job).join("")}
+  </div>`;
+  showSheet();
+  $("#soAt").addEventListener("change",e=>soGen.at=e.target.value);
+}
+document.addEventListener("input",e=>{const d=e.target.dataset?.soj;if(!d||!soGen)return;const [i,k]=d.split(":"),j=soGen.jobs[+i];if(!j)return;j[k]=k==="tags"?e.target.value.split(/\s+/).filter(Boolean):e.target.value});
+async function soGenJob(i){
+  const j=soGen.jobs[i],l=listings.find(x=>x.id===soGen.listingId);if(!j||!l)return;
+  j.busy=true;j.err="";renderSocialGen();
+  try{Object.assign(j,await soWrite({platform:j.platform,lang:j.lang,cat:"listing",listing:l}))}catch(e){j.err=e?.code==="no_ai"?sot("noAi"):xt("aiErr")}
+  j.busy=false;if(mode==="social")renderSocialGen();
+}
+
+/* sharing */
+async function soShare(text,photoIds,cardPost){
+  try{await navigator.clipboard.writeText(text)}catch(_){}
+  let files=[];
+  try{
+    if(cardPost){const b=await soCardBlob(cardPost);files=[new File([b],"post.jpg",{type:"image/jpeg"})]}
+    else for(const id of photoIds){const r=await fetch(img(id));const b=await r.blob();files.push(new File([b],`photo-${files.length+1}.jpg`,{type:b.type||"image/jpeg"}))}
+  }catch(_){}
+  if(files.length&&navigator.canShare&&navigator.canShare({files})){try{await navigator.share({files});return}catch(e){if(e?.name==="AbortError")return}}
+  if(downloads)for(const f of files){try{await downloads.save({filename:f.name,data:f})}catch(e){if(e?.code==="declined")break}}
+  toast(sot("shareTip"));
+}
+function wrapLines(ctx,text,maxW){const out=[];let line="";for(const ch of String(text)){const tst=line+ch;if(ctx.measureText(tst).width>maxW&&line){out.push(line);line=ch.trim()?ch:""}else line=tst}if(line)out.push(line);return out}
+async function soCardBlob(p){
+  const c=document.createElement("canvas");c.width=1080;c.height=1350;const x=c.getContext("2d");
+  const g=x.createLinearGradient(0,0,1080,1350);g.addColorStop(0,"#0F4D3E");g.addColorStop(1,"#04150F");x.fillStyle=g;x.fillRect(0,0,1080,1350);
+  x.strokeStyle="#7EE0BF";x.lineWidth=22;x.lineCap="round";x.lineJoin="round";x.beginPath();x.moveTo(120,250);x.lineTo(260,130);x.lineTo(400,250);x.stroke();
+  x.strokeStyle="#4DB596";x.lineWidth=13;x.beginPath();x.moveTo(170,250);x.lineTo(260,170);x.lineTo(350,250);x.stroke();
+  x.fillStyle="#7EE0BF";x.font="600 40px 'Noto Sans SC','PingFang SC',Arial,sans-serif";x.fillText((t("SO").cat[p.cat]||"").toUpperCase(),120,340);
+  x.fillStyle="#fff";x.font="700 84px 'Noto Sans SC','PingFang SC',Arial,sans-serif";const ls=wrapLines(x,p.title||"",840).slice(0,6);ls.forEach((ln,i)=>x.fillText(ln,120,470+i*108));
+  x.fillStyle="rgba(255,255,255,.75)";x.font="400 40px 'Noto Sans SC','PingFang SC',Arial,sans-serif";const sub=wrapLines(x,String(p.body||"").replace(/\s+/g," ").slice(0,90)+"…",840).slice(0,3);sub.forEach((ln,i)=>x.fillText(ln,120,470+ls.length*108+50+i*56));
+  const h=socCfg().handle;if(h){x.fillStyle="#7EE0BF";x.font="600 38px Arial,sans-serif";x.fillText(h,120,1250)}
+  return await new Promise(r=>c.toBlob(r,"image/jpeg",.9));
+}
+
+/* queue */
+const soDue=p=>p.status==="scheduled"&&p.at&&Date.now()>=p.at;
+async function soAdd(i){
+  const j=soGen.jobs[i],l=listings.find(x=>x.id===soGen.listingId);if(!j?.body)return;
+  const at=soGen.at?new Date(soGen.at).getTime():"";
+  try{await db.collection("social").doc().set({cat:"listing",listingId:l.id,listingTitle:l.title||"",platform:j.platform,lang:j.lang,title:j.title,body:j.body,tags:j.tags,photos:soGen.photos.slice(0,SP_MAXPH[j.platform]),status:at?"scheduled":"ready",at,postedAt:"",sources:[],createdAt:Date.now()});toast(sot("added"))}catch(e){toast(t("eSave"))}
+}
+function soRow(p){const due=soDue(p);return `<button type="button" class="brow brow-open" data-so="open:${esc(p.id)}" style="border:1px solid ${due?"var(--warn)":"var(--line)"}"><div class="brow-main"><b>${esc(p.title||String(p.body||"").slice(0,40))}</b><span>${esc(SP_NAME[p.platform]||p.platform)} · ${esc(LNAME[p.lang]||"")} · ${esc(sot("cat")[p.cat]||"")}${p.listingTitle?" · "+esc(p.listingTitle):""}</span></div><div class="brow-side"><span class="pill so-${esc(p.status)}">${esc(due?sot("due"):sot("st")[p.status]||"")}</span>${p.at?`<span class="num">${esc(whenMs(p.at))}</span>`:""}</div></button>`}
+function renderSocialTab(){
+  const el=$("#list");if(!db){el.innerHTML=`<div class="empty"><h2>${t("noDbT")}</h2></div>`;return}
+  const S=t("SO"),tb=canWrite?`<div class="b-toolbar"><button class="btn" type="button" data-so="tipnow:">${esc(S.tipsNow)}</button></div>`:"";
+  if(!social.length){el.innerHTML=tb+`<div class="empty"><div class="ico">${ICON_HOUSE}</div><h2>${esc(S.qEmpty)}</h2><p>${esc(S.qEmptyP)}</p></div>`;return}
+  const s=q.trim().toLowerCase(),it=social.filter(p=>!s||[p.title,p.body,p.listingTitle,p.platform].join(" ").toLowerCase().includes(s));
+  const g=(h,a)=>a.length?`<h3 class="vh">${esc(h)} · ${a.length}</h3><div class="blist" style="padding:4px 0 8px">${a.map(soRow).join("")}</div>`:"";
+  const due=it.filter(soDue),rev=it.filter(p=>p.status==="review"),rd=it.filter(p=>!soDue(p)&&(p.status==="ready"||p.status==="scheduled")).sort((a,b)=>(a.at||9e15)-(b.at||9e15)),done=it.filter(p=>p.status==="posted").slice(0,30);
+  el.innerHTML=tb+g(S.due,due)+g(S.st.review,rev)+g(S.st.scheduled+" / "+S.st.ready,rd)+g(S.st.posted,done);
+}
+function openSo(id){soOpen=id;mode="sodetail";soConfirm=false;renderSo()}
+function renderSo(){
+  const p=social.find(x=>x.id===soOpen);if(!p)return closeSheet();const S=t("SO"),dis=canWrite?"":"disabled";
+  $("#sheet").innerHTML=`<div class="sheet-bar"><div class="wrap"><button class="btn ghost" type="button" data-act="close">‹ ${t("back")}</button><h2>${esc(SP_NAME[p.platform]||"")} · ${esc(LNAME[p.lang]||"")}</h2></div></div>
+  <div class="wrap sheet-main">
+    <div class="panel"><div class="head-row"><span class="pill so-${esc(p.status)}">${esc(soDue(p)?S.due:S.st[p.status]||"")}</span><span class="pill">${esc(S.cat[p.cat]||"")}</span>${p.listingTitle?`<span class="ref-badge">${esc(p.listingTitle)}</span>`:""}</div>
+      <label class="f" style="margin-top:10px">${esc(S.title)}<input id="so_title" value="${esc(p.title||"")}" ${dis}></label>
+      <label class="f" style="margin-top:8px">${esc(S.body)}<textarea id="so_body" rows="10" ${dis}>${esc(p.body||"")}</textarea></label>
+      <label class="f" style="margin-top:8px">${esc(S.tags)}<input id="so_tags" value="${esc((p.tags||[]).join(" "))}" ${dis}></label>
+      ${(p.photos||[]).length?`<div class="so-ph" style="margin-top:10px">${p.photos.map(id=>`<span class="so-phi on"><img src="${img(id)}" alt=""></span>`).join("")}</div>`:`<p class="hint">${esc(S.cardHint)}</p>`}
+      ${(p.sources||[]).length?`<p class="hint" style="margin-top:10px">${esc(S.sources)}</p><ul class="ld-hist">${p.sources.map(s=>`<li><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.title||s.url)}</a></li>`).join("")}</ul>`:""}
+      <label class="f" style="margin-top:10px">${esc(S.sched)}<input type="datetime-local" id="so_at" value="${p.at?esc(localDT(p.at)):""}" ${dis}></label>
+      ${p.platform==="xhs"?`<p class="hint">${esc(S.xhsTip)}</p>`:""}
+      <div class="actions" style="margin-top:12px"><button class="btn primary" type="button" data-so="copyp:${esc(p.id)}">${esc(S.copyTxt)}</button><button class="btn" type="button" data-so="sharep:${esc(p.id)}">${esc(S.share)}</button>${(p.photos||[]).length?"":`<button class="btn" type="button" data-so="card:${esc(p.id)}">${esc(S.saveCard)}</button>`}</div>
+      ${canWrite?`<div class="actions" style="margin-top:10px"><button class="btn" type="button" data-so="savep:${esc(p.id)}">${esc(S.saveEd)}</button>${p.status==="review"?`<button class="btn" type="button" data-so="approve:${esc(p.id)}">${esc(S.approve)}</button>`:""}${p.status!=="posted"?`<button class="btn" type="button" data-so="posted:${esc(p.id)}">✓ ${esc(S.markPosted)}</button>`:""}<button class="btn danger" type="button" data-so="del:${esc(p.id)}">${esc(S.del)}</button></div>`:""}
+      <p class="hint">${esc(S.shareTip)}</p></div>
+  </div>`;
+  showSheet();
+}
+function soReadForm(){const g=id=>document.getElementById(id)?.value??"";const at=g("so_at");return {title:g("so_title").trim(),body:g("so_body").trim(),tags:g("so_tags").split(/\s+/).filter(Boolean),at:at?new Date(at).getTime():""}}
+async function soUpd(id,u){try{await db.collection("social").doc(id).update({...u,updatedAt:Date.now()})}catch(e){toast(t("eSave"))}}
+async function soTipNow(){
+  const c=socCfg(),jobs=[];for(const p of SPLAT)if(c.plats[p].on)for(const lg of c.plats[p].langs)jobs.push([p,lg]);
+  if(!jobs.length)return;if(!aiReady())return toast(sot("noAi"));toast(sot("writing"));
+  const grp=Date.now().toString(36);
+  for(const [p,lg] of jobs){try{const r=await soWrite({platform:p,lang:lg,cat:"tip"});await db.collection("social").doc().set({cat:"tip",grp,platform:p,lang:lg,...r,photos:[],status:"ready",at:"",postedAt:"",sources:[],createdAt:Date.now()})}catch(e){toast(xt("aiErr"));break}}
+}
+function socialBanner(){
+  if(!db||!on("social"))return"";const due=social.filter(soDue);if(!due.length)return"";
+  return `<div class="renew fban"><h2>${esc(sot("dueT"))} · ${due.length}</h2>${due.map(p=>`<div class="ren-row"><div class="ren-main"><b>${esc(SP_NAME[p.platform])} · ${esc(p.title||"")}</b><span>${esc(whenMs(p.at))}${p.listingTitle?" · "+esc(p.listingTitle):""}</span></div><div class="actions"><button class="btn mini primary" type="button" data-so="open:${esc(p.id)}">${esc(sot("open"))}</button></div></div>`).join("")}</div>`;
+}
+async function soAct(spec,el){
+  const [a,x]=spec.split(/:(.*)/s);
+  const p=social.find(z=>z.id===x);
+  switch(a){
+    case "back":soGen=null;return openDetail(openId);
+    case "gen":return soGenJob(+x);
+    case "copyj":return copyText(soText(soGen.jobs[+x]),null);
+    case "sharej":{const j=soGen.jobs[+x];return soShare(soText(j),soGen.photos.slice(0,SP_MAXPH[j.platform]))}
+    case "queue":return soAdd(+x);
+    case "ph":{const i=soGen.photos.indexOf(x);if(i>=0)soGen.photos.splice(i,1);else soGen.photos.push(x);return renderSocialGen()}
+    case "open":return openSo(x);
+    case "copyp":return copyText(soText({...p,...soReadForm()}),null);
+    case "sharep":return soShare(soText({...p,...soReadForm()}),p.photos||[],(p.photos||[]).length?null:{...p,...soReadForm()});
+    case "card":{try{const b=await soCardBlob({...p,...soReadForm()});await downloads?.save({filename:"post.jpg",data:b})}catch(e){}return}
+    case "savep":{const f=soReadForm();await soUpd(x,{...f,status:p.status==="posted"?"posted":p.status==="review"?"review":f.at?"scheduled":"ready"});return toast(sot("saved"))}
+    case "approve":{const f=soReadForm();return soUpd(x,{...f,status:f.at?"scheduled":"ready"})}
+    case "posted":return soUpd(x,{status:"posted",postedAt:Date.now()});
+    case "del":if(!soConfirm){soConfirm=true;el.textContent="?";return}try{await db.collection("social").doc(x).delete();closeSheet()}catch(e){toast(t("delFail"))}return;
+    case "tipnow":return soTipNow();
+    case "new":return openSocial(x);
+  }
+}
+document.addEventListener("click",e=>{const el=e.target.closest("[data-so]");if(!el)return;e.preventDefault();soAct(el.dataset.so,el)});
+
 /* ================= sheet plumbing ================= */
 function showSheet(){const s=$("#sheet");if(s.hidden){s.hidden=false;s.scrollTop=0;s.dataset.m=mode||"";document.body.style.overflow="hidden"}else if(s.dataset.m!==(mode||"")){s.dataset.m=mode||"";s.scrollTop=0;s.classList.remove("swap");void s.offsetWidth;s.classList.add("swap")}}
-function closeSheet(){const s=$("#sheet");if(!s.hidden&&s.innerHTML&&!matchMedia("(prefers-reduced-motion: reduce)").matches){const g=s.cloneNode(true);g.removeAttribute("id");g.classList.add("sheet-out");g.querySelectorAll("[id]").forEach(x=>x.removeAttribute("id"));document.body.appendChild(g);g.scrollTop=s.scrollTop;setTimeout(()=>g.remove(),240)}s.hidden=true;s.dataset.m="";s.classList.remove("swap");s.innerHTML="";document.body.style.overflow="";openId=null;mode=null;share=null;bOpen=null;bform=null;agree=null;vOpen=null;vform=null;ldOpen=null;cbOpen=null;cbForm=null;rqOpen=null;rqForm=null;if(air?.busy==="mic"){try{dict?.stop()}catch(_){}try{recog?.stop()}catch(_){}}air=null;invSt=null;icClose();closeSigPad()}
+function closeSheet(){const s=$("#sheet");if(!s.hidden&&s.innerHTML&&!matchMedia("(prefers-reduced-motion: reduce)").matches){const g=s.cloneNode(true);g.removeAttribute("id");g.classList.add("sheet-out");g.querySelectorAll("[id]").forEach(x=>x.removeAttribute("id"));document.body.appendChild(g);g.scrollTop=s.scrollTop;setTimeout(()=>g.remove(),240)}s.hidden=true;s.dataset.m="";s.classList.remove("swap");s.innerHTML="";document.body.style.overflow="";openId=null;mode=null;share=null;bOpen=null;bform=null;agree=null;vOpen=null;vform=null;ldOpen=null;cbOpen=null;cbForm=null;rqOpen=null;rqForm=null;if(air?.busy==="mic"){try{dict?.stop()}catch(_){}try{recog?.stop()}catch(_){}}air=null;invSt=null;soGen=null;soOpen=null;icClose();closeSigPad()}
 
 async function copyText(text,fallbackEl){
   try{await navigator.clipboard.writeText(text);toast(t("copied"))}
@@ -3599,6 +3801,7 @@ setInterval(()=>{if(!db)return;$("#renew").innerHTML=banners();if(!mode&&(tab===
   loadApp();
   c.use("dictation").then(d=>{dict=d;bindDict()}).catch(()=>{});
   db.collection("cobroke").orderBy("createdAt","desc").onSnapshot(snap=>{cobroke=snap.docs.map(x=>({id:x.id,...x.data()}));renderList();if(mode==="cbdetail")renderCb();else if(mode==="rqdetail")renderRq()},()=>{});
+  db.collection("social").orderBy("createdAt","desc").onSnapshot(snap=>{social=snap.docs.map(x=>({id:x.id,...x.data()}));renderList();if(mode==="sodetail"&&!document.activeElement?.closest?.("#sheet"))renderSo()},()=>{});
   db.collection("reqs").orderBy("createdAt","desc").onSnapshot(snap=>{reqs=snap.docs.map(x=>({id:x.id,...x.data()}));renderList();if(mode==="rqdetail")renderRq()},()=>{});
   db.collection("leads").orderBy("createdAt","desc").onSnapshot(snap=>{
     leads=snap.docs.map(x=>({id:x.id,...x.data()}));
