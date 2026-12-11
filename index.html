@@ -296,7 +296,7 @@ label.f .req{color:var(--danger)}
 .chip{color:var(--ink);transition:background-color .16s,color .16s,border-color .16s}
 .chip[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
 .chip:active{transform:scale(.96)}
-.tabs{gap:6px;border-bottom:0;overflow-x:auto;scrollbar-width:none;padding:2px 0}
+.tabs{gap:6px;border-bottom:0;overflow:visible;flex-wrap:wrap;scrollbar-width:none;padding:2px 0}
 .tabs::-webkit-scrollbar,.chips::-webkit-scrollbar{display:none}
 .tabs button{flex:none;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:7px 14px;margin:0;transition:background-color .16s,color .16s,border-color .16s}
 .tabs button[aria-selected="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
