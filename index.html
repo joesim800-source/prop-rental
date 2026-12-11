@@ -432,7 +432,7 @@ label.f .req{color:var(--danger)}
 .inv-f{display:grid;grid-template-columns:70px 120px 1fr;gap:8px}.inv-f label{display:flex;flex-direction:column;font-size:12px;color:var(--muted);gap:3px;min-width:0}
 @media (max-width:480px){.inv-f{grid-template-columns:70px 1fr}.inv-note{grid-column:1/-1}}
 .inv-ph{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.inv-ph img{width:84px;height:60px;object-fit:cover;border-radius:6px}
-.b-toolbar{display:flex;justify-content:flex-end;gap:8px;padding-block:4px 6px}
+.b-toolbar{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:8px;padding-block:4px 6px}
 .vop-msg{margin-top:8px;border-left:3px solid var(--warn)}
 </style>
 
@@ -1848,7 +1848,7 @@ function bRow(b,showListing=true){
 function renderBookings(){
   const el=$("#list");
   if(!db){el.innerHTML=`<div class="empty"><h2>${t("noDbT")}</h2><p>${t("noDbP")}</p></div>`;return}
-  const tb=canWrite?`<div class="b-toolbar"><button class="btn" type="button" data-y="newta:">${esc(yt("taOnly"))}</button></div>`:"";
+  const tb=canWrite?`<div class="b-toolbar"><button class="btn" type="button" data-y="newbf:">${esc(yt("bfOnly"))}</button><button class="btn" type="button" data-y="newta:">${esc(yt("taOnly"))}</button></div>`:"";
   if(!bookings.length){el.innerHTML=tb+`<div class="empty"><div class="ico">${ICON_HOUSE}</div><h2>${bt("emptyT")}</h2><p>${esc(bt("emptyP"))}</p></div>`;return}
   const s=q.trim().toLowerCase();
   const items=bookings.filter(b=>(!bStage||(bStage==="overdue"?isOverdue(b):stageOf(b)===bStage))).filter(b=>!s||[b.no,b.listingTitle,b.listingRef,b.tenant?.name,b.tenant?.company,b.tenant?.ic,b.tenant?.phone,b.landlord?.name].join(" ").toLowerCase().includes(s));
@@ -1867,12 +1867,13 @@ const AG=["agBank","agAcct","agName","agRen","feeM","sst","execDays"];
 const BF=["no","date","status","start","termY","optY","rent","earnM","bookingFee","earnBy","earnDate","keysDate","secM","secDep","utilM","utilDep","advM","advance","fees","disb","accDep","payMethod",
   "execDays","interest","feeM","sst","feeAmt","agBank","agAcct","agName","agRen",
   "l_type","l_company","l_reg","l_desig","l_name","l_ic","l_phone","l_email","l_address","l_bank","l_acct","l_wName","l_wIc",
-  "t_type","t_company","t_reg","t_desig","t_name","t_ic","t_nat","t_phone","t_email","t_job","t_address","t_occ","t_emName","t_emPhone","remarks","kind","p_title","p_unit","p_addr","price"];
+  "t_type","t_company","t_reg","t_desig","t_name","t_ic","t_nat","t_phone","t_email","t_job","t_address","t_occ","t_emName","t_emPhone","remarks","kind","p_title","p_unit","p_addr","price","cbName","cbPhone","solo"];
 function bFlat(b){const o={};for(const k of BF){if(k.startsWith("l_"))o[k]=b.landlord?.[k.slice(2)]??"";else if(k.startsWith("t_"))o[k]=b.tenant?.[k.slice(2)]??"";else o[k]=b[k]??""}if(!has(o.termY))o.termY=yrsOf(b);if(!o.l_type)o.l_type=isCo(b.landlord)?"company":"ind";if(!o.t_type)o.t_type=isCo(b.tenant)?"company":"ind";return o}
 function openBookingForm(editId,opts){
+  const SOLO=!!(opts&&(opts.kind==="ta"||opts.solo));
   let base;
   if(editId){base=bFlat(bookings.find(b=>b.id===editId)||{})}
-  else{const l=listings.find(x=>x.id===openId)||{},rent=num(l.rent),o=l.owner||{};
+  else{const l=SOLO?{}:(listings.find(x=>x.id===openId)||{}),rent=num(l.rent),o=l.owner||{};
     const feeM=has(agentPrefs.feeM)?agentPrefs.feeM:1,sst=has(agentPrefs.sst)?agentPrefs.sst:8;
     base={no:newBookingNo(),date:isoLocal(new Date()),status:"booked",start:"",termY:"",optY:"",rent:has(l.rent)?l.rent:"",
       earnM:1,bookingFee:rent||"",secM:2,secDep:rent?rent*2:"",utilM:0.5,utilDep:rent?r2(rent*0.5):"",fees:"",disb:"",accDep:"",advM:1,advance:rent||"",t_type:"ind",payMethod:"Bank Transfer",earnBy:"agent",earnDate:isoLocal(new Date()),keysDate:"",
@@ -1880,11 +1881,11 @@ function openBookingForm(editId,opts){
       agBank:agentPrefs.agBank||"",agAcct:agentPrefs.agAcct||"",agName:agentPrefs.agName||"",agRen:agentPrefs.agRen||"",
       l_type:isCo(o)?"company":"ind",l_company:o.company||"",l_reg:o.reg||"",l_desig:o.desig||"",l_name:o.name||"",l_phone:o.phone||"",l_email:o.email||"",l_ic:o.ic||"",l_address:o.address||""};
     for(const k of BF)if(!(k in base))base[k]="";
-    base.kind=opts?.kind||"rent";
+    base.kind=opts?.kind||"rent";base.solo=SOLO?"1":"";
     if(base.kind==="sale"){base.price=l.price||"";base.bookingFee="";base.t_type="ind"}
     if(base.kind==="ta"){for(const k of Object.keys(base))if(k.startsWith("l_"))base[k]=k==="l_type"?"ind":"";base.rent="";base.bookingFee="";base.secDep="";base.utilDep="";base.advance="";base.feeAmt=""}}
   if(!base.kind)base.kind="rent";
-  bform={editId:editId||null,listingId:editId?(bookings.find(b=>b.id===editId)||{}).listingId:(opts?.kind==="ta"?null:openId),base,draft:null,markRented:!editId};
+  bform={editId:editId||null,listingId:editId?(bookings.find(b=>b.id===editId)||{}).listingId:(SOLO?null:openId),base,draft:null,markRented:!editId};
   mode="bform";renderBookingForm();
 }
 const bval=k=>bform.draft&&k in bform.draft?bform.draft[k]:(bform.base[k]??"");
@@ -1898,7 +1899,7 @@ function renderBookingForm(){
   const ta=(k,lab)=>`<label class="f full">${esc(lab)}<textarea id="b_${k}">${esc(bval(k))}</textarea></label>`;
   const pms=["Bank Transfer","Online Transfer","Cheque","Cash"];
   const K=bval("kind")||"rent",SALE=K==="sale";
-  $("#sheet").innerHTML=`<div class="sheet-bar"><div class="wrap"><button class="btn ghost" type="button" data-act="cancel-bform">${t("cancel")}</button><h2>${SALE?esc(yt("saleT")):K==="ta"?esc(yt("taOnlyT")):bform.editId?bt("editT"):bt("formT")}</h2></div></div>
+  $("#sheet").innerHTML=`<div class="sheet-bar"><div class="wrap"><button class="btn ghost" type="button" data-act="cancel-bform">${t("cancel")}</button><h2>${SALE?esc(yt("saleT")):K==="ta"?esc(yt("taOnlyT")):!bform.editId&&!bform.listingId?esc(yt("bfOnlyT")):bform.editId?bt("editT"):bt("formT")}</h2></div></div>
   <form id="bf" novalidate><input type="hidden" id="b_kind" value="${esc(K)}"><div class="wrap sheet-main">
     <div class="panel"><h3>${bt("property")}</h3>${bPropBlock(l)}
       <div class="fields" style="margin-top:12px">${fi("no",bt("no"))}${fi("date",bt("date"),'type="date"')}
@@ -1970,7 +1971,7 @@ async function saveBooking(e){
   if(!g("t_name")){err.textContent=bt("eTenant");$("#b_t_name").focus();return}
   if(g("kind")!=="sale"&&!g("start")){err.textContent=bt("eStart");$("#b_start").focus();return}
   const l=listings.find(x=>x.id===bform.listingId),prev=bookings.find(b=>b.id===bform.editId),now=Date.now();
-  const data={listingId:bform.listingId||"",listingTitle:l?.title||g("p_title")||prev?.listingTitle||"",listingRef:l?.ref||prev?.listingRef||"",listingAddress:l?[l.unitNo,l.address,l.area].filter(Boolean).join(", "):([g("p_unit"),g("p_addr")].filter(Boolean).join(", ")||prev?.listingAddress||""),kind:g("kind")||"rent",p_title:g("p_title"),p_unit:g("p_unit"),p_addr:g("p_addr"),price:n("price"),
+  const data={listingId:bform.listingId||"",listingTitle:l?.title||g("p_title")||prev?.listingTitle||"",listingRef:l?.ref||prev?.listingRef||"",listingAddress:l?[l.unitNo,l.address,l.area].filter(Boolean).join(", "):([g("p_unit"),g("p_title"),g("p_addr")].filter(Boolean).join(", ")||prev?.listingAddress||""),kind:g("kind")||"rent",cbName:g("cbName"),cbPhone:g("cbPhone"),p_title:g("p_title"),p_unit:g("p_unit"),p_addr:g("p_addr"),price:n("price"),
     no:g("no"),date:g("date"),status:g("status"),start:g("start"),termY:g("termY"),optY:g("optY"),months:monthsOf(g("termY")),end:endDate(g("start"),monthsOf(g("termY"))),rent:n("rent"),
     earnM:g("earnM"),bookingFee:n("bookingFee"),earnBy:g("earnBy")||"agent",earnDate:g("earnDate"),keysDate:g("keysDate"),balPaid:prev?.balPaid||"",secM:g("secM"),secDep:n("secDep"),utilM:g("utilM"),utilDep:n("utilDep"),fees:n("fees"),disb:n("disb"),accDep:n("accDep"),advM:g("advM"),advance:n("advance"),totalOut:"",payMethod:g("payMethod"),
     execDays:g("execDays"),interest:g("interest"),feeM:g("feeM"),sst:g("sst"),feeAmt:n("feeAmt"),agBank:g("agBank"),agAcct:g("agAcct"),agName:g("agName"),agRen:g("agRen"),
@@ -2012,7 +2013,8 @@ function renderBooking(){
   <div class="wrap sheet-main">
     <div class="panel"><div class="head-row"><span class="pill b-${esc(st)}">${esc(bt("st")[st]||st)}</span><span class="ref-badge">${esc(b.no||"")}</span></div>
       <div class="big-title">${esc(b.listingTitle||"")}${listings.some(x=>x.id===b.listingId)?"":` <small class="hint">${bt("gone")}</small>`}</div>
-      <div class="addr">${esc([b.listingRef?"#"+b.listingRef:"",b.listingAddress].filter(Boolean).join(" · "))}</div></div>
+      <div class="addr">${esc([b.listingRef?"#"+b.listingRef:"",b.listingAddress].filter(Boolean).join(" · "))}</div>
+      ${b.cbName||b.cbPhone?`<p class="hint" style="margin:8px 0 0">${esc(yt("cbAgT"))}: ${esc(b.cbName||"")} ${b.cbPhone?`<span class="num">${esc(b.cbPhone)}</span>`:""}</p>${b.cbPhone?`<div class="contact" style="margin-top:6px">${phoneActions(b.cbPhone)}</div>`:""}`:""}</div>
     ${bKind(b)==="sale"?salePanelView(b):payPanel(b)}
     ${on("progress")&&bKind(b)!=="sale"?progressPanel(b):""}
     ${downloads&&bKind(b)==="rent"?`<div class="panel"><h3>${bt("pdfT")}</h3>${bpdfRow(b,"locr",bt("locr"),"both",bt("locrHint"))}${bpdfRow(b,"full",bt("verF"),"")}<p class="hint" style="margin:4px 0 0">${esc(bt("sendHint"))}</p></div>`:""}
@@ -2443,6 +2445,7 @@ function renderSettings(){
   const ag=(k,attrs="")=>`<label class="f">${esc(bt(k))}<input data-ag="${k}" value="${esc(agentPrefs[k]??"")}" ${attrs} ${dis}></label>`;
   $("#sheet").innerHTML=`<div class="sheet-bar"><div class="wrap"><button class="btn ghost" type="button" data-act="close">‹ ${t("back")}</button><h2>${esc(S.T)}</h2></div></div>
   <div class="wrap sheet-main set-main">
+    ${canWrite&&on("bookings")?sec("tools",yt("tools"),`<div class="actions"><button class="btn primary" type="button" data-y="newbf:">${esc(yt("bfOnly"))}</button><button class="btn" type="button" data-y="newta:">${esc(yt("taOnly"))}</button></div>`):""}
     ${sec("feat",S.feat,`<p class="hint" style="margin:0 0 6px">${esc(S.featHint)}</p><div class="sw-list">${feats}</div>`)}
     ${sec("rem",S.rem,`<div class="fields">${rf("followDays","number",'inputmode="numeric" min="0" step="1"')}${rf("followTime","time")}${rf("eve","time")}${rf("vH2","number",'inputmode="decimal" min="0" step="0.5"')}
       ${rf("vH3","number",'inputmode="decimal" min="0" step="0.5"')}${rf("renew1","number",'inputmode="decimal" min="0" step="0.5"')}${rf("renew2","number",'inputmode="decimal" min="0" step="0.5"')}${rf("askAfter","number",'inputmode="numeric" min="0" step="10"')}${rf("againH","number",'inputmode="numeric" min="1" step="1"')}
@@ -3099,6 +3102,10 @@ Object.assign(L.zh.S,{vH2:"看房提醒第 2 轮：看房前几小时",vH3:"看�
 Object.assign(L.ms.S,{vH2:"Peringatan lawatan ke-2: berapa jam sebelum",vH3:"Peringatan lawatan ke-3 (akhir): berapa jam sebelum",renew1:"Peringatan sambung sewa ke-1: berapa bulan sebelum tamat",renew2:"Peringatan sambung sewa ke-2: berapa bulan sebelum tamat"});
 Object.assign(L.en.S,{vH2:"2nd viewing reminder: hours before",vH3:"3rd (last) viewing reminder: hours before",renew1:"1st renewal reminder: months before expiry",renew2:"2nd renewal reminder: months before expiry"});
 Object.assign(L.zh.S.secD,{inv:"Inventory 清单默认项目"});Object.assign(L.ms.S.secD,{inv:"Item asal senarai inventori"});Object.assign(L.en.S.secD,{inv:"Default items for inventory lists"});
+Object.assign(L.zh.Y,{bfOnly:"+ 单独 Booking Form",bfOnlyT:"单独 Booking Form",bfHint:"不是自己房源的单（co-broke / 别人的房子）：直接填房子资料，其他照常。",cbAg:"合作中介名字（可不填）",cbAgPh:"合作中介电话（可不填）",cbAgT:"合作中介",tools:"工具"});
+Object.assign(L.ms.Y,{bfOnly:"+ Borang tempahan sahaja",bfOnlyT:"Borang tempahan sahaja",bfHint:"Untuk rumah yang bukan dalam senarai anda (co-broke / rumah orang lain): isi butiran rumah terus, yang lain sama.",cbAg:"Nama ejen kerjasama (pilihan)",cbAgPh:"Telefon ejen kerjasama (pilihan)",cbAgT:"Ejen kerjasama",tools:"Alatan"});
+Object.assign(L.en.Y,{bfOnly:"+ Booking form only",bfOnlyT:"Booking form only",bfHint:"For units not in your listings (co-broke / someone else's unit): enter the property details directly; everything else works the same.",cbAg:"Co-broke agent name (optional)",cbAgPh:"Co-broke agent phone (optional)",cbAgT:"Co-broke agent",tools:"Tools"});
+Object.assign(L.zh.S.secD,{tools:"单独开 Booking Form 或租约，不用先有房源"});Object.assign(L.ms.S.secD,{tools:"Buka borang tempahan atau perjanjian tanpa rekod rumah"});Object.assign(L.en.S.secD,{tools:"Start a booking form or tenancy without a listing"});
 const yt=k=>t("Y")[k];
 const bKind=b=>b?.kind||"rent";
 const partLabel=(who,kind)=>who==="l"?(kind==="sale"?yt("vendor"):bt("landlord")):(kind==="sale"?yt("buyer"):bt("tenant"));
@@ -3118,7 +3125,7 @@ function bPropBlock(l){
   const ex=bookings.find(b=>b.id===bform.editId);
   if(ex&&ex.listingId&&!has(bval("p_title")))return `<div class="big-title" style="font-size:17px">${esc(ex.listingTitle||"")}</div><div class="addr">${esc(ex.listingAddress||"")}</div>`;
   const fi=(k,lab,full)=>`<label class="f${full?" full":""}">${esc(lab)}<input id="b_${k}" value="${esc(bval(k))}"></label>`;
-  return `${bval("kind")==="ta"?`<p class="hint" style="margin:0 0 8px">${esc(yt("taHint"))}</p>`:""}<div class="fields">${fi("p_title",yt("pTitle"))}${fi("p_unit",yt("pUnit"))}${fi("p_addr",yt("pAddr"),true)}</div>`;
+  return `<p class="hint" style="margin:0 0 8px">${esc(bval("kind")==="ta"?yt("taHint"):yt("bfHint"))}</p><div class="fields">${fi("p_title",yt("pTitle"))}${fi("p_unit",yt("pUnit"))}${fi("p_addr",yt("pAddr"),true)}${fi("cbName",yt("cbAg"))}<label class="f">${esc(yt("cbAgPh"))}<input id="b_cbPhone" type="tel" inputmode="tel" value="${esc(bval("cbPhone"))}"></label></div>`;
 }
 function bSaleFields(){
   if(bval("kind")!=="sale")return"";
@@ -3421,7 +3428,8 @@ document.addEventListener("change",e=>{
 async function yAct(spec,el){
   const [a,x,y]=spec.split(":");
   switch(a){
-    case "newta":return openBookingForm(null,{kind:"ta"});
+    case "newta":closeSheet();return openBookingForm(null,{kind:"ta"});
+    case "newbf":closeSheet();return openBookingForm(null,{kind:"rent",solo:true});
     case "newsale":return openBookingForm(null,{kind:"sale"});
     case "agexadd":agree.extra.push("");renderAgreement();const ta=document.querySelectorAll("[data-agex]");ta[ta.length-1]?.focus();return;
     case "agexdel":agree.extra.splice(+x,1);agSaveSoon();return renderAgreement();
