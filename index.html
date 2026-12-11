@@ -391,6 +391,7 @@ label.f .req{color:var(--danger)}
 @media (prefers-reduced-motion:no-preference){.wp-card{animation:wpin .2s cubic-bezier(.2,.8,.2,1)}@keyframes wpin{from{transform:translateY(40px);opacity:.4}to{transform:none;opacity:1}}}
 .panel[hidden],label[hidden]{display:none!important}
 .ptick{font-weight:600}
+.smp-lang{display:inline-flex}
 .ag-list{display:flex;flex-direction:column}
 .ag-cl{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-top:1px solid var(--line);cursor:pointer}
 .ag-cl:first-child{border-top:0}
@@ -1135,12 +1136,14 @@ const SFIELDS={t_ind:["name","ic","nat","phone","email","job","address","occ","e
  l_ind:["name","ic","phone","email","address","bank","acct"],l_company:["company","reg","caddr","pic","ic","desig","phone","email","bank","acct"]};
 function sampleText(k,type,lg=lang){
   const who=k==="t"?"t":k==="p"?"p":"l",loc=SLOCAL[lg];
-  return L[lg].pt.intro+"\n\n"+SFIELDS[`${who}_${type==="company"?"company":"ind"}`].map(f=>`${SEN[f]}${loc?" / "+loc[f]:""}: `).join("\n");
+  return L[lg].pt.intro+"\n\n"+SFIELDS[`${who}_${type==="company"?"company":"ind"}`].map(f=>`${loc?loc[f]:SEN[f]}: `).join("\n");
 }
+let sampleLang=null;
 function sampleBox(k,type,phone){
   if(!on("paste"))return"";
-  const txt=sampleText(k,type),p=waPhone(phone);
-  return `<details class="full sample"><summary>${esc(ptt("sampleT"))}</summary><pre class="vmsg" id="smp_${k}" style="margin-top:8px">${esc(txt)}</pre>
+  const lg=sampleLang&&sampleLang.app===lang?sampleLang.lg:lang;
+  const txt=sampleText(k,type,lg),p=waPhone(phone);
+  return `<details class="full sample" ${sampleLang&&sampleLang.k===k&&sampleLang.app===lang?"open":""}><summary>${esc(ptt("sampleT"))}</summary><div class="langs smp-lang" role="group" style="margin-top:8px">${langButtons(lg,`data-slang="${k}" data-sl`)}</div><pre class="vmsg" id="smp_${k}" style="margin-top:8px">${esc(txt)}</pre>
    <div class="actions" style="margin-top:8px"><button class="btn mini" type="button" data-scopy="${k}">${esc(ptt("copySample"))}</button><a class="btn mini" href="${p?p+"?text=":"https://wa.me/?text="}${encodeURIComponent(txt)}" target="_blank" rel="noopener">${esc(ptt("waSample"))}</a></div>
    <p class="hint">${esc(ptt("sampleHint"))}</p></details>`;
 }
@@ -1166,15 +1169,15 @@ function parseLocal(text){
   const lab=(key,re)=>{if(o[key])return;for(let i=0;i<lines.length;i++){if(used.has(i))continue;const m=lines[i].match(re);if(m&&m[m.length-1].trim()){let v=m[m.length-1].trim().replace(/^[:：\-]\s*/,"");const ci=v.search(/[:：]/);if(ci>=0&&ci<40)v=v.slice(ci+1).trim();if(!v)continue;o[key]=v;used.add(i);return}}};
   const L1=s=>new RegExp(`^(?:${s})\\s*[:：\\-]?\\s*(.+)$`,"i");
   lab("emPhone",L1("emergency\\s*(?:contact\\s*)?(?:no|tel|phone|hp)\\.?|telefon\\s*kecemasan|紧急电话|紧急联络电话"));
-  lab("emName",L1("emergency\\s*(?:contact)?(?:\\s*name)?|kecemasan|紧急联络人|紧急联系人"));
+  lab("emName",L1("emergency\\s*(?:contact)?(?:\\s*name)?|nama\\s*(?:hubungan\\s*)?kecemasan|kecemasan|紧急联络人|紧急联系人"));
   lab("caddr",L1("company\\s*address|alamat\\s*syarikat|公司地址"));
   lab("company",L1("company\\s*name|company(?=\\s*[:：])|nama\\s*syarikat|syarikat(?=\\s*[:：])|公司名称|公司名|公司(?=\\s*[:：])"));
-  lab("reg",L1("(?:company\\s*)?reg(?:istration)?\\.?\\s*(?:no\\.?)?|ssm(?:\\s*no\\.?)?|no\\.?\\s*pendaftaran|注册号码|注册号"));
+  lab("reg",L1("(?:company\\s*)?reg(?:istration)?\\.?\\s*(?:no\\.?)?|ssm(?:\\s*no\\.?)?|no\\.?\\s*pendaftaran|公司注册号码|注册号码|注册号"));
   lab("desig",L1("designation|position|jawatan|职位"));
   lab("name",L1("(?:full\\s*)?name|nama(?:\\s*penuh)?|姓名|名字|全名|person\\s*in\\s*charge|pic|pegawai\\s*bertanggungjawab|负责人(?:姓名)?"));
-  lab("ic",L1("(?:nric|ic|i\\/c|mykad|passport|pasport|no\\.?\\s*kp|身份证|护照)(?:\\s*(?:no\\.?|number|号码))?"));
+  lab("ic",L1("(?:nric|ic|i\\/c|mykad|passport|pasport|no\\.?\\s*(?:kp|ic)|身份证|护照)(?:\\s*(?:no\\.?|number|号码))?"));
   lab("phone",L1("(?:tel|phone|hp|h\\/p|mobile|contact(?:\\s*no)?|no\\.?\\s*tel|telefon|电话|手机|联络电话)(?:\\s*no\\.?)?"));
-  lab("email",L1("e-?mail|emel|电邮|邮箱"));
+  lab("email",L1("e-?mail|e-?mel|电邮|邮箱"));
   lab("address",L1("(?:home\\s*|correspondence\\s*)?address|alamat|地址|住址"));
   lab("acct",L1("(?:bank\\s*)?(?:acc(?:ount)?|a\\/c)(?:\\s*no\\.?)?|no\\.?\\s*akaun|户口(?:号码)?|账号"));
   lab("bank",L1("bank(?:\\s*name)?|银行"));
@@ -3456,6 +3459,7 @@ async function yAct(spec,el){
 }
 document.addEventListener("click",e=>{const el=e.target.closest("[data-y]");if(!el)return;e.preventDefault();yAct(el.dataset.y,el)});
 
+document.addEventListener("click",e=>{const b=e.target.closest("[data-sl]");if(!b)return;e.preventDefault();const k=b.dataset.slang;sampleLang={app:lang,lg:b.dataset.sl,k};rerenderFor(k==="p"?"t":k)});
 /* ================= sheet plumbing ================= */
 function showSheet(){const s=$("#sheet");if(s.hidden){s.hidden=false;s.scrollTop=0;s.dataset.m=mode||"";document.body.style.overflow="hidden"}else if(s.dataset.m!==(mode||"")){s.dataset.m=mode||"";s.scrollTop=0;s.classList.remove("swap");void s.offsetWidth;s.classList.add("swap")}}
 function closeSheet(){const s=$("#sheet");if(!s.hidden&&s.innerHTML&&!matchMedia("(prefers-reduced-motion: reduce)").matches){const g=s.cloneNode(true);g.removeAttribute("id");g.classList.add("sheet-out");g.querySelectorAll("[id]").forEach(x=>x.removeAttribute("id"));document.body.appendChild(g);g.scrollTop=s.scrollTop;setTimeout(()=>g.remove(),240)}s.hidden=true;s.dataset.m="";s.classList.remove("swap");s.innerHTML="";document.body.style.overflow="";openId=null;mode=null;share=null;bOpen=null;bform=null;agree=null;vOpen=null;vform=null;ldOpen=null;cbOpen=null;cbForm=null;rqOpen=null;rqForm=null;if(air?.busy==="mic"){try{dict?.stop()}catch(_){}try{recog?.stop()}catch(_){}}air=null;invSt=null;icClose();closeSigPad()}
