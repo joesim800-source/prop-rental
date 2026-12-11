@@ -389,6 +389,51 @@ label.f .req{color:var(--danger)}
 .wp-card .btn{justify-content:flex-start;min-height:46px;font-size:15px}
 .wp-card .btn.ghost{justify-content:center}
 @media (prefers-reduced-motion:no-preference){.wp-card{animation:wpin .2s cubic-bezier(.2,.8,.2,1)}@keyframes wpin{from{transform:translateY(40px);opacity:.4}to{transform:none;opacity:1}}}
+.panel[hidden],label[hidden]{display:none!important}
+.ptick{font-weight:600}
+.ag-list{display:flex;flex-direction:column}
+.ag-cl{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-top:1px solid var(--line);cursor:pointer}
+.ag-cl:first-child{border-top:0}
+.ag-cl input{margin-top:3px;width:18px;height:18px;accent-color:var(--accent);flex:none}
+.ag-cl>span{display:flex;flex-direction:column;gap:2px;min-width:0}
+.ag-cl small{color:var(--muted);font-size:12px;line-height:1.4}
+.ag-cl .pill{font-size:10px;padding:1px 6px;margin-left:4px;color:var(--accent);background:var(--accent-soft)}
+.ag-off>span{opacity:.45;text-decoration:line-through}
+.ag-exs{display:flex;flex-direction:column;gap:8px;margin-bottom:10px}
+.ag-ex{display:flex;gap:8px;align-items:flex-start}.ag-ex textarea{flex:1;min-height:56px}.ag-ex .num{padding-top:9px;font-weight:700}
+.ag-pre{white-space:pre-wrap;font-size:12.5px;line-height:1.55;margin:12px 0 0;font-family:inherit;max-height:60vh;overflow:auto}
+.ag-st-none{color:var(--muted);background:var(--off-soft)}.ag-st-sent,.ag-st-changes{color:var(--warn);background:var(--warn-soft)}.ag-st-ok,.ag-st-signed{color:var(--ok);background:var(--ok-soft)}
+.sig-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.sig-cell{border:1px dashed var(--line);border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.sig-done{border-style:solid;border-color:var(--ok)}
+.sig-h{display:flex;flex-direction:column}.sig-h small{color:var(--muted);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sig-cell img{max-width:100%;height:54px;object-fit:contain;object-position:left;background:#fff;border-radius:6px}
+#sigPad,#icBox{position:fixed;inset:0;z-index:70;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:12px}
+#sigPad[hidden],#icBox[hidden]{display:none}
+.sp-card{background:#fff;color:#111;border-radius:16px;width:min(900px,100%);padding:16px;display:flex;flex-direction:column;gap:10px;position:relative}
+#sigCv{width:100%;height:min(46vh,360px);background:#fafafa;border:1px solid #ddd;border-radius:10px;touch-action:none;display:block}
+.sp-line{height:0;border-top:1px dashed #bbb;margin:-70px 24px 60px;pointer-events:none}
+.sp-act{justify-content:flex-end}
+#icBox{flex-direction:column;gap:12px;background:rgba(0,0,0,.88)}
+.ic-stage{position:relative;width:min(560px,96vw);aspect-ratio:4/3;background:#000;border-radius:12px;overflow:hidden;touch-action:none}
+.ic-stage video,.ic-stage canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.ic-frame{position:absolute;left:6%;right:6%;top:50%;aspect-ratio:85.6/54;transform:translateY(-50%);border:3px solid #fff;border-radius:14px;box-shadow:0 0 0 9999px rgba(0,0,0,.5);pointer-events:none}
+.ic-tip{position:absolute;left:0;right:0;bottom:8px;margin:0;text-align:center;color:#fff;font-size:13px;pointer-events:none}
+.ic-zoom{color:#fff;display:flex;align-items:center;gap:10px;width:min(560px,96vw);font-size:13px}.ic-zoom input{flex:1}
+.ic-act{justify-content:center}.ic-act .hint{color:#fff}
+.ic-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.ic-cell{display:flex;flex-direction:column;gap:6px;min-width:0}
+.ic-cell img,.ic-empty{width:100%;aspect-ratio:85.6/54;object-fit:cover;border-radius:8px;border:1px solid var(--line)}
+.ic-empty{display:grid;place-items:center;color:var(--muted);border-style:dashed;font-weight:700;letter-spacing:.1em}
+.inv-list{display:flex;flex-direction:column;gap:8px}
+.inv-row{border:1px solid var(--line);border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:8px;background:var(--surface)}
+.inv-row:not(.on){opacity:.75}.inv-row.on{border-color:var(--accent)}
+.inv-name{display:flex;gap:10px;align-items:center;cursor:pointer}.inv-name input{width:20px;height:20px;accent-color:var(--accent)}
+.inv-f{display:grid;grid-template-columns:70px 120px 1fr;gap:8px}.inv-f label{display:flex;flex-direction:column;font-size:12px;color:var(--muted);gap:3px;min-width:0}
+@media (max-width:480px){.inv-f{grid-template-columns:70px 1fr}.inv-note{grid-column:1/-1}}
+.inv-ph{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.inv-ph img{width:84px;height:60px;object-fit:cover;border-radius:6px}
+.b-toolbar{display:flex;justify-content:flex-end;gap:8px;padding-block:4px 6px}
+.vop-msg{margin-top:8px;border-left:3px solid var(--warn)}
 </style>
 
 <header class="top"><div class="wrap">
@@ -629,7 +674,7 @@ function setLang(k){
   if(mode==="form")captureDraft();if(mode==="bform")captureBDraft();if(mode==="vform")captureVDraft();
   lang=k;try{localStorage.setItem("rlb-lang",k)}catch(_){}
   renderChrome();renderList();
-  if(mode==="detail")renderDetail();else if(mode==="form")renderForm();else if(mode==="share")renderShare();else if(mode==="bform")renderBookingForm();else if(mode==="bdetail")renderBooking();else if(mode==="agree")renderAgreement();else if(mode==="vform")renderViewingForm();else if(mode==="covers")renderCovers();else if(mode==="vdetail")renderViewing();else if(mode==="settings")renderSettings();else if(mode==="ldetail")renderLead();else if(mode==="cbdetail")renderCb();else if(mode==="rqdetail")renderRq();else if(mode==="aireply")renderAiReply();else if(mode==="cbform"){cbCapture();renderCbForm()}else if(mode==="rqform"){rqCapture();renderRqForm()}
+  if(mode==="detail")renderDetail();else if(mode==="form")renderForm();else if(mode==="share")renderShare();else if(mode==="bform")renderBookingForm();else if(mode==="bdetail")renderBooking();else if(mode==="agree")renderAgreement();else if(mode==="vform")renderViewingForm();else if(mode==="covers")renderCovers();else if(mode==="vdetail")renderViewing();else if(mode==="settings")renderSettings();else if(mode==="ldetail")renderLead();else if(mode==="cbdetail")renderCb();else if(mode==="rqdetail")renderRq();else if(mode==="aireply")renderAiReply();else if(mode==="inv")renderInv();else if(mode==="cbform"){cbCapture();renderCbForm()}else if(mode==="rqform"){rqCapture();renderRqForm()}
 }
 
 /* ================= list ================= */
@@ -894,17 +939,17 @@ function bookingSummary(){
 
 /* ================= renewal reminders ================= */
 const renewDays=b=>b.end?daysUntil(b.end):null;
-const renewActive=b=>b.status!=="cancelled"&&b.end&&!["renewed","ending"].includes(b.renewStatus)&&renewDays(b)<=60&&renewDays(b)>=-30;
+const renewActive=b=>b.status!=="cancelled"&&b.end&&!["renewed","ending"].includes(b.renewStatus)&&todayIso()>=addMonths(b.end,-(Number(rem("renew1"))||3))&&renewDays(b)>=-30;
 function renewWhen(b){const n=renewDays(b);return n<0?`<span class="ren-bad">${esc(bt("renPast")(-n))}</span>`:`<b class="num" style="display:inline">${esc(bt("renDays")(n))}</b>`}
 function renewBanner(){
   if(!db)return"";
   const list=bookings.filter(renewActive).sort((a,b)=>renewDays(a)-renewDays(b));
   if(!list.length)return"";
-  return `<div class="renew"><h2>${esc(bt("renT"))} · ${list.length}</h2><p class="hint" style="margin:0 0 4px">${esc(bt("renHint"))}</p>${list.map(b=>`<div class="ren-row"><div class="ren-main"><b>${esc(b.listingTitle||"")}${b.listingRef?" · #"+esc(b.listingRef):""}</b><span>${esc(b.tenant?.name||"")} · ${esc(bt("renEnd"))} ${esc(fmtDate(b.end))} · ${renewWhen(b)}${b.renewStatus?` · ${esc(bt("renStatus")[b.renewStatus]||"")}`:""}</span></div><div class="actions"><button class="btn mini primary" type="button" data-renew="open:${esc(b.id)}">${bt("renOpen")}</button>${b.tenant?.phone?phoneActions(b.tenant.phone):""}</div></div>`).join("")}</div>`;
+  return `<div class="renew"><h2>${esc(bt("renT"))} · ${list.length}</h2><p class="hint" style="margin:0 0 4px">${esc(yt("renHint")(rem("renew1"),rem("renew2")))}</p>${list.map(b=>`<div class="ren-row"><div class="ren-main"><b>${esc(b.listingTitle||"")}${b.listingRef?" · #"+esc(b.listingRef):""}</b><span>${esc(b.tenant?.name||"")} · ${esc(bt("renEnd"))} ${esc(fmtDate(b.end))} · ${renewWhen(b)}${b.renewStatus?` · ${esc(bt("renStatus")[b.renewStatus]||"")}`:""}</span></div><div class="actions"><button class="btn mini primary" type="button" data-renew="open:${esc(b.id)}">${bt("renOpen")}</button>${b.tenant?.phone?phoneActions(b.tenant.phone):""}</div></div>`).join("")}</div>`;
 }
 function renewPanel(b){
   if(!b.end||b.status==="cancelled")return"";
-  const n=renewDays(b);if(n>90&&!b.renewStatus)return"";
+  const n=renewDays(b);if(todayIso()<addMonths(b.end,-(Number(rem("renew1"))||3)-1)&&!b.renewStatus)return"";
   const id=esc(b.id),st=b.renewStatus;
   return `<div class="panel"><h3>${bt("renPanelT")} ${st?`<span class="pill ${st==="renewed"?"g-keys":st==="ending"?"g-cancelled":"g-signed"}">${esc(bt("renStatus")[st])}</span>`:""}</h3>
    <p style="margin:0 0 10px">${esc(bt("renEnd"))} <b class="num">${esc(fmtDate(b.end))}</b> · ${renewWhen(b)}</p>
@@ -968,7 +1013,7 @@ function vState(v,i){const s=v["r"+(i+1)+"Sent"];if(s)return"sent";const {at,r}=
 function vMsg(v,i,lg){const {at}=vTimes(v),D=L[lg].v,x={name:v.custName||"",date:fmtDate(v.date,lg),time:hm(at),title:v.listingTitle||"",area:v.area||"",meet:v.meet||v.area||"—"},tp=appCfg.tpl?.["v"+i];return tp?fillTpl(tp,x):D.msg[i](x)}
 function vWa(v,i){const p=waPhone(v.custPhone);return p?`${p}?text=${encodeURIComponent(vMsg(v,i,v.lang||lang))}`:""}
 const vUpcoming=v=>(v.status||"scheduled")==="scheduled"&&Date.now()<=vTimes(v).at.getTime()+3*36e5;
-function vChips(v){return [0,1,2].map(i=>{const s=vState(v,i);return `<span class="vchip vc-${s}" title="${esc(vt("r")[i])}">${s==="sent"?"✓":i+1}</span>`}).join("")}
+function vChips(v){return [0,1,2].map(i=>{const s=vState(v,i);return `<span class="vchip vc-${s}" title="${esc(vRName(v,i))}">${s==="sent"?"✓":i+1}</span>`}).join("")}
 function vRow(v){
   const {at}=vTimes(v),st=v.status||"scheduled";
   return `<button type="button" class="brow brow-open" data-vopen="${esc(v.id)}" style="border:1px solid var(--line)"><div class="brow-main"><b><span class="num">${esc(vWhen(at))}</span> · ${esc(v.custName||"")}</b><span>${esc(v.listingTitle||"")}${v.listingRef?" · #"+esc(v.listingRef):""}${v.meet?" · "+esc(v.meet):""}</span></div><div class="brow-side">${st!=="scheduled"?`<span class="pill vs-${esc(st)}">${esc(vt("st")[st])}</span>`:vChips(v)}</div></button>`;
@@ -989,21 +1034,22 @@ function viewBanner(){
   if(!db)return"";
   const due=[];for(const v of viewings)if(vUpcoming(v))[0,1,2].forEach(i=>{if(vState(v,i)==="due")due.push([v,i])});
   if(!due.length)return"";
-  return `<div class="renew vban"><h2>${esc(vt("bannerT"))} · ${due.length}</h2>${due.map(([v,i])=>{const {at}=vTimes(v),wa=vWa(v,i);return `<div class="ren-row"><div class="ren-main"><b>${esc(vt("r")[i])} · ${esc(v.custName||"")}</b><span>${esc(vWhen(at))} · ${esc(v.listingTitle||"")}</span></div><div class="actions">${wa?`<a class="btn mini primary" href="https://wa.me/${wa}" target="_blank" rel="noopener" data-vsend="${esc(v.id)}:${i}">${vt("sendWa")}</a>`:""}<button class="btn mini" type="button" data-vopen="${esc(v.id)}">${t("b").renOpen}</button></div></div>`}).join("")}</div>`;
+  return `<div class="renew vban"><h2>${esc(vt("bannerT"))} · ${due.length}</h2>${due.map(([v,i])=>{const {at}=vTimes(v),wa=vWa(v,i);return `<div class="ren-row"><div class="ren-main"><b>${esc(vRName(v,i))} · ${esc(v.custName||"")}</b><span>${esc(vWhen(at))} · ${esc(v.listingTitle||"")}</span></div><div class="actions">${wa?`<a class="btn mini primary" href="https://wa.me/${wa}" target="_blank" rel="noopener" data-vsend="${esc(v.id)}:${i}">${vt("sendWa")}</a>`:""}${vOpener(v)&&vOWa(v,i)?`<a class="btn mini" href="${vOWa(v,i)}" target="_blank" rel="noopener">${esc(yt("oWa"))}</a>`:""}<button class="btn mini" type="button" data-vopen="${esc(v.id)}">${t("b").renOpen}</button></div></div>`}).join("")}</div>`;
 }
 function openViewing(id){vOpen=id;mode="vdetail";vConfirm=false;renderViewing()}
 function renderViewing(){
   const v=viewings.find(x=>x.id===vOpen);if(!v){closeSheet();return}
   const {at,r}=vTimes(v),st=v.status||"scheduled",lg=v.lang||lang;
   const card=i=>{const s=vState(v,i),wa=vWa(v,i),msg=vMsg(v,i,lg);
-    return `<div class="panel vcard vcard-${s}"><div class="pg-top"><span class="vchip vc-${s}">${s==="sent"?"✓":i+1}</span><b>${esc(vt("r")[i])}</b><span class="num hint">${esc(vWhen(r[i]))}</span><span class="pill vp-${s}">${esc(s==="sent"?vt("sent"):s==="due"?vt("dueNow"):s==="passed"?vt("passed"):vt("later"))}</span></div>
-     <p class="hint" style="margin:6px 0 8px">${esc(vt("rHint")[i])}</p><div class="vmsg" id="vmsg${i}">${esc(msg)}</div>
-     <div class="actions" style="margin-top:10px">${wa?`<a class="btn ${s==="due"?"primary":""}" href="https://wa.me/${wa}" target="_blank" rel="noopener" data-vsend="${esc(v.id)}:${i}">${vt("sendWa")}</a>`:""}<button class="btn" type="button" data-vcopy="${i}">${vt("copy")}</button>${canWrite?(s==="sent"?`<button class="btn ghost" type="button" data-vmark="${esc(v.id)}:${i}:0">${vt("unmark")}</button>`:`<button class="btn ghost" type="button" data-vmark="${esc(v.id)}:${i}:1">${vt("markSent")}</button>`):""}</div></div>`};
+    return `<div class="panel vcard vcard-${s}"><div class="pg-top"><span class="vchip vc-${s}">${s==="sent"?"✓":i+1}</span><b>${esc(vRName(v,i))}</b><span class="num hint">${esc(vWhen(r[i]))}</span><span class="pill vp-${s}">${esc(s==="sent"?vt("sent"):s==="due"?vt("dueNow"):s==="passed"?vt("passed"):vt("later"))}</span></div>
+     <p class="hint" style="margin:6px 0 8px">${esc(vNew(v)?yt("rH")[i]:vt("rHint")[i])}</p><div class="vmsg" id="vmsg${i}">${esc(msg)}</div>
+     ${vOpener(v)?`<p class="hint" style="margin:10px 0 4px">${esc(yt("oMsgT"))} · ${esc(v.openerName||"")}</p><div class="vmsg vop-msg">${esc(vOMsg(v,i,lg))}</div>`:""}
+     <div class="actions" style="margin-top:10px">${wa?`<a class="btn ${s==="due"?"primary":""}" href="https://wa.me/${wa}" target="_blank" rel="noopener" data-vsend="${esc(v.id)}:${i}">${vt("sendWa")}</a>`:""}${vOpener(v)&&vOWa(v,i)?`<a class="btn" href="${vOWa(v,i)}" target="_blank" rel="noopener">${esc(yt("oWa"))}</a>`:""}<button class="btn" type="button" data-vcopy="${i}">${vt("copy")}</button>${canWrite?(s==="sent"?`<button class="btn ghost" type="button" data-vmark="${esc(v.id)}:${i}:0">${vt("unmark")}</button>`:`<button class="btn ghost" type="button" data-vmark="${esc(v.id)}:${i}:1">${vt("markSent")}</button>`):""}</div></div>`};
   $("#sheet").innerHTML=`<div class="sheet-bar"><div class="wrap"><button class="btn ghost" type="button" data-act="close">‹ ${t("back")}</button><h2>${esc(v.custName||"")} · ${esc(vWhen(at))}</h2>${canWrite?`<button class="btn" type="button" data-act="edit-viewing">${t("edit")}</button>`:""}</div></div>
   <div class="wrap sheet-main">
     <div class="panel"><div class="head-row"><span class="pill vs-${esc(st)}">${esc(vt("st")[st])}</span>${vChips(v)}</div>
       <div class="big-title">${esc(v.listingTitle||"")}${v.listingRef?` <span class="ref-badge"># ${esc(v.listingRef)}</span>`:""}</div>
-      <dl class="facts" style="margin-top:10px"><div><dt>${vt("date")}</dt><dd class="num">${esc(fmtDate(v.date))} ${esc(hm(at))}</dd></div><div><dt>${vt("meet")}</dt><dd>${esc(v.meet||"—")}</dd></div><div><dt>${vt("cust")}</dt><dd>${esc(v.custName||"")}</dd></div><div><dt>${vt("custPh")}</dt><dd><span class="num" style="user-select:all">${esc(v.custPhone||"")}</span>${v.custPhone?`<span class="contact" style="margin-top:6px">${phoneActions(v.custPhone)}</span>`:""}</dd></div></dl>
+      <dl class="facts" style="margin-top:10px"><div><dt>${vt("date")}</dt><dd class="num">${esc(fmtDate(v.date))} ${esc(hm(at))}</dd></div><div><dt>${vt("meet")}</dt><dd>${esc(v.meet||"—")}</dd></div><div><dt>${vt("cust")}</dt><dd>${esc(v.custName||"")}</dd></div><div><dt>${vt("custPh")}</dt><dd><span class="num" style="user-select:all">${esc(v.custPhone||"")}</span>${v.custPhone?`<span class="contact" style="margin-top:6px">${phoneActions(v.custPhone)}</span>`:""}</dd></div>${vOpener(v)?`<div><dt>${esc(yt("opener"))} · ${esc(yt("vRole")[v.openerRole]||"")}</dt><dd>${esc(v.openerName||"")}${v.openerPhone?`<br><span class="num">${esc(v.openerPhone)}</span><span class="contact" style="margin-top:6px">${phoneActions(v.openerPhone)}</span>`:""}</dd></div>`:""}</dl>
       ${v.note?`<p class="desc hint" style="margin-top:10px">${esc(v.note)}</p>`:""}
       ${canWrite?`<div class="actions" style="margin-top:12px">${Object.keys(L.zh.v.st).filter(k=>k!==st).map(k=>`<button class="btn mini" type="button" data-vstatus="${esc(v.id)}:${k}">${esc(vt("st")[k])}</button>`).join("")}</div>`:""}</div>
     ${st==="scheduled"?[0,1,2].map(card).join(""):""}
@@ -1011,10 +1057,11 @@ function renderViewing(){
   </div>`;
   showSheet();
 }
-const VF=["listingId","custName","custPhone","date","time","meet","lastMin","eveTime","mornTime","lang","note"];
+const VF=["listingId","custName","custPhone","date","time","meet","eveTime","r2H","r3H","openerRole","openerName","openerPhone","lang","note"];
 function openViewingForm(editId,listingId,preset){
   const v=editId?viewings.find(x=>x.id===editId):null;
-  const base=v?Object.fromEntries(VF.map(k=>[k,v[k]??""])):{listingId:listingId||"",custName:"",custPhone:"",date:isoLocal(new Date(Date.now()+864e5)),time:"11:00",meet:"",lastMin:rem("lastMin"),eveTime:rem("eve"),mornTime:rem("morn"),lang,note:"",leadId:"",...(preset||{})};if(v){base.leadId=v.leadId||"";if(!has(v.lastMin))base.lastMin=rem("lastMin")}
+  const base=v?Object.fromEntries(VF.map(k=>[k,v[k]??""])):{listingId:listingId||"",custName:"",custPhone:"",date:isoLocal(new Date(Date.now()+864e5)),time:"11:00",meet:"",eveTime:rem("eve"),r2H:rem("vH2"),r3H:rem("vH3"),openerRole:"owner",openerName:"",openerPhone:"",lang,note:"",leadId:"",...(preset||{})};if(v){base.leadId=v.leadId||"";if(!has(v.r2H)){base.r2H=rem("vH2");base.r3H=rem("vH3")}if(!v.openerRole)base.openerRole="none"}
+  if(!v&&base.openerRole==="owner"){const l=listings.find(x=>x.id===base.listingId),o=l?.owner||{};base.openerName=o.name||"";base.openerPhone=o.phone||""}
   vform={editId:editId||null,base,draft:null,back:editId?"v":preset?.leadId?"ld":listingId?"l":""};mode="vform";renderViewingForm();
 }
 const vval=k=>vform.draft&&k in vform.draft?vform.draft[k]:(vform.base[k]??"");
@@ -1034,10 +1081,11 @@ function renderViewingForm(){
       <p class="hint full" style="margin:-4px 0 0;color:var(--lock)">${esc(t("addrPrivate"))}</p>
     </div></div>
     <div class="panel"><h3>${vt("r").join(" · ")}</h3><div class="fields">
-      ${fi("eveTime",vt("eve"),'type="time"')}${fi("morn"+"Time",vt("morn"),'type="time"')}
-      ${fi("lastMin",vt("last"),'type="number" inputmode="numeric" min="0" step="10"')}
+      ${fi("eveTime",vt("eve"),'type="time"')}${fi("r2H",t("S").vH2,'type="number" inputmode="decimal" min="0" step="0.5"')}
+      ${fi("r3H",t("S").vH3,'type="number" inputmode="decimal" min="0" step="0.5"')}
       <label class="f">${vt("msgLang")}<select id="v_lang">${LANG_ORDER.map(k=>`<option value="${k}" ${vval("lang")===k?"selected":""}>${L[k].name}</option>`).join("")}</select></label>
       <p class="hint full" style="margin:0">${esc(vt("pushNote"))}</p></div></div>
+    ${vOpenerPanel()}
     <div class="panel private"><h3>${vt("note")} <span class="lock-tag">${LOCK}${t("internalOnly")}</span></h3><div class="fields"><label class="f full"><textarea id="v_note">${esc(vval("note"))}</textarea></label></div></div>
     <p class="err" id="vErr"></p>
   </div>
@@ -1047,16 +1095,16 @@ function renderViewingForm(){
 }
 async function saveViewing(e){
   e.preventDefault();
-  const g=k=>$("#v_"+k).value.trim(),err=$("#vErr");err.textContent="";
+  const g=k=>($("#v_"+k)?.value||"").trim(),err=$("#vErr");err.textContent="";
   if(!g("listingId")){err.textContent=vt("eListing");return}
   if(!g("custName")){err.textContent=vt("eCust");$("#v_custName").focus();return}
   if(!g("custPhone")){err.textContent=vt("ePh");$("#v_custPhone").focus();return}
   if(!g("date")||!g("time")){err.textContent=vt("eDate");return}
   const l=listings.find(x=>x.id===g("listingId"))||{},prev=viewings.find(x=>x.id===vform.editId),now=Date.now();
   const data={listingId:g("listingId"),listingTitle:l.title||prev?.listingTitle||"",listingRef:l.ref||"",area:l.area||"",custName:g("custName"),custPhone:g("custPhone"),date:g("date"),time:g("time"),meet:g("meet"),
-    lastMin:Number(g("lastMin"))||Number(rem("lastMin"))||120,eveTime:g("eveTime")||rem("eve"),mornTime:g("mornTime")||rem("morn"),lang:g("lang")||lang,note:g("note"),status:prev?.status||"scheduled",leadId:vform.base.leadId||prev?.leadId||"",asked:"",outcome:prev?.outcome||"",
+    eveTime:g("eveTime")||rem("eve"),r2H:has(g("r2H"))?Number(g("r2H")):Number(rem("vH2")),r3H:has(g("r3H"))?Number(g("r3H")):Number(rem("vH3")),openerRole:g("openerRole")||"none",openerName:g("openerRole")==="none"?"":g("openerName"),openerPhone:g("openerRole")==="none"?"":g("openerPhone"),lang:g("lang")||lang,note:g("note"),status:prev?.status||"scheduled",leadId:vform.base.leadId||prev?.leadId||"",asked:"",outcome:prev?.outcome||"",
     r1Sent:"",r2Sent:"",r3Sent:"",alerted:[],createdAt:prev?.createdAt||now,updatedAt:now};
-  if(prev&&prev.date===data.date&&prev.time===data.time){data.r1Sent=prev.r1Sent||"";data.r2Sent=prev.r2Sent||"";data.r3Sent=prev.r3Sent||"";data.alerted=prev.alerted||[];data.asked=prev.asked||""}
+  if(prev&&prev.date===data.date&&prev.time===data.time&&String(prev.r2H)===String(data.r2H)&&String(prev.r3H)===String(data.r3H)&&prev.eveTime===data.eveTime){data.r1Sent=prev.r1Sent||"";data.r2Sent=prev.r2Sent||"";data.r3Sent=prev.r3Sent||"";data.alerted=prev.alerted||[];data.asked=prev.asked||""}
   if(!data.leadId){const ex=findLead(data.listingId,data.custPhone);if(ex)data.leadId=ex.id}
   const btn=$("#vSave");btn.disabled=true;
   try{const ref=vform.editId?db.collection("viewings").doc(vform.editId):db.collection("viewings").doc();await ref.set(data);if(data.leadId&&leads.some(x=>x.id===data.leadId))ldUpdate(data.leadId,{status:"viewing",viewingId:ref.id,followAt:""});vform=null;toast(vt("saved"));openViewing(ref.id)}
@@ -1086,7 +1134,7 @@ const SEN={name:"Name",ic:"IC/Passport",nat:"Nationality",phone:"Phone",email:"E
 const SFIELDS={t_ind:["name","ic","nat","phone","email","job","address","occ","emName","emPhone"],t_company:["company","reg","caddr","pic","ic","desig","phone","email","occ","emName","emPhone"],
  l_ind:["name","ic","phone","email","address","bank","acct"],l_company:["company","reg","caddr","pic","ic","desig","phone","email","bank","acct"]};
 function sampleText(k,type,lg=lang){
-  const who=k==="t"?"t":"l",loc=SLOCAL[lg];
+  const who=k==="t"?"t":k==="p"?"p":"l",loc=SLOCAL[lg];
   return L[lg].pt.intro+"\n\n"+SFIELDS[`${who}_${type==="company"?"company":"ind"}`].map(f=>`${SEN[f]}${loc?" / "+loc[f]:""}: `).join("\n");
 }
 function sampleBox(k,type,phone){
@@ -1352,7 +1400,7 @@ async function pagesToPdf(html,filename,imgs=[]){
   document.body.appendChild(host);
   try{
     host.innerHTML=html;
-    await Promise.all(imgs.map(loadImg));
+    await Promise.all([...imgs,...[...host.querySelectorAll("img")].map(i=>i.src)].map(loadImg));
     try{await document.fonts.ready}catch(_){}
     const pdf=new window.jspdf.jsPDF({unit:"pt",format:"a4",compress:true});
     const els=host.querySelectorAll(".pg");
@@ -1376,6 +1424,7 @@ async function flowPdf(blocks,headHtml,filename){
       const h=document.createElement("div");h.innerHTML=headHtml;const body=document.createElement("div");body.style.cssText="flex:1;overflow:hidden;display:flex;flex-direction:column;gap:9px;padding-top:12px";
       const foot=document.createElement("div");foot.style.cssText="font-size:10px;color:#555;text-align:right;padding-top:6px";p.append(h,body,foot);host.appendChild(p);return body};
     let body=newPage();
+    await Promise.all(blocks.join("").match(/src="[^"]+"/g)?.map(m=>loadImg(m.slice(5,-1)))||[]);
     for(const html of blocks){const d=document.createElement("div");d.innerHTML=html;body.appendChild(d);
       if(body.scrollHeight>body.clientHeight+1){body.removeChild(d);body=newPage();body.appendChild(d)}}
     const pages=[...host.querySelectorAll(".pg")];pages.forEach((p,i)=>p.lastChild.textContent=`Page ${i+1} of ${pages.length}`);
@@ -1426,11 +1475,12 @@ cl(12,`${ow?"Save for the Earnest Deposit, which has been paid directly to the L
 `<div style="margin-top:6px">This form is executed by the following parties:</div>`];
   const line=(k,v)=>`<tr><td style="width:120px;font-weight:700;padding:3px 0">${k}</td><td style="width:10px">:</td><td style="border-bottom:1px solid #111;font-weight:700;padding:3px 4px">${v?e(String(v).toUpperCase()):"&nbsp;"}</td></tr>`;
   const sigBox=rows=>`<table style="width:100%;border-collapse:collapse;font-size:12px">${rows}</table>`;
-  const sigTop=k=>`<tr><td style="width:120px;font-weight:700;padding:44px 0 3px">${k}</td><td style="width:10px;padding-top:44px">:</td><td style="border-bottom:1px solid #111;padding-top:44px"></td></tr>`;
-  const tenantSig=sigTop("Tenant's Signature")+(isCo(T_)?line("Company",T_.company)+line("Reg. No.",T_.reg):"")+line("Name",T_.name)+line("NRIC/Passport No.",T_.ic)+(isCo(T_)?line("Designation",T_.desig):"")+line("Date","");
-  const landSig=sigTop("Landlord's Signature")+(isCo(L_)?line("Company",L_.company)+line("Reg. No.",L_.reg):"")+line("Name",L_.name)+line("NRIC/Passport No.",L_.ic)+(isCo(L_)?line("Designation",L_.desig):"")+line("Date","");
-  const w1=sigTop("Witnessed by")+line("Name",b.agName)+line("NRIC/REN No.",b.agRen)+line("Date","");
-  const w2=sigTop("Witnessed by")+line("Name",L_.wName)+line("NRIC/Passport No.",L_.wIc)+line("Date","");
+  const S_=(b.sigs||{}).locr||{},sd=x=>x?.at?fmtDate(isoLocal(new Date(x.at)),"en"):"";
+  const sigTop=(k,sg)=>sg?`<tr><td style="width:120px;font-weight:700;padding:4px 0 3px;vertical-align:bottom">${k}</td><td style="width:10px;vertical-align:bottom">:</td><td style="border-bottom:1px solid #111;height:56px;vertical-align:bottom"><img src="${sg.img}" style="max-height:52px;max-width:100%;display:block"></td></tr>`:`<tr><td style="width:120px;font-weight:700;padding:44px 0 3px">${k}</td><td style="width:10px;padding-top:44px">:</td><td style="border-bottom:1px solid #111;padding-top:44px"></td></tr>`;
+  const tenantSig=sigTop("Tenant's Signature",S_.t)+(isCo(T_)?line("Company",T_.company)+line("Reg. No.",T_.reg):"")+line("Name",T_.name)+line("NRIC/Passport No.",T_.ic)+(isCo(T_)?line("Designation",T_.desig):"")+line("Date",sd(S_.t));
+  const landSig=sigTop("Landlord's Signature",S_.l)+(isCo(L_)?line("Company",L_.company)+line("Reg. No.",L_.reg):"")+line("Name",L_.name)+line("NRIC/Passport No.",L_.ic)+(isCo(L_)?line("Designation",L_.desig):"")+line("Date",sd(S_.l));
+  const w1=sigTop("Witnessed by",S_.w1)+line("Name",b.agName)+line("NRIC/REN No.",b.agRen)+line("Date",sd(S_.w1));
+  const w2=sigTop("Witnessed by",S_.w2)+line("Name",L_.wName)+line("NRIC/Passport No.",L_.wIc)+line("Date",sd(S_.w2));
   blocks.push(`<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px 36px;align-items:start">${sigBox(tenantSig)}${sigBox(landSig)}</div>`);
   blocks.push(`<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px 36px;align-items:start">${sigBox(w1)}${sigBox(w2)}</div>`);
   return blocks;
@@ -1793,21 +1843,22 @@ function phoneActions(p){if(!p)return"";return `<a class="btn mini" href="${telH
 function bRow(b,showListing=true){
   const st=b.status||"booked",ph=b.tenant?.phone;
   return `<div class="brow"><button type="button" class="brow-open" data-bopen="${esc(b.id)}"><div class="brow-main"><b>${esc(b.tenant?.name||"—")}${ph?` <span class="num brow-ph">${esc(ph)}</span>`:""}</b><span>${showListing?esc((b.listingTitle||"")+(b.listingRef?" · #"+b.listingRef:""))+" · ":""}<span class="num">${esc(b.no||"")}</span></span></div>
-   <div class="brow-side">${stagePill(b)}<span class="num">${esc(fmtDate(b.start))}${b.end?" → "+esc(fmtDate(b.end)):""}</span></div></button>${ph?`<div class="brow-act">${phoneActions(ph)}</div>`:""}</div>`;
+   <div class="brow-side">${bKind(b)==="sale"?`<span class="pill g-signed">${esc(yt("saleTag"))}</span>`:stagePill(b)}<span class="num">${esc(fmtDate(b.start))}${b.end?" → "+esc(fmtDate(b.end)):""}</span></div></button>${ph?`<div class="brow-act">${phoneActions(ph)}</div>`:""}</div>`;
 }
 function renderBookings(){
   const el=$("#list");
   if(!db){el.innerHTML=`<div class="empty"><h2>${t("noDbT")}</h2><p>${t("noDbP")}</p></div>`;return}
-  if(!bookings.length){el.innerHTML=`<div class="empty"><div class="ico">${ICON_HOUSE}</div><h2>${bt("emptyT")}</h2><p>${esc(bt("emptyP"))}</p></div>`;return}
+  const tb=canWrite?`<div class="b-toolbar"><button class="btn" type="button" data-y="newta:">${esc(yt("taOnly"))}</button></div>`:"";
+  if(!bookings.length){el.innerHTML=tb+`<div class="empty"><div class="ico">${ICON_HOUSE}</div><h2>${bt("emptyT")}</h2><p>${esc(bt("emptyP"))}</p></div>`;return}
   const s=q.trim().toLowerCase();
   const items=bookings.filter(b=>(!bStage||(bStage==="overdue"?isOverdue(b):stageOf(b)===bStage))).filter(b=>!s||[b.no,b.listingTitle,b.listingRef,b.tenant?.name,b.tenant?.company,b.tenant?.ic,b.tenant?.phone,b.landlord?.name].join(" ").toLowerCase().includes(s));
-  el.innerHTML=bookingSummary()+(items.length?`<div class="blist">${items.map(b=>bRow(b)).join("")}</div>`:`<div class="empty"><h2>${t("noMatchT")}</h2><p>${t("noMatchP")}</p></div>`);
+  el.innerHTML=tb+bookingSummary()+(items.length?`<div class="blist">${items.map(b=>bRow(b)).join("")}</div>`:`<div class="empty"><h2>${t("noMatchT")}</h2><p>${t("noMatchP")}</p></div>`);
 }
 function bookingPanel(l){
   const mine=bookings.filter(b=>b.listingId===l.id);
   return `<div class="panel private"><h3>${bt("panel")} <span class="lock-tag">${LOCK}${t("internalOnly")}</span></h3>
    ${mine.length?`<div class="blist" style="padding:0 0 12px">${mine.map(b=>bRow(b,false)).join("")}</div>`:`<p class="hint" style="margin:0 0 12px">${bt("noneHere")}</p>`}
-   ${dealOf(l)==="sale"?`<p class="hint" style="margin:0">${esc(t("saleNoBooking"))}</p>`:canWrite?`<button class="btn primary" type="button" data-act="new-booking">${bt("newB")}</button>`:""}</div>`;
+   ${canWrite?`<div class="actions">${dealOf(l)!=="sale"?`<button class="btn primary" type="button" data-act="new-booking">${bt("newB")}</button>`:""}${dealOf(l)!=="rent"?`<button class="btn ${dealOf(l)==="sale"?"primary":""}" type="button" data-y="newsale:">${esc(yt("saleNew"))}</button>`:""}</div>`:""}</div>`;
 }
 /* agent settings remembered between bookings */
 let agentPrefs={};
@@ -1816,9 +1867,9 @@ const AG=["agBank","agAcct","agName","agRen","feeM","sst","execDays"];
 const BF=["no","date","status","start","termY","optY","rent","earnM","bookingFee","earnBy","earnDate","keysDate","secM","secDep","utilM","utilDep","advM","advance","fees","disb","accDep","payMethod",
   "execDays","interest","feeM","sst","feeAmt","agBank","agAcct","agName","agRen",
   "l_type","l_company","l_reg","l_desig","l_name","l_ic","l_phone","l_email","l_address","l_bank","l_acct","l_wName","l_wIc",
-  "t_type","t_company","t_reg","t_desig","t_name","t_ic","t_nat","t_phone","t_email","t_job","t_address","t_occ","t_emName","t_emPhone","remarks"];
+  "t_type","t_company","t_reg","t_desig","t_name","t_ic","t_nat","t_phone","t_email","t_job","t_address","t_occ","t_emName","t_emPhone","remarks","kind","p_title","p_unit","p_addr","price"];
 function bFlat(b){const o={};for(const k of BF){if(k.startsWith("l_"))o[k]=b.landlord?.[k.slice(2)]??"";else if(k.startsWith("t_"))o[k]=b.tenant?.[k.slice(2)]??"";else o[k]=b[k]??""}if(!has(o.termY))o.termY=yrsOf(b);if(!o.l_type)o.l_type=isCo(b.landlord)?"company":"ind";if(!o.t_type)o.t_type=isCo(b.tenant)?"company":"ind";return o}
-function openBookingForm(editId){
+function openBookingForm(editId,opts){
   let base;
   if(editId){base=bFlat(bookings.find(b=>b.id===editId)||{})}
   else{const l=listings.find(x=>x.id===openId)||{},rent=num(l.rent),o=l.owner||{};
@@ -1828,8 +1879,12 @@ function openBookingForm(editId){
       execDays:has(agentPrefs.execDays)?agentPrefs.execDays:14,interest:"",feeM,sst,feeAmt:rent?r2(rent*feeM*(1+sst/100)):"",
       agBank:agentPrefs.agBank||"",agAcct:agentPrefs.agAcct||"",agName:agentPrefs.agName||"",agRen:agentPrefs.agRen||"",
       l_type:isCo(o)?"company":"ind",l_company:o.company||"",l_reg:o.reg||"",l_desig:o.desig||"",l_name:o.name||"",l_phone:o.phone||"",l_email:o.email||"",l_ic:o.ic||"",l_address:o.address||""};
-    for(const k of BF)if(!(k in base))base[k]="";}
-  bform={editId:editId||null,listingId:editId?(bookings.find(b=>b.id===editId)||{}).listingId:openId,base,draft:null,markRented:!editId};
+    for(const k of BF)if(!(k in base))base[k]="";
+    base.kind=opts?.kind||"rent";
+    if(base.kind==="sale"){base.price=l.price||"";base.bookingFee="";base.t_type="ind"}
+    if(base.kind==="ta"){for(const k of Object.keys(base))if(k.startsWith("l_"))base[k]=k==="l_type"?"ind":"";base.rent="";base.bookingFee="";base.secDep="";base.utilDep="";base.advance="";base.feeAmt=""}}
+  if(!base.kind)base.kind="rent";
+  bform={editId:editId||null,listingId:editId?(bookings.find(b=>b.id===editId)||{}).listingId:(opts?.kind==="ta"?null:openId),base,draft:null,markRented:!editId};
   mode="bform";renderBookingForm();
 }
 const bval=k=>bform.draft&&k in bform.draft?bform.draft[k]:(bform.base[k]??"");
@@ -1842,20 +1897,21 @@ function renderBookingForm(){
   const mrow=(mk,ak,lab)=>`<label class="f full">${esc(lab)}<span style="display:flex;gap:8px;align-items:center"><input id="b_${mk}" class="bmonths" inputmode="decimal" style="width:76px;flex:none" value="${esc(bval(mk))}" aria-label="${esc(bt("mths"))}"><span style="font-size:12px;flex:none">${bt("mUnit")} =</span>${rm(ak,'style="flex:1"')}</span></label>`;
   const ta=(k,lab)=>`<label class="f full">${esc(lab)}<textarea id="b_${k}">${esc(bval(k))}</textarea></label>`;
   const pms=["Bank Transfer","Online Transfer","Cheque","Cash"];
-  $("#sheet").innerHTML=`<div class="sheet-bar"><div class="wrap"><button class="btn ghost" type="button" data-act="cancel-bform">${t("cancel")}</button><h2>${bform.editId?bt("editT"):bt("formT")}</h2></div></div>
-  <form id="bf" novalidate><div class="wrap sheet-main">
-    <div class="panel"><h3>${bt("property")}</h3><div class="big-title" style="font-size:17px">${esc(l?.title||bookings.find(b=>b.id===bform.editId)?.listingTitle||"")}</div>
-      <div class="addr">${esc([l?.ref?"#"+l.ref:"",l?.unitNo,l?.address,l?.area].filter(Boolean).join(" · "))}</div>
+  const K=bval("kind")||"rent",SALE=K==="sale";
+  $("#sheet").innerHTML=`<div class="sheet-bar"><div class="wrap"><button class="btn ghost" type="button" data-act="cancel-bform">${t("cancel")}</button><h2>${SALE?esc(yt("saleT")):K==="ta"?esc(yt("taOnlyT")):bform.editId?bt("editT"):bt("formT")}</h2></div></div>
+  <form id="bf" novalidate><input type="hidden" id="b_kind" value="${esc(K)}"><div class="wrap sheet-main">
+    <div class="panel"><h3>${bt("property")}</h3>${bPropBlock(l)}
       <div class="fields" style="margin-top:12px">${fi("no",bt("no"))}${fi("date",bt("date"),'type="date"')}
       <label class="f full">${bt("status")}<select id="b_status">${Object.entries(bt("st")).map(([k,v])=>`<option value="${k}" ${bval("status")===k?"selected":""}>${esc(v)}</option>`).join("")}</select></label></div></div>
-    <div class="panel"><h3>${bt("tenancy")}</h3><div class="fields">
+    ${bSaleFields()}
+    <div class="panel" ${SALE?"hidden":""}><h3>${bt("tenancy")}</h3><div class="fields">
       <label class="f">${bt("start")} <span class="req">*</span><input id="b_start" type="date" value="${esc(bval("start"))}"></label>
       <label class="f">${bt("end")}<input id="b_end_view" disabled value="${esc(fmtDate(endDate(bval("start"),monthsOf(bval("termY")))))}"></label>
       <label class="f full">${bt("termL")} <small style="font-size:11px">${bt("termHint")}</small><span style="display:flex;align-items:center;gap:10px"><input id="b_termY" inputmode="decimal" style="flex:1" value="${esc(bval("termY"))}" aria-label="${esc(bt("termL"))}"><b style="font-size:18px">+</b><input id="b_optY" inputmode="decimal" style="flex:1" value="${esc(bval("optY"))}" aria-label="+"><span>${bt("yr")}</span></span></label>
       <label class="f full">${esc(pyt("keysDate"))}<input id="b_keysDate" type="date" value="${esc(bval("keysDate"))}"><small style="font-size:12px">${esc(pyt("keysHint"))}</small></label>
       ${mo("rent",t("rent"),true)}<p class="hint full" style="margin:-6px 0 0">${bt("rentHint")}</p></div></div>
-    <div class="panel"><h3>${bt("money")}</h3><div class="fields">
-      ${mrow("earnM","bookingFee",bt("bookingFee"))}
+    <div class="panel" ${SALE?"hidden":""}><h3>${bt("money")}</h3><div class="fields">
+      ${SALE?"":mrow("earnM","bookingFee",bt("bookingFee"))}
       <label class="f">${esc(pyt("earnBy"))}<select id="b_earnBy"><option value="agent" ${bval("earnBy")!=="owner"?"selected":""}>${esc(pyt("by").agent)}</option><option value="owner" ${bval("earnBy")==="owner"?"selected":""}>${esc(pyt("by").owner)}</option></select></label>
       <label class="f">${esc(pyt("earnDate"))}<input id="b_earnDate" type="date" value="${esc(bval("earnDate"))}"></label>
       <p class="hint full" style="margin:6px 0 -4px;font-weight:500;color:var(--ink)">${bt("payBeforeKeys")}</p>
@@ -1864,31 +1920,31 @@ function renderBookingForm(){
       <label class="f">${bt("payMethod")}<select id="b_payMethod">${pms.map(p=>`<option ${bval("payMethod")===p?"selected":""}>${p}</option>`).join("")}${bval("payMethod")&&!pms.includes(bval("payMethod"))?`<option selected>${esc(bval("payMethod"))}</option>`:""}</select></label>
       <p class="hint full" style="margin:0">${esc(bt("calcNote"))}</p></div>
       <div id="bsum"></div></div>
-    <div class="panel"><h3>${bt("execT")}</h3><div class="fields">
+    <div class="panel" ${SALE?"hidden":""}><h3>${bt("execT")}</h3><div class="fields">
       ${fi("execDays",bt("execDays"),'inputmode="numeric"')}${fi("interest",bt("interest"),'inputmode="decimal"')}
       ${fi("feeM",bt("feeM"),'inputmode="decimal" class="bfee"')}${fi("sst",bt("sst"),'inputmode="decimal" class="bfee"')}${mo("feeAmt",bt("feeAmt"),true)}</div></div>
-    <div class="panel"><h3>${bt("agentT")}</h3><div class="fields">
+    <div class="panel" ${SALE?"hidden":""}><h3>${bt("agentT")}</h3><div class="fields">
       ${fi("agBank",bt("agBank"),'placeholder="Maybank"')}${fi("agAcct",bt("agAcct"),'inputmode="numeric"')}${fi("agName",bt("agName"))}${fi("agRen",bt("agRen"),'placeholder="PEA / REN"')}
       <p class="hint full" style="margin:-4px 0 0">${bt("agRemember")}</p></div></div>
-    <div class="panel private"><h3>${bt("landlord")} <span class="lock-tag">${LOCK}${t("internalOnly")}</span></h3><div class="fields">
+    <div class="panel private"><h3>${esc(partLabel("l",K))} <span class="lock-tag">${LOCK}${t("internalOnly")}</span></h3><div class="fields">
       ${typeSel("b_l_type",bval("l_type"))}${pasteBox("l")}${sampleBox("l",bval("l_type"),bval("l_phone"))}
       ${bval("l_type")==="company"?fi("l_company",ptt("coName"),"",true)+fi("l_reg",ptt("coReg"))+fi("l_desig",ptt("desig"),'placeholder="Director"'):""}
       ${fi("l_name",bval("l_type")==="company"?ptt("pic"):bt("name"))}${fi("l_ic",bval("l_type")==="company"?ptt("picIc"):bt("ic"))}${fi("l_phone",bt("phone"),'type="tel" inputmode="tel"')}${fi("l_email",bt("email"),'type="email"')}
       ${fi("l_address",bval("l_type")==="company"?ptt("coAddr"):bt("address"),"",true)}${fi("l_bank",bt("bank"),'placeholder="Maybank / CIMB / Public Bank"')}${fi("l_acct",bt("acct"),'inputmode="numeric"')}
       ${fi("l_wName",bt("l_wName"))}${fi("l_wIc",bt("l_wIc"))}</div></div>
-    <div class="panel private"><h3>${bt("tenant")} <span class="lock-tag">${LOCK}${t("internalOnly")}</span></h3><div class="fields">
-      ${typeSel("b_t_type",bval("t_type"))}${pasteBox("t")}${sampleBox("t",bval("t_type"),bval("t_phone"))}
+    <div class="panel private"><h3>${esc(partLabel("t",K))} <span class="lock-tag">${LOCK}${t("internalOnly")}</span></h3><div class="fields">
+      ${typeSel("b_t_type",bval("t_type"))}${pasteBox("t")}${sampleBox(SALE?"p":"t",bval("t_type"),bval("t_phone"))}
       ${bval("t_type")==="company"?fi("t_company",ptt("coName"),"",true)+fi("t_reg",ptt("coReg"))+fi("t_desig",ptt("desig"),'placeholder="Director"'):""}
       <label class="f">${bval("t_type")==="company"?ptt("pic"):bt("name")} <span class="req">*</span><input id="b_t_name" value="${esc(bval("t_name"))}"></label>${fi("t_ic",bval("t_type")==="company"?ptt("picIc"):bt("ic"))}
       ${bval("t_type")==="company"?"":fi("t_nat",bt("nat"))}${fi("t_phone",bt("phone"),'type="tel" inputmode="tel"')}${fi("t_email",bt("email"),'type="email"')}${bval("t_type")==="company"?"":fi("t_job",bt("job"))}
-      ${fi("t_address",bval("t_type")==="company"?ptt("coAddr"):bt("address"),"",true)}${fi("t_occ",bt("occ"),'type="number" inputmode="numeric" min="1"',true)}
-      ${fi("t_emName",bt("emName"))}${fi("t_emPhone",bt("emPhone"),'type="tel" inputmode="tel"')}</div></div>
+      ${fi("t_address",bval("t_type")==="company"?ptt("coAddr"):bt("address"),"",true)}${SALE?"":fi("t_occ",bt("occ"),'type="number" inputmode="numeric" min="1"',true)}
+      ${SALE?"":fi("t_emName",bt("emName"))+fi("t_emPhone",bt("emPhone"),'type="tel" inputmode="tel"')}</div></div>
     <div class="panel"><div class="fields">${ta("remarks",bt("remarks"))}</div>
-      ${l&&l.status!=="rented"?`<label class="check" style="margin-top:12px"><input type="checkbox" id="b_mark" ${bform.markRented?"checked":""}>${bt("markRented")}</label>`:""}</div>
+      ${l&&l.status!==(SALE?"sold":"rented")?`<label class="check" style="margin-top:12px"><input type="checkbox" id="b_mark" ${bform.markRented?"checked":""}>${SALE?esc(yt("markSold")):bt("markRented")}</label>`:""}</div>
     <p class="err" id="bErr"></p>
   </div>
   <div class="save-bar"><div class="wrap"><button class="btn" type="button" data-act="cancel-bform">${t("cancel")}</button><button class="btn primary" type="submit" id="bSave">${bt("save")}</button></div></div></form>`;
-  showSheet();updateBSum();
+  showSheet();if($("#bsum")&&$("#b_earnM"))updateBSum();
   $("#bf").addEventListener("submit",saveBooking);
   for(const id of ["b_l_type","b_t_type"])$("#"+id).addEventListener("change",()=>{captureBDraft();renderBookingForm()});
   $("#bf").addEventListener("input",e=>{
@@ -1905,16 +1961,16 @@ function renderBookingForm(){
 }
 function updateBSum(){
   const b={};for(const k of ["earnM","bookingFee","advM","advance","secM","secDep","utilM","utilDep","accDep","fees","disb"])b[k]=$("#b_"+k)?.value??"";
-  $("#bsum").innerHTML=calcHTML(b);
+  if($("#bsum"))$("#bsum").innerHTML=calcHTML(b);
 }
 async function saveBooking(e){
   e.preventDefault();
   const g=k=>($("#b_"+k)?.value||"").trim(),n=k=>{const x=g(k);return x===""?"":Number(x)};
   const err=$("#bErr");err.textContent="";
   if(!g("t_name")){err.textContent=bt("eTenant");$("#b_t_name").focus();return}
-  if(!g("start")){err.textContent=bt("eStart");$("#b_start").focus();return}
+  if(g("kind")!=="sale"&&!g("start")){err.textContent=bt("eStart");$("#b_start").focus();return}
   const l=listings.find(x=>x.id===bform.listingId),prev=bookings.find(b=>b.id===bform.editId),now=Date.now();
-  const data={listingId:bform.listingId||"",listingTitle:l?.title||prev?.listingTitle||"",listingRef:l?.ref||prev?.listingRef||"",listingAddress:l?[l.unitNo,l.address,l.area].filter(Boolean).join(", "):(prev?.listingAddress||""),
+  const data={listingId:bform.listingId||"",listingTitle:l?.title||g("p_title")||prev?.listingTitle||"",listingRef:l?.ref||prev?.listingRef||"",listingAddress:l?[l.unitNo,l.address,l.area].filter(Boolean).join(", "):([g("p_unit"),g("p_addr")].filter(Boolean).join(", ")||prev?.listingAddress||""),kind:g("kind")||"rent",p_title:g("p_title"),p_unit:g("p_unit"),p_addr:g("p_addr"),price:n("price"),
     no:g("no"),date:g("date"),status:g("status"),start:g("start"),termY:g("termY"),optY:g("optY"),months:monthsOf(g("termY")),end:endDate(g("start"),monthsOf(g("termY"))),rent:n("rent"),
     earnM:g("earnM"),bookingFee:n("bookingFee"),earnBy:g("earnBy")||"agent",earnDate:g("earnDate"),keysDate:g("keysDate"),balPaid:prev?.balPaid||"",secM:g("secM"),secDep:n("secDep"),utilM:g("utilM"),utilDep:n("utilDep"),fees:n("fees"),disb:n("disb"),accDep:n("accDep"),advM:g("advM"),advance:n("advance"),totalOut:"",payMethod:g("payMethod"),
     execDays:g("execDays"),interest:g("interest"),feeM:g("feeM"),sst:g("sst"),feeAmt:n("feeAmt"),agBank:g("agBank"),agAcct:g("agAcct"),agName:g("agName"),agRen:g("agRen"),
@@ -1922,12 +1978,13 @@ async function saveBooking(e){
     tenant:{type:g("t_type")||"ind",company:g("t_type")==="company"?g("t_company"):"",reg:g("t_type")==="company"?g("t_reg"):"",desig:g("t_type")==="company"?g("t_desig"):"",name:g("t_name"),ic:g("t_ic"),nat:g("t_nat"),phone:g("t_phone"),email:g("t_email"),job:g("t_job"),address:g("t_address"),occ:n("t_occ"),emName:g("t_emName"),emPhone:g("t_emPhone")},
     remarks:g("remarks"),agreement:prev?.agreement??"",agreementEdited:!!prev?.agreementEdited,taSigned:prev?.taSigned||"",stampDone:prev?.stampDone||"",stampNo:prev?.stampNo||"",keysDone:prev?.keysDone||"",renewStatus:prev?.renewStatus||"",renewAlerts:prev?.renewAlerts||[],renewedBy:prev?.renewedBy||"",createdAt:prev?.createdAt||now,updatedAt:now};
   if(!data.agreement)delete data.agreement;
+  if(prev)for(const k of BKEEP)if(prev[k]!==undefined)data[k]=prev[k];
   const mark=$("#b_mark")?.checked,renewOf=bform.renewOf;
   const btn=$("#bSave");btn.disabled=true;
   try{
     const ref=bform.editId?db.collection("bookings").doc(bform.editId):db.collection("bookings").doc();
     await ref.set(data);
-    if(mark&&l)try{await db.collection("listings").doc(l.id).update({status:"rented",updatedAt:now})}catch(_){}
+    if(mark&&l)try{await db.collection("listings").doc(l.id).update({status:data.kind==="sale"?"sold":"rented",updatedAt:now})}catch(_){}
     const np={};for(const k of AG)np[k]=data[k];
     if(AG.some(k=>String(np[k]??"")!==String(agentPrefs[k]??""))){agentPrefs=np;db.doc("settings/agent").set(np).catch(()=>{})}
     if(renewOf)db.collection("bookings").doc(renewOf).update({renewStatus:"renewed",renewedBy:ref.id}).catch(()=>{});
@@ -1956,17 +2013,19 @@ function renderBooking(){
     <div class="panel"><div class="head-row"><span class="pill b-${esc(st)}">${esc(bt("st")[st]||st)}</span><span class="ref-badge">${esc(b.no||"")}</span></div>
       <div class="big-title">${esc(b.listingTitle||"")}${listings.some(x=>x.id===b.listingId)?"":` <small class="hint">${bt("gone")}</small>`}</div>
       <div class="addr">${esc([b.listingRef?"#"+b.listingRef:"",b.listingAddress].filter(Boolean).join(" · "))}</div></div>
-    ${payPanel(b)}
-    ${on("progress")?progressPanel(b):""}
-    ${downloads?`<div class="panel"><h3>${bt("pdfT")}</h3>${bpdfRow(b,"locr",bt("locr"),"both",bt("locrHint"))}${bpdfRow(b,"full",bt("verF"),"")}<p class="hint" style="margin:4px 0 0">${esc(bt("sendHint"))}</p></div>`:""}
+    ${bKind(b)==="sale"?salePanelView(b):payPanel(b)}
+    ${on("progress")&&bKind(b)!=="sale"?progressPanel(b):""}
+    ${downloads&&bKind(b)==="rent"?`<div class="panel"><h3>${bt("pdfT")}</h3>${bpdfRow(b,"locr",bt("locr"),"both",bt("locrHint"))}${bpdfRow(b,"full",bt("verF"),"")}<p class="hint" style="margin:4px 0 0">${esc(bt("sendHint"))}</p></div>`:""}
+    ${bKind(b)==="rent"?signPanel(b,"locr"):""}
     ${on("renewal")?renewPanel(b):""}
-    ${on("agreement")?`<div class="panel share-cta"><p><b style="color:var(--ink)">${bt("agT")}</b>${b.agreement?` · <span class="pill b-signed">${bt("agHas")}</span>`:""}<br>${esc(bt("agP"))}</p><button class="btn primary" type="button" data-act="open-agree">${b.agreement?bt("agOpen"):bt("agBtn")}</button></div>`:""}
-    <div class="panel"><h3>${bt("tenancy")}</h3><dl class="facts">${f(bt("start"),esc(fmtDate(b.start)))}${f(bt("termL").replace(/[（(].*$/,""),esc(termStr(b)))}${f(bt("end"),esc(fmtDate(b.end)))}${f(t("rent"),m(b.rent))}${f(bt("date"),esc(fmtDate(b.date)))}</dl></div>
-    <div class="panel"><h3>${bt("calcT")}</h3>${calcHTML(b)}<dl class="facts" style="margin-top:12px">${f(bt("fees"),m(b.fees))}${f(bt("disb"),m(b.disb))}${f(bt("payMethod"),esc(b.payMethod))}</dl></div>
-    <div class="panel"><h3>${bt("execT")}</h3><dl class="facts">${f(bt("execDays"),esc(b.execDays))}${f(bt("interest"),esc(b.interest))}${f(bt("feeM"),esc(b.feeM))}${f(bt("sst"),esc(b.sst))}${f(bt("feeAmt"),m(b.feeAmt))}${f(bt("agBank"),esc(b.agBank))}${f(bt("agAcct"),esc(b.agAcct))}${f(bt("agName"),esc(b.agName))}${f(bt("agRen"),esc(b.agRen))}</dl></div>
-    <div class="panel private"><h3>${bt("landlord")} <span class="lock-tag">${LOCK}${t("internalOnly")}</span></h3><dl class="facts">
+    ${on("agreement")&&bKind(b)!=="sale"?`<div class="panel share-cta"><p><b style="color:var(--ink)">${bt("agT")}</b>${b.agreement?` · <span class="pill b-signed">${bt("agHas")}</span>`:""}<br>${esc(bt("agP"))}</p><button class="btn primary" type="button" data-act="open-agree">${b.agreement||b.agVer?bt("agOpen"):bt("agBtn")}</button></div>`:""}
+    ${icPanel(b)}${invPanel(b)}
+    <div class="panel" ${bKind(b)==="sale"?"hidden":""}><h3>${bt("tenancy")}</h3><dl class="facts">${f(bt("start"),esc(fmtDate(b.start)))}${f(bt("termL").replace(/[（(].*$/,""),esc(termStr(b)))}${f(bt("end"),esc(fmtDate(b.end)))}${f(t("rent"),m(b.rent))}${f(bt("date"),esc(fmtDate(b.date)))}</dl></div>
+    <div class="panel" ${bKind(b)==="sale"?"hidden":""}><h3>${bt("calcT")}</h3>${calcHTML(b)}<dl class="facts" style="margin-top:12px">${f(bt("fees"),m(b.fees))}${f(bt("disb"),m(b.disb))}${f(bt("payMethod"),esc(b.payMethod))}</dl></div>
+    <div class="panel" ${bKind(b)==="sale"?"hidden":""}><h3>${bt("execT")}</h3><dl class="facts">${f(bt("execDays"),esc(b.execDays))}${f(bt("interest"),esc(b.interest))}${f(bt("feeM"),esc(b.feeM))}${f(bt("sst"),esc(b.sst))}${f(bt("feeAmt"),m(b.feeAmt))}${f(bt("agBank"),esc(b.agBank))}${f(bt("agAcct"),esc(b.agAcct))}${f(bt("agName"),esc(b.agName))}${f(bt("agRen"),esc(b.agRen))}</dl></div>
+    <div class="panel private"><h3>${esc(partLabel("l",bKind(b)))} <span class="lock-tag">${LOCK}${t("internalOnly")}</span></h3><dl class="facts">
       ${isCo(L_)?f(ptt("coName"),esc(L_.company))+f(ptt("coReg"),esc(L_.reg))+f(ptt("desig"),esc(L_.desig)):""}${f(isCo(L_)?ptt("pic"):bt("name"),esc(L_.name))}${f(bt("ic"),esc(L_.ic))}${f(bt("phone"),ph(L_.phone))}${f(bt("email"),esc(L_.email))}${f(bt("bank"),esc(L_.bank))}${f(bt("acct"),esc(L_.acct))}${f(bt("l_wName"),esc(L_.wName))}${f(bt("l_wIc"),esc(L_.wIc))}</dl>${L_.address?`<p class="desc" style="margin-top:10px">${esc(L_.address)}</p>`:""}</div>
-    <div class="panel private"><h3>${bt("tenant")} <span class="lock-tag">${LOCK}${t("internalOnly")}</span></h3><dl class="facts">
+    <div class="panel private"><h3>${esc(partLabel("t",bKind(b)))} <span class="lock-tag">${LOCK}${t("internalOnly")}</span></h3><dl class="facts">
       ${isCo(T_)?f(ptt("coName"),esc(T_.company))+f(ptt("coReg"),esc(T_.reg))+f(ptt("desig"),esc(T_.desig)):""}${f(isCo(T_)?ptt("pic"):bt("name"),esc(T_.name))}${f(bt("ic"),esc(T_.ic))}${f(bt("nat"),esc(T_.nat))}${f(bt("phone"),ph(T_.phone))}${f(bt("email"),esc(T_.email))}${f(bt("job"),esc(T_.job))}${f(bt("occ"),esc(T_.occ))}${f(bt("emName"),esc(T_.emName))}${f(bt("emPhone"),esc(T_.emPhone))}</dl>${T_.address?`<p class="desc" style="margin-top:10px">${esc(T_.address)}</p>`:""}</div>
     ${b.remarks?`<div class="panel"><h3>${bt("remarks")}</h3><p class="desc">${esc(b.remarks)}</p></div>`:""}
     ${canWrite?(bConfirm?`<div class="confirm"><p>${bt("delQ")}</p><button class="btn" type="button" data-act="cancel-bdel">${t("cancel")}</button><button class="btn solid-danger" type="button" data-act="do-bdel">${t("delYes")}</button></div>`:`<div class="actions"><button class="btn danger" type="button" data-act="bdel">${bt("delB")}</button></div>`):""}
@@ -2385,12 +2444,13 @@ function renderSettings(){
   $("#sheet").innerHTML=`<div class="sheet-bar"><div class="wrap"><button class="btn ghost" type="button" data-act="close">‹ ${t("back")}</button><h2>${esc(S.T)}</h2></div></div>
   <div class="wrap sheet-main set-main">
     ${sec("feat",S.feat,`<p class="hint" style="margin:0 0 6px">${esc(S.featHint)}</p><div class="sw-list">${feats}</div>`)}
-    ${sec("rem",S.rem,`<div class="fields">${rf("followDays","number",'inputmode="numeric" min="0" step="1"')}${rf("followTime","time")}${rf("eve","time")}${rf("morn","time")}
-      ${rf("lastMin","number",'inputmode="numeric" min="0" step="10"')}${rf("askAfter","number",'inputmode="numeric" min="0" step="10"')}${rf("againH","number",'inputmode="numeric" min="1" step="1"')}
+    ${sec("rem",S.rem,`<div class="fields">${rf("followDays","number",'inputmode="numeric" min="0" step="1"')}${rf("followTime","time")}${rf("eve","time")}${rf("vH2","number",'inputmode="decimal" min="0" step="0.5"')}
+      ${rf("vH3","number",'inputmode="decimal" min="0" step="0.5"')}${rf("renew1","number",'inputmode="decimal" min="0" step="0.5"')}${rf("renew2","number",'inputmode="decimal" min="0" step="0.5"')}${rf("askAfter","number",'inputmode="numeric" min="0" step="10"')}${rf("againH","number",'inputmode="numeric" min="1" step="1"')}
       ${rf("otherEvery","number",'inputmode="numeric" min="1" step="1"')}${rf("cbDays","number",'inputmode="numeric" min="1" step="1"')}
       <p class="hint full" style="margin:0">${esc(S.remHint)}</p></div>`)}
     ${sec("tpl",S.tpl,`<p class="hint" style="margin:0 0 12px">${esc(S.tplHint)} {agent} {url} {deal}</p><div class="fields">${tpls}</div>`)}
     ${sec("ai",S.ai,`<div id="aiBox">${aiPanel()}</div>`)}
+    ${sec("inv",yt("invDef"),`<p class="hint" style="margin:0 0 8px">${esc(yt("invDefHint"))}</p><textarea id="invDefTa" rows="8" ${dis}>${esc(invDefaults().join("\n"))}</textarea>`)}
     ${sec("agent",S.agent,`<div class="fields">${ag("agName")}${ag("agRen",'placeholder="PEA / REN"')}${ag("agBank",'placeholder="Maybank"')}${ag("agAcct",'inputmode="numeric"')}
       ${ag("feeM",'inputmode="decimal"')}${ag("sst",'inputmode="decimal"')}${ag("execDays",'inputmode="numeric"')}<p class="hint full" style="margin:0">${esc(S.agentHint)}</p></div>`)}
     ${on("weather")?sec("weather",S.wT,weatherPanel()):""}
@@ -2989,9 +3049,408 @@ document.addEventListener("change",e=>{
 setInterval(()=>{if(!document.hidden)loadWeather()},10*6e4);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)loadWeather()});
 
+
+/* ================= v7: buyer, company tick, standalone tenancy, clauses, drafts, signatures, IC, inventory, reminders ================= */
+Object.assign(REM_DEF,{vH2:4,vH3:1,renew1:3,renew2:1});
+const INV_DEF=["Air conditioner","Water heater","Ceiling fan","Refrigerator","Washing machine","Bed frame","Mattress","Wardrobe","Sofa","Dining table & chairs","Television","Curtains","Cooker hob","Cooker hood","Microwave","Access card","Main door keys"];
+Object.assign(L.zh,{Y:{coTick:"公司（打勾 = 公司名下 / 公司租）",buyer:"买家",vendor:"卖家（屋主）",saleT:"买卖记录",saleNew:"开买卖记录",price:"成交价",earnest:"已付定金",saleTag:"买卖",markSold:"把这个房源标记为「已售出」",saleInfo:"买卖资料",
+ taOnly:"+ 只做租约",taOnlyT:"只做租约",pTitle:"楼盘 / 房子名称",pUnit:"单位号码",pAddr:"地址",taHint:"屋主和租客已经谈好，只做租约，不用先建房源。",
+ clauses:"条款",clausesHint:"取消打勾 = 这份租约不要这条，编号会自动重排。前面的资料页（Particulars / Schedule）照 Booking 自动生成。",fixed:"必要条款",extraT:"附加条款（Additional Terms）",extraHint:"屋主要另外加的条款。PDF 里另起一页。",extraAdd:"+ 加一条",extraPh:"例：The Tenant shall not smoke inside the Premises.",del:"删除",preview:"看整份租约文字",legacy:"这份租约以前整份改过字。下面是旧文字，只供参考；现在 PDF 用新的条款方式生成。",saved:"已保存",
+ draftT:"草稿给各方看",ver:n=>`第 ${n} 版`,stg:{"":"还没发草稿",sent:"草稿已发",changes:"有修改",ok:"双方确认没问题",signed:"已签好"},dlDraft:"下载 / 分享草稿 PDF",markSent:"已发出草稿",newVer:n=>`有修改 → 出第 ${n} 版`,okBoth:"双方确认没问题",waT:"WhatsApp 租客",waL:"WhatsApp 屋主",draftHint:"先按「下载 / 分享草稿 PDF」，在分享选单选 WhatsApp 发给对方；再按 WhatsApp 按钮发说明讯息。草稿每页有 DRAFT 字样。",
+ draftMsg:x=>`您好 ${x.name}，附上 ${x.title} 的租约草稿（第 ${x.v} 版），请看看有没有要修改的地方。没问题的话，我们再约时间签约，谢谢！`,
+ signT:"现场签名",signHint:"按谁的名字，就请他在 iPad 上签。签名会放进 PDF 对应的签名栏。",role:{l:"屋主",t:"租客",w:"见证人",ag:"代理",w1:"见证人（代理）",w2:"见证人（屋主方）"},signed:"已签",sign:"签名",resign:"重签",clearSig:"清除",sigTitle:r=>`请${r}在框内签名`,sigOk:"确定",sigCancel:"取消",sigEmpty:"还没签名",finalPdf:"下载正式 PDF（含签名）",
+ icT:"IC 副本（自动加水印）",icHint:"对准框拍 IC，拍好自动裁切并加浅色水印。只保存加了水印的版本。",front:"正面",back:"背面",icShoot:"拍照",icPick:"选相片",icFrame:"把 IC 对准框",icSnap:"拍",icUse:"裁切并加水印",icZoom:"放大缩小",icDel:"删除",icBusy:"处理中…",camErr:"不能开相机，请用「选相片」或手机相机拍。",wm:"水印",icFor:"IC 用途",
+ invT:"Inventory list（家具电器清单）",invOpen:"打开清单",invCount:n=>`已勾 ${n} 项`,invAdd:"+ 加项目",invAddPh:"项目名称",qty:"数量",cond:"状况",conds:{new:"新",good:"良好",fair:"一般",damaged:"有损坏"},note:"备注",photo:"拍照",invSave:"保存清单",invHint:"勾选屋里有的东西，可以填数量、状况和拍照。清单会放进租约 PDF。",
+ invDef:"Inventory 默认清单",invDefHint:"一行一项，开新清单时会列出这些项目。",
+ vRole:{none:"不用通知",owner:"屋主",tenant:"现租客",ex:"快搬走的租客（ex-tenant）",other:"其他人"},opener:"开门的人",openerRole:"谁开门",oName:"开门的人名字",oPhone:"开门的人电话",oWa:"WhatsApp 开门的人",oHint:"开门的人也收三轮提醒，看不到顾客的电话。",viewer:"看房的顾客",oMsgT:"给开门的人",
+ om:[x=>`您好 ${x.name}，提醒您明天（${x.date}）${x.time} 有顾客来看 ${x.title}，麻烦帮忙开门，谢谢！`,x=>`您好 ${x.name}，今天 ${x.time} 有顾客来看 ${x.title}，麻烦安排开门，谢谢！`,x=>`您好 ${x.name}，我们大约 ${x.time} 到 ${x.title} 看房，麻烦开门，谢谢！`],
+ rN:[()=>"前一晚提醒",h=>`看房前 ${h} 小时`,h=>`最后提醒（前 ${h} 小时）`],rH:["看房前一晚，提醒时间和地点。","看房前再提醒一次。","出发前最后一次提醒。"],
+ renHint:(a,b)=>`租约到期前 ${a} 个月和 ${b} 个月提醒你（设置里可改）。`}});
+Object.assign(L.ms,{Y:{coTick:"Syarikat (tanda = atas nama / sewa syarikat)",buyer:"Pembeli",vendor:"Penjual (pemilik)",saleT:"Rekod jualan",saleNew:"Buka rekod jualan",price:"Harga jualan",earnest:"Deposit dibayar",saleTag:"Jualan",markSold:"Tandakan rumah ini «Sudah dijual»",saleInfo:"Maklumat jualan",
+ taOnly:"+ Perjanjian sahaja",taOnlyT:"Perjanjian sewa sahaja",pTitle:"Nama bangunan / rumah",pUnit:"No. unit",pAddr:"Alamat",taHint:"Pemilik dan penyewa sudah setuju; buat perjanjian sahaja tanpa rekod rumah.",
+ clauses:"Klausa",clausesHint:"Buang tanda = klausa ini tidak dimasukkan; nombor disusun semula. Halaman butiran (Particulars / Schedule) dijana daripada tempahan.",fixed:"Klausa wajib",extraT:"Terma tambahan (Additional Terms)",extraHint:"Terma tambahan daripada pemilik. Dicetak pada halaman berasingan.",extraAdd:"+ Tambah",extraPh:"Cth: The Tenant shall not smoke inside the Premises.",del:"Padam",preview:"Lihat teks penuh perjanjian",legacy:"Perjanjian ini pernah diubah sebagai teks penuh. Teks lama di bawah untuk rujukan; PDF kini dijana dengan cara klausa baharu.",saved:"Disimpan",
+ draftT:"Draf untuk semakan",ver:n=>`Versi ${n}`,stg:{"":"Draf belum dihantar",sent:"Draf dihantar",changes:"Ada pindaan",ok:"Kedua-dua pihak setuju",signed:"Sudah ditandatangani"},dlDraft:"Muat turun / kongsi PDF draf",markSent:"Draf sudah dihantar",newVer:n=>`Ada pindaan → versi ${n}`,okBoth:"Kedua-dua pihak setuju",waT:"WhatsApp penyewa",waL:"WhatsApp pemilik",draftHint:"Tekan «Muat turun / kongsi PDF draf» dan pilih WhatsApp; kemudian tekan butang WhatsApp untuk mesej penerangan. Setiap halaman draf bertanda DRAFT.",
+ draftMsg:x=>`Salam ${x.name}, dilampirkan draf perjanjian sewa ${x.title} (versi ${x.v}). Sila semak jika ada yang perlu dipinda. Jika tiada, kita atur masa untuk tandatangan. Terima kasih!`,
+ signT:"Tandatangan di tempat",signHint:"Tekan nama orang yang menandatangan dan minta dia tandatangan di iPad. Tandatangan diletakkan di ruang yang betul dalam PDF.",role:{l:"Pemilik",t:"Penyewa",w:"Saksi",ag:"Ejen",w1:"Saksi (ejen)",w2:"Saksi (pihak pemilik)"},signed:"Sudah tandatangan",sign:"Tandatangan",resign:"Tandatangan semula",clearSig:"Padam",sigTitle:r=>`${r}, sila tandatangan dalam kotak`,sigOk:"OK",sigCancel:"Batal",sigEmpty:"Belum ada tandatangan",finalPdf:"Muat turun PDF rasmi (bertandatangan)",
+ icT:"Salinan IC (tera air automatik)",icHint:"Ambil gambar IC dalam bingkai; ia dipotong dan diberi tera air pudar. Hanya versi bertera air disimpan.",front:"Depan",back:"Belakang",icShoot:"Ambil gambar",icPick:"Pilih gambar",icFrame:"Letakkan IC dalam bingkai",icSnap:"Ambil",icUse:"Potong & tera air",icZoom:"Zum",icDel:"Padam",icBusy:"Memproses…",camErr:"Kamera tidak dapat dibuka; guna «Pilih gambar».",wm:"Tera air",icFor:"Kegunaan IC",
+ invT:"Senarai inventori",invOpen:"Buka senarai",invCount:n=>`${n} item ditanda`,invAdd:"+ Tambah item",invAddPh:"Nama item",qty:"Kuantiti",cond:"Keadaan",conds:{new:"Baharu",good:"Baik",fair:"Sederhana",damaged:"Rosak"},note:"Catatan",photo:"Gambar",invSave:"Simpan senarai",invHint:"Tandakan barang yang ada, isi kuantiti, keadaan dan ambil gambar. Senarai dimasukkan dalam PDF perjanjian.",
+ invDef:"Senarai inventori asal",invDefHint:"Satu item satu baris; disenaraikan bila buka senarai baharu.",
+ vRole:{none:"Tak perlu dimaklumkan",owner:"Pemilik",tenant:"Penyewa sekarang",ex:"Penyewa yang akan keluar (ex-tenant)",other:"Orang lain"},opener:"Orang yang buka pintu",openerRole:"Siapa buka pintu",oName:"Nama",oPhone:"Telefon",oWa:"WhatsApp orang buka pintu",oHint:"Orang yang buka pintu juga menerima tiga peringatan dan tidak nampak telefon pelanggan.",viewer:"Pelanggan yang melawat",oMsgT:"Kepada orang buka pintu",
+ om:[x=>`Salam ${x.name}, esok (${x.date}) jam ${x.time} ada pelanggan datang melihat ${x.title}. Mohon bantu buka pintu, terima kasih!`,x=>`Salam ${x.name}, hari ini jam ${x.time} ada pelanggan datang melihat ${x.title}. Mohon atur buka pintu, terima kasih!`,x=>`Salam ${x.name}, kami akan sampai di ${x.title} sekitar jam ${x.time}. Mohon buka pintu, terima kasih!`],
+ rN:[()=>"Peringatan malam sebelum",h=>`${h} jam sebelum lawatan`,h=>`Peringatan akhir (${h} jam sebelum)`],rH:["Malam sebelum lawatan, ingatkan masa dan tempat.","Ingatkan sekali lagi sebelum lawatan.","Peringatan terakhir sebelum bertolak."],
+ renHint:(a,b)=>`Diingatkan ${a} bulan dan ${b} bulan sebelum sewa tamat (boleh ubah dalam Tetapan).`}});
+Object.assign(L.en,{Y:{coTick:"Company (tick = in a company's name)",buyer:"Buyer",vendor:"Seller (owner)",saleT:"Sale record",saleNew:"Open sale record",price:"Sale price",earnest:"Earnest paid",saleTag:"Sale",markSold:"Mark this listing as «Sold»",saleInfo:"Sale details",
+ taOnly:"+ Tenancy only",taOnlyT:"Tenancy agreement only",pTitle:"Building / property name",pUnit:"Unit no.",pAddr:"Address",taHint:"The owner and tenant have already agreed; just prepare the agreement, no listing needed.",
+ clauses:"Clauses",clausesHint:"Untick = leave this clause out; numbering updates itself. The particulars (Schedule) come from the booking.",fixed:"Required clause",extraT:"Additional terms",extraHint:"Extra terms the owner wants. Printed on a separate page.",extraAdd:"+ Add a term",extraPh:"e.g. The Tenant shall not smoke inside the Premises.",del:"Delete",preview:"See the full agreement text",legacy:"This agreement was once edited as full text. The old text is below for reference; the PDF now uses the clause method.",saved:"Saved",
+ draftT:"Drafts for review",ver:n=>`Version ${n}`,stg:{"":"Draft not sent",sent:"Draft sent",changes:"Changes requested",ok:"Both parties agree",signed:"Signed"},dlDraft:"Download / share draft PDF",markSent:"Draft sent",newVer:n=>`Changes → version ${n}`,okBoth:"Both parties agree",waT:"WhatsApp tenant",waL:"WhatsApp landlord",draftHint:"Tap «Download / share draft PDF» and pick WhatsApp in the share menu; then tap a WhatsApp button for the note. Every draft page is marked DRAFT.",
+ draftMsg:x=>`Hi ${x.name}, attached is the draft tenancy agreement for ${x.title} (version ${x.v}). Please let me know if anything needs changing. If all is fine, we'll arrange a time to sign. Thank you!`,
+ signT:"Sign on the spot",signHint:"Tap the person who is signing and let them sign on the iPad. The signature goes into the matching signature line in the PDF.",role:{l:"Landlord",t:"Tenant",w:"Witness",ag:"Agent",w1:"Witness (agent)",w2:"Witness (landlord)"},signed:"Signed",sign:"Sign",resign:"Sign again",clearSig:"Clear",sigTitle:r=>`${r}, please sign in the box`,sigOk:"Done",sigCancel:"Cancel",sigEmpty:"No signature yet",finalPdf:"Download final PDF (signed)",
+ icT:"IC copies (auto watermark)",icHint:"Line the IC up with the frame; it is cropped and given a light watermark. Only the watermarked copy is kept.",front:"Front",back:"Back",icShoot:"Take photo",icPick:"Choose photo",icFrame:"Line the IC up with the frame",icSnap:"Capture",icUse:"Crop & watermark",icZoom:"Zoom",icDel:"Delete",icBusy:"Working…",camErr:"Can't open the camera; use «Choose photo».",wm:"Watermark",icFor:"IC use",
+ invT:"Inventory list",invOpen:"Open list",invCount:n=>`${n} items ticked`,invAdd:"+ Add item",invAddPh:"Item name",qty:"Qty",cond:"Condition",conds:{new:"New",good:"Good",fair:"Fair",damaged:"Damaged"},note:"Remarks",photo:"Photo",invSave:"Save list",invHint:"Tick what's in the unit, add quantity, condition and photos. The list goes into the agreement PDF.",
+ invDef:"Default inventory items",invDefHint:"One item per line; listed when you open a new inventory.",
+ vRole:{none:"No need to notify",owner:"Owner",tenant:"Current tenant",ex:"Outgoing tenant (ex-tenant)",other:"Someone else"},opener:"Who opens the door",openerRole:"Door opened by",oName:"Name",oPhone:"Phone",oWa:"WhatsApp door opener",oHint:"The door opener also gets the three reminders and never sees the customer's phone.",viewer:"Customer viewing",oMsgT:"To the door opener",
+ om:[x=>`Hi ${x.name}, a reminder that a customer will view ${x.title} tomorrow (${x.date}) at ${x.time}. Could you please open the door? Thank you!`,x=>`Hi ${x.name}, a customer is viewing ${x.title} today at ${x.time}. Please arrange to open the door. Thank you!`,x=>`Hi ${x.name}, we'll reach ${x.title} around ${x.time} for the viewing. Please open the door. Thank you!`],
+ rN:[()=>"Night-before reminder",h=>`${h} h before viewing`,h=>`Last reminder (${h} h before)`],rH:["The night before, remind the time and place.","Remind once more before the viewing.","Last reminder before heading out."],
+ renHint:(a,b)=>`You're reminded ${a} months and ${b} months before the tenancy ends (change it in Settings).`}});
+L.zh.v.msg[1]=x=>`您好 ${x.name}，提醒您今天 ${x.time} 看房：${x.title}${x.area?"（"+x.area+"）":""}。\n见面地点：${x.meet}。待会见！`;
+L.ms.v.msg[1]=x=>`Salam ${x.name}, peringatan lawatan rumah hari ini jam ${x.time}: ${x.title}${x.area?" ("+x.area+")":""}.\nTempat berjumpa: ${x.meet}. Jumpa nanti!`;
+L.en.v.msg[1]=x=>`Hi ${x.name}, a reminder of your viewing today at ${x.time}: ${x.title}${x.area?" ("+x.area+")":""}.\nMeeting point: ${x.meet}. See you soon!`;
+Object.assign(L.zh.S,{vH2:"看房提醒第 2 轮：看房前几小时",vH3:"看房提醒第 3 轮（最后）：看房前几小时",renew1:"续约提醒第 1 次：到期前几个月",renew2:"续约提醒第 2 次：到期前几个月"});
+Object.assign(L.ms.S,{vH2:"Peringatan lawatan ke-2: berapa jam sebelum",vH3:"Peringatan lawatan ke-3 (akhir): berapa jam sebelum",renew1:"Peringatan sambung sewa ke-1: berapa bulan sebelum tamat",renew2:"Peringatan sambung sewa ke-2: berapa bulan sebelum tamat"});
+Object.assign(L.en.S,{vH2:"2nd viewing reminder: hours before",vH3:"3rd (last) viewing reminder: hours before",renew1:"1st renewal reminder: months before expiry",renew2:"2nd renewal reminder: months before expiry"});
+Object.assign(L.zh.S.secD,{inv:"Inventory 清单默认项目"});Object.assign(L.ms.S.secD,{inv:"Item asal senarai inventori"});Object.assign(L.en.S.secD,{inv:"Default items for inventory lists"});
+const yt=k=>t("Y")[k];
+const bKind=b=>b?.kind||"rent";
+const partLabel=(who,kind)=>who==="l"?(kind==="sale"?yt("vendor"):bt("landlord")):(kind==="sale"?yt("buyer"):bt("tenant"));
+
+/* ---------- C2: company as a tick box ---------- */
+typeSel=function(id,cur){return `<label class="check full ptick"><input type="checkbox" data-ptcb="${id}" ${cur==="company"?"checked":""}>${esc(yt("coTick"))}</label><input type="hidden" id="${id}" value="${cur==="company"?"company":"ind"}">`};
+document.addEventListener("change",e=>{const id=e.target.dataset?.ptcb;if(!id)return;const h=document.getElementById(id);if(!h)return;h.value=e.target.checked?"company":"ind";h.dispatchEvent(new Event("change"))});
+
+/* ---------- C1: buyer templates ---------- */
+SFIELDS.p_ind=["name","ic","nat","phone","email","job","address"];
+SFIELDS.p_company=["company","reg","caddr","pic","ic","desig","phone","email"];
+PTYPE_OF.p="b_t_type";
+
+/* ---------- booking form helpers for sale / tenancy-only ---------- */
+function bPropBlock(l){
+  if(l)return `<div class="big-title" style="font-size:17px">${esc(l.title||"")}</div><div class="addr">${esc([l.ref?"#"+l.ref:"",l.unitNo,l.address,l.area].filter(Boolean).join(" · "))}</div>`;
+  const ex=bookings.find(b=>b.id===bform.editId);
+  if(ex&&ex.listingId&&!has(bval("p_title")))return `<div class="big-title" style="font-size:17px">${esc(ex.listingTitle||"")}</div><div class="addr">${esc(ex.listingAddress||"")}</div>`;
+  const fi=(k,lab,full)=>`<label class="f${full?" full":""}">${esc(lab)}<input id="b_${k}" value="${esc(bval(k))}"></label>`;
+  return `${bval("kind")==="ta"?`<p class="hint" style="margin:0 0 8px">${esc(yt("taHint"))}</p>`:""}<div class="fields">${fi("p_title",yt("pTitle"))}${fi("p_unit",yt("pUnit"))}${fi("p_addr",yt("pAddr"),true)}</div>`;
+}
+function bSaleFields(){
+  if(bval("kind")!=="sale")return"";
+  const rm=k=>`<span class="prefix"><span>RM</span><input id="b_${k}" class="bmoney" type="number" inputmode="decimal" min="0" step="0.01" value="${esc(bval(k))}"></span>`;
+  return `<div class="panel"><h3>${esc(yt("saleInfo"))}</h3><div class="fields"><label class="f">${esc(yt("price"))}${rm("price")}</label><label class="f">${esc(yt("earnest"))}${rm("bookingFee")}</label></div></div>`;
+}
+function salePanelView(b){const f=(k,v)=>has(v)?`<div><dt>${esc(k)}</dt><dd>${v}</dd></div>`:"";return `<div class="panel"><h3>${esc(yt("saleInfo"))}</h3><dl class="facts">${f(yt("price"),has(b.price)?`<span class="num">${money(b.price)}</span>`:"")}${f(yt("earnest"),has(b.bookingFee)?`<span class="num">${money(b.bookingFee)}</span>`:"")}${f(bt("date"),esc(fmtDate(b.date)))}</dl></div>`}
+const BKEEP=["agOff","agExtra","sigs","ics","inv","agVer","agStage","agSentAt","agreementEdited"];
+
+/* ---------- C3: clauses ---------- */
+const AG_FIXED=["PREMISES","TERM","RENT","GOVERNING LAW"];
+function agParse(b){
+  const parts=agreementTemplate(b).split("\n\n"),out={title:parts[0],intro:[],clauses:[],schedule:[]};let zone="intro";
+  for(const p of parts.slice(1)){
+    if(p.trim()==="THE SCHEDULE")zone="sch";
+    if(zone==="sch"){out.schedule.push(p);continue}
+    const m=p.match(/^(\d+)\.\s+([^\n]+)\n?([\s\S]*)$/);
+    if(m&&/^[A-Z][A-Z &-]+$/.test(m[2].trim())){zone="cl";out.clauses.push({key:m[2].trim(),body:m[3]});continue}
+    if(zone==="cl"&&out.clauses.length){out.clauses[out.clauses.length-1].body+="\n\n"+p;continue}
+    out.intro.push(p);
+  }
+  if(out.intro.length)out.intro[out.intro.length-1]+=" The Additional Terms and the Inventory List (if any) attached to this Agreement also form part of this Agreement.";
+  return out;
+}
+function agBuild(b,st){
+  const p=agParse(b),off=new Set(st?.off||b.agOff||[]);let n=0;
+  return {title:p.title,intro:p.intro,clauses:p.clauses.filter(c=>!off.has(c.key)).map(c=>`${++n}. ${c.key}\n${c.body}`),schedule:p.schedule,extra:(st?.extra||b.agExtra||[]).map(s=>String(s||"").trim()).filter(Boolean),all:p.clauses};
+}
+function agText(b,st){const x=agBuild(b,st);return [x.title,...x.intro,...x.clauses,...(x.extra.length?["ADDITIONAL TERMS",...x.extra.map((s,i)=>`${i+1}. ${s}`)]:[]),...x.schedule].join("\n\n")}
+let agSaveT=null;
+function agSaveSoon(){clearTimeout(agSaveT);agSaveT=setTimeout(async()=>{if(!agree||!canWrite)return;try{await db.collection("bookings").doc(agree.id).update({agOff:[...agree.off],agExtra:agree.extra.filter(s=>String(s).trim()),updatedAt:Date.now()});toast(yt("saved"))}catch(e){toast(t("eSave"))}},600)}
+openAgreement=function(id){const b=bookings.find(x=>x.id===id);if(!b)return;agree={id,off:new Set(b.agOff||[]),extra:[...(b.agExtra||[])]};mode="agree";renderAgreement()};
+renderAgreement=function(){
+  const b=bookings.find(x=>x.id===agree.id);if(!b){closeSheet();return}
+  const Y=t("Y"),x=agBuild(b,agree),ver=b.agVer||1,stg=b.agStage||"",dis=canWrite?"":"disabled";
+  const cl=x.all.map(c=>{const fixed=AG_FIXED.includes(c.key),onC=!agree.off.has(c.key);return `<label class="ag-cl${onC?"":" ag-off"}"><input type="checkbox" data-agcl="${esc(c.key)}" ${onC?"checked":""} ${fixed||!canWrite?"disabled":""}><span><b>${esc(c.key)}</b>${fixed?` <small class="pill">${esc(Y.fixed)}</small>`:""}<small>${esc(c.body.replace(/\s+/g," ").slice(0,140))}${c.body.length>140?"…":""}</small></span></label>`}).join("");
+  const ex=agree.extra.map((s,i)=>`<div class="ag-ex"><span class="num">${i+1}.</span><textarea data-agex="${i}" rows="2" placeholder="${esc(Y.extraPh)}" ${dis}>${esc(s)}</textarea>${canWrite?`<button class="btn mini ghost" type="button" data-y="agexdel:${i}" aria-label="${esc(Y.del)}">✕</button>`:""}</div>`).join("");
+  const L_=b.landlord||{},T_=b.tenant||{},dm=(who,p)=>{const w=waPhone(p.phone);if(!w)return"";const msg=Y.draftMsg({name:p.name||"",title:b.listingTitle||"",v:ver});return `<a class="btn" href="${w}?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">${esc(who==="t"?Y.waT:Y.waL)}</a>`};
+  const canPdf=downloads&&window.jspdf&&window.html2canvas;
+  $("#sheet").innerHTML=`<div class="sheet-bar"><div class="wrap"><button class="btn ghost" type="button" data-act="back-agree">‹ ${t("back")}</button><h2>${bt("agEditT")} · ${esc(b.no||"")}</h2></div></div>
+  <div class="wrap sheet-main">
+    <div class="notice">${esc(bt("agHint"))}</div>
+    <div class="panel"><h3>${esc(Y.clauses)}</h3><p class="hint" style="margin:-6px 0 10px">${esc(Y.clausesHint)}</p><div class="ag-list">${cl}</div></div>
+    <div class="panel"><h3>${esc(Y.extraT)}</h3><p class="hint" style="margin:-6px 0 10px">${esc(Y.extraHint)}</p><div class="ag-exs">${ex}</div>${canWrite?`<button class="btn mini" type="button" data-y="agexadd:">${esc(Y.extraAdd)}</button>`:""}</div>
+    <div class="panel"><h3>${esc(Y.draftT)} <span class="pill ag-st-${stg||"none"}">${esc(Y.ver(ver))} · ${esc(Y.stg[stg]||"")}</span></h3>
+      <div class="actions">${canPdf?`<button class="btn primary" type="button" data-y="agpdf:draft" id="agDraftBtn">${esc(Y.dlDraft)}</button>`:""}${dm("t",T_)}${dm("l",L_)}</div>
+      ${canWrite?`<div class="actions" style="margin-top:10px">${stg!=="sent"?`<button class="btn mini" type="button" data-y="agst:sent">${esc(Y.markSent)}</button>`:""}<button class="btn mini" type="button" data-y="agst:changes">${esc(Y.newVer(ver+1))}</button>${stg!=="ok"?`<button class="btn mini" type="button" data-y="agst:ok">${esc(Y.okBoth)}</button>`:""}</div>`:""}
+      <p class="hint">${esc(Y.draftHint)}</p></div>
+    ${signPanel(b,"ta")}
+    ${icPanel(b)}
+    ${invPanel(b)}
+    <div class="panel"><div class="actions">${canPdf?`<button class="btn primary" type="button" data-y="agpdf:final" id="agFinalBtn">${esc(Y.finalPdf)}</button>`:""}${sendLinks(b,"apps")}</div><p class="hint">${esc(bt("sendHint"))}</p></div>
+    <details class="panel"><summary style="cursor:pointer">${esc(Y.preview)}</summary><pre class="ag-pre">${esc(agText(b,agree))}</pre></details>
+    ${b.agreementEdited&&b.agreement?`<details class="panel"><summary style="cursor:pointer">${esc(Y.legacy)}</summary><pre class="ag-pre">${esc(b.agreement)}</pre></details>`:""}
+  </div>`;
+  showSheet();
+};
+document.addEventListener("change",e=>{const k=e.target.dataset?.agcl;if(k===undefined||!agree)return;if(e.target.checked)agree.off.delete(k);else agree.off.add(k);e.target.closest(".ag-cl")?.classList.toggle("ag-off",!e.target.checked);agSaveSoon()});
+document.addEventListener("input",e=>{const i=e.target.dataset?.agex;if(i===undefined||!agree)return;agree.extra[+i]=e.target.value;agSaveSoon()});
+async function agStage(s){const b=bookings.find(x=>x.id===agree?.id);if(!b)return;const u={agStage:s,updatedAt:Date.now()};if(s==="changes")u.agVer=(b.agVer||1)+1;if(s==="sent")u.agSentAt=Date.now();try{await db.collection("bookings").doc(b.id).update(u)}catch(e){toast(t("eSave"))}}
+
+/* ---------- C3/C4/C5/C6/C7: agreement PDF ---------- */
+const sgDate=s=>s?.at?fmtDate(isoLocal(new Date(s.at)),"en"):"";
+agreementPdf=async function(btn,draft){
+  const b=bookings.find(x=>x.id===agree.id);if(!b)return;
+  const old=btn?.textContent;if(btn){btn.disabled=true;btn.textContent=t("making")}
+  const x=agBuild(b,agree),ver=b.agVer||1,SG=(b.sigs||{}).ta||{},ics=b.ics||{},inv=(b.inv||[]).filter(i=>i.on);
+  const S='font-family:"Noto Sans SC","PingFang SC","Times New Roman",Georgia,serif;color:#111;';
+  const host=document.createElement("div");host.style.cssText="position:fixed;left:-12000px;top:0;pointer-events:none;-webkit-text-size-adjust:100%;text-size-adjust:100%";
+  document.body.appendChild(host);
+  try{
+    const newPage=()=>{const p=document.createElement("div");p.className="pg";p.style.cssText=S+"position:relative;width:794px;height:1123px;background:#fff;box-sizing:border-box;padding:64px 72px 56px;display:flex;flex-direction:column;font-size:13px;line-height:1.6";
+      const body=document.createElement("div");body.style.cssText="flex:1;overflow:hidden;display:flex;flex-direction:column;gap:12px";const foot=document.createElement("div");foot.className="pgfoot";foot.style.cssText="font-size:10px;color:#666;text-align:right;padding-top:8px";
+      p.append(body,foot);host.appendChild(p);return body};
+    let body=newPage();
+    const add=el=>{body.appendChild(el);if(body.scrollHeight>body.clientHeight+1){body.removeChild(el);body=newPage();body.appendChild(el)}};
+    const para=(tx,style)=>{const d=document.createElement("div");d.style.whiteSpace="pre-wrap";if(style)d.style.cssText+=style;const [first,...rest]=tx.split("\n");if(/^(\d+\.\s|Section \d)/.test(first)&&!style){const h=document.createElement("b");h.textContent=first;d.appendChild(h);if(rest.length)d.appendChild(document.createTextNode("\n"+rest.join("\n")))}else d.textContent=tx;return d};
+    const heading=tx=>para(tx,"text-align:center;font-size:16px;font-weight:700;letter-spacing:.08em;margin:6px 0 4px");
+    add(para(x.title,"text-align:center;font-size:20px;font-weight:700;letter-spacing:.08em;margin-bottom:8px"));
+    x.intro.forEach(p=>add(para(p)));x.clauses.forEach(p=>add(para(p)));
+    x.schedule.forEach(p=>add(p.trim()==="THE SCHEDULE"?heading(p):para(p)));
+    if(x.extra.length){body=newPage();add(heading("ADDITIONAL TERMS"));x.extra.forEach((s,i)=>add(para(`${i+1}. ${s}`)))}
+    const srcs=[];
+    if(inv.length){
+      body=newPage();add(heading("INVENTORY LIST"));
+      const row=(c,hd)=>{const d=document.createElement("div");d.style.cssText=`display:grid;grid-template-columns:28px 1.6fr 44px 80px 1.4fr 96px;gap:8px;align-items:center;padding:5px 0;border-bottom:1px solid ${hd?"#111":"#ccc"};${hd?"font-weight:700;":""}`;d.innerHTML=c;return d};
+      add(row(`<span>#</span><span>Item</span><span>Qty</span><span>Condition</span><span>Remarks</span><span>Photo</span>`,1));
+      inv.forEach((it,i)=>{const src=it.photo?img(it.photo):"";if(src)srcs.push(src);add(row(`<span>${i+1}</span><span>${esc(it.name)}</span><span>${esc(it.qty||1)}</span><span>${esc(L.en.Y.conds[it.cond]||"")}</span><span>${esc(it.note||"")}</span><span>${src?`<img src="${src}" style="width:90px;height:64px;object-fit:cover;border-radius:3px">`:""}</span>`))});
+    }
+    const L_=b.landlord||{},T_=b.tenant||{};
+    const sig=document.createElement("div");sig.style.cssText="margin-top:28px;display:grid;grid-template-columns:1fr 1fr;gap:36px 40px";
+    const block=(role,name,ic,s)=>{const d=document.createElement("div");d.innerHTML=`<div style="height:64px;border-bottom:1px solid #111;display:flex;align-items:flex-end">${s?`<img src="${s.img}" style="max-height:60px;max-width:100%">`:""}</div><div style="font-weight:700;margin-top:6px">${esc(role)}</div><div>Name: ${esc(name||s?.name||"")}</div><div>NRIC / Passport: ${esc(ic||"")}</div><div>Date: ${esc(sgDate(s))}</div>`;return d};
+    sig.append(block("Signed by the Landlord",L_.name,L_.ic,SG.l),block("Signed by the Tenant",T_.name,T_.ic,SG.t),block("Witness","","",SG.w),block("Agent",b.agName,b.agRen,SG.ag));
+    add(sig);
+    const icList=[["l","front","Landlord"],["l","back","Landlord"],["t","front","Tenant"],["t","back","Tenant"]].filter(([w,s])=>ics[w+"_"+s]);
+    if(icList.length){body=newPage();add(heading("COPIES OF IDENTIFICATION DOCUMENTS"));
+      for(let i=0;i<icList.length;i+=2){const g=document.createElement("div");g.style.cssText="display:grid;grid-template-columns:1fr 1fr;gap:18px";
+        g.innerHTML=icList.slice(i,i+2).map(([w,s,r])=>{const src=img(ics[w+"_"+s]);srcs.push(src);return `<div><div style="font-size:11.5px;font-weight:700;margin-bottom:4px">${r} · NRIC / Passport (${s})</div><img src="${src}" style="width:100%;border:1px solid #ccc;border-radius:6px"></div>`}).join("");add(g)}}
+    await Promise.all(srcs.map(loadImg));
+    const pages=[...host.querySelectorAll(".pg")];
+    pages.forEach((p,i)=>{p.querySelector(".pgfoot").textContent=`${b.no||""}${draft?`  ·  DRAFT v${ver}`:""}  ·  Page ${i+1} of ${pages.length}`;
+      if(draft){const w=document.createElement("div");w.textContent=`DRAFT v${ver}`;w.style.cssText="position:absolute;left:0;right:0;top:44%;text-align:center;font:700 120px Arial,sans-serif;color:rgba(30,107,87,.09);transform:rotate(-30deg);pointer-events:none;letter-spacing:.08em";p.appendChild(w)}});
+    try{await document.fonts.ready}catch(_){}
+    const pdf=new window.jspdf.jsPDF({unit:"pt",format:"a4",compress:true});
+    for(let i=0;i<pages.length;i++){const c=await html2canvas(pages[i],{scale:2,windowWidth:1200,windowHeight:1600,width:794,height:1123,scrollX:0,scrollY:0,useCORS:true,backgroundColor:"#ffffff",logging:false});if(i)pdf.addPage();pdf.addImage(c.toDataURL("image/jpeg",.88),"JPEG",0,0,595.28,841.89)}
+    await downloads.save({filename:safeName(`Tenancy Agreement ${b.no||""}${draft?` DRAFT v${ver}`:""}`)+".pdf",data:pdf.output("blob")});
+    toast(bt("dlDone"));
+    if(draft&&canWrite&&!b.agStage)agStage("sent");
+    if(!draft&&canWrite&&SG.l&&SG.t&&b.agStage!=="signed")agStage("signed");
+  }catch(e){if(e?.code!=="declined")toast(t("pdfErr"))}
+  host.remove();
+  if(btn){btn.disabled=false;btn.textContent=old}
+};
+
+/* ---------- C5: signatures ---------- */
+const SIG_ROLES={ta:["l","t","w","ag"],locr:["t","l","w1","w2"]};
+function sigName(b,r){return r==="l"?(b.landlord?.name||""):r==="t"?(b.tenant?.name||""):r==="ag"||r==="w1"?(b.agName||""):r==="w2"?(b.landlord?.wName||""):""}
+function signPanel(b,doc){
+  const Y=t("Y"),S=(b.sigs||{})[doc]||{};
+  return `<div class="panel"><h3>${esc(Y.signT)}${doc==="locr"?" · Offer to Rent Form":""}</h3><p class="hint" style="margin:-6px 0 10px">${esc(Y.signHint)}</p><div class="sig-grid">${SIG_ROLES[doc].map(r=>{const s=S[r];return `<div class="sig-cell${s?" sig-done":""}"><div class="sig-h"><b>${esc(Y.role[r])}</b><small>${esc(sigName(b,r))}</small></div>${s?`<img src="${s.img}" alt=""><small class="hint">${esc(Y.signed)} · ${esc(vWhen(new Date(s.at)))}</small>`:`<span class="hint">${esc(Y.sigEmpty)}</span>`}
+     ${canWrite?`<div class="actions"><button class="btn mini ${s?"":"primary"}" type="button" data-y="sig:${doc}:${r}">${esc(s?Y.resign:Y.sign)}</button>${s?`<button class="btn mini ghost" type="button" data-y="sigclr:${doc}:${r}">${esc(Y.clearSig)}</button>`:""}</div>`:""}</div>`}).join("")}</div></div>`;
+}
+let sigCtx=null;
+function openSigPad(doc,role){
+  const b=bookings.find(x=>x.id===(agree?.id||bOpen));if(!b)return;const Y=t("Y");
+  let el=$("#sigPad");if(!el){el=document.createElement("div");el.id="sigPad";document.body.appendChild(el)}
+  el.innerHTML=`<div class="sp-card"><div class="sp-top"><b>${esc(Y.sigTitle(Y.role[role]+(sigName(b,role)?" "+sigName(b,role):"")))}</b></div><canvas id="sigCv"></canvas><div class="sp-line"></div><div class="actions sp-act"><button class="btn" type="button" data-y="sigx:">${esc(Y.sigCancel)}</button><button class="btn" type="button" data-y="sigwipe:">${esc(Y.clearSig)}</button><button class="btn primary" type="button" data-y="sigok:${doc}:${role}">${esc(Y.sigOk)}</button></div></div>`;
+  el.hidden=false;document.body.style.overflow="hidden";
+  const cv=$("#sigCv"),r=cv.getBoundingClientRect(),dpr=Math.min(2,window.devicePixelRatio||1);cv.width=r.width*dpr;cv.height=r.height*dpr;
+  const ctx=cv.getContext("2d");ctx.scale(dpr,dpr);ctx.lineCap="round";ctx.lineJoin="round";ctx.strokeStyle="#0b1f3a";
+  sigCtx={cv,ctx,dirty:false,last:null,dpr};
+  const pt=e=>{const q=cv.getBoundingClientRect();return {x:e.clientX-q.left,y:e.clientY-q.top,p:e.pressure&&e.pointerType==="pen"?e.pressure:.5}};
+  cv.onpointerdown=e=>{e.preventDefault();cv.setPointerCapture(e.pointerId);sigCtx.last=pt(e)};
+  cv.onpointermove=e=>{if(!sigCtx.last)return;e.preventDefault();const p=pt(e),l=sigCtx.last;ctx.lineWidth=1.6+p.p*2.4;ctx.beginPath();ctx.moveTo(l.x,l.y);ctx.quadraticCurveTo(l.x,l.y,(l.x+p.x)/2,(l.y+p.y)/2);ctx.lineTo(p.x,p.y);ctx.stroke();sigCtx.last=p;sigCtx.dirty=true};
+  cv.onpointerup=cv.onpointercancel=()=>{sigCtx.last=null};
+}
+function closeSigPad(){const el=$("#sigPad");if(el){el.hidden=true;el.innerHTML=""}sigCtx=null;if(!$("#sheet").hidden)document.body.style.overflow="hidden";else document.body.style.overflow=""}
+function sigTrim(cv){const ctx=cv.getContext("2d"),{width:w,height:h}=cv,d=ctx.getImageData(0,0,w,h).data;let x0=w,y0=h,x1=0,y1=0;
+  for(let y=0;y<h;y+=2)for(let x=0;x<w;x+=2){if(d[(y*w+x)*4+3]>20){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}}
+  if(x1<=x0)return null;const pd=12;x0=Math.max(0,x0-pd);y0=Math.max(0,y0-pd);x1=Math.min(w,x1+pd);y1=Math.min(h,y1+pd);
+  const s=Math.min(1,160/(y1-y0),640/(x1-x0)),o=document.createElement("canvas");o.width=Math.round((x1-x0)*s);o.height=Math.round((y1-y0)*s);o.getContext("2d").drawImage(cv,x0,y0,x1-x0,y1-y0,0,0,o.width,o.height);return o.toDataURL("image/png")}
+async function sigSave(doc,role,clear){
+  const b=bookings.find(x=>x.id===(agree?.id||bOpen));if(!b)return;
+  let data=null;if(!clear){if(!sigCtx?.dirty)return toast(t("Y").sigEmpty);data=sigTrim(sigCtx.cv);if(!data)return toast(t("Y").sigEmpty)}
+  const sigs=JSON.parse(JSON.stringify(b.sigs||{}));sigs[doc]=sigs[doc]||{};
+  if(clear)delete sigs[doc][role];else sigs[doc][role]={img:data,at:Date.now(),name:sigName(b,role)};
+  closeSigPad();
+  try{await db.collection("bookings").doc(b.id).update({sigs,updatedAt:Date.now()});b.sigs=sigs;if(mode==="agree")renderAgreement();else if(mode==="bdetail")renderBooking()}catch(e){toast(t("eSave"))}
+}
+
+/* ---------- C4: IC capture, crop, watermark ---------- */
+function icPanel(b){
+  if(!assets)return"";
+  const Y=t("Y"),ics=b.ics||{},sale=bKind(b)==="sale";
+  const cell=(w,s)=>{const id=ics[w+"_"+s];return `<div class="ic-cell"><small>${esc(partLabel(w,bKind(b)))} · ${esc(Y[s])}</small>${id?`<img src="${img(id)}" alt="">`:`<div class="ic-empty">IC</div>`}
+    ${canWrite?`<div class="actions"><button class="btn mini" type="button" data-y="icshoot:${w}_${s}">${esc(Y.icShoot)}</button><button class="btn mini" type="button" data-y="icpick:${w}_${s}">${esc(Y.icPick)}</button>${id?`<button class="btn mini ghost" type="button" data-y="icdel:${w}_${s}">✕</button>`:""}</div>`:""}</div>`};
+  return `<div class="panel private"><h3>${esc(Y.icT)} <span class="lock-tag">${LOCK}${t("internalOnly")}</span></h3><p class="hint" style="margin:-6px 0 10px">${esc(Y.icHint)}</p>
+   <div class="ic-grid">${cell("l","front")}${cell("l","back")}${cell("t","front")}${cell("t","back")}</div>
+   <p class="hint">${esc(Y.wm)}: ${esc(wmText(b))}</p><input type="file" id="icFile" accept="image/*" hidden><input type="file" id="icCam" accept="image/*" capture="environment" hidden></div>`;
+}
+function wmText(b){
+  const l=listings.find(x=>x.id===b.listingId),unit=l?.unitNo||b.p_unit||"",name=b.listingTitle||l?.title||b.p_title||"";
+  return `${bKind(b)==="sale"?"For sale of":"For tenancy of"} ${name}${unit?" Unit "+unit:""} only · ${fmtDate(todayIso(),"en")}`;
+}
+let icSlot=null,icStream=null,icCrop=null;
+async function icShoot(slot){
+  icSlot=slot;
+  if(window.__standalone&&navigator.mediaDevices?.getUserMedia){
+    try{icStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment",width:{ideal:1920}},audio:false});return icLive()}catch(e){}
+  }
+  $("#icCam")?.click();
+}
+function icOverlay(){let el=$("#icBox");if(!el){el=document.createElement("div");el.id="icBox";document.body.appendChild(el)}el.hidden=false;return el}
+function icClose(){if(icStream){icStream.getTracks().forEach(t_=>t_.stop());icStream=null}const el=$("#icBox");if(el){el.hidden=true;el.innerHTML=""}icCrop=null}
+function icLive(){
+  const Y=t("Y"),el=icOverlay();
+  el.innerHTML=`<div class="ic-stage"><video id="icVid" playsinline autoplay muted></video><div class="ic-frame"></div><p class="ic-tip">${esc(Y.icFrame)}</p></div><div class="actions ic-act"><button class="btn" type="button" data-y="icx:">${esc(Y.sigCancel)}</button><button class="btn primary" type="button" data-y="icsnap:">${esc(Y.icSnap)}</button></div>`;
+  const v=$("#icVid");v.srcObject=icStream;v.play().catch(()=>{});
+}
+function icSnapLive(){
+  const v=$("#icVid"),fr=document.querySelector("#icBox .ic-frame");if(!v||!fr)return;
+  const vr=v.getBoundingClientRect(),f=fr.getBoundingClientRect(),vw=v.videoWidth,vh=v.videoHeight;
+  const s=Math.max(vr.width/vw,vr.height/vh),ox=vr.left+(vr.width-vw*s)/2,oy=vr.top+(vr.height-vh*s)/2;
+  const sx=(f.left-ox)/s,sy=(f.top-oy)/s,sw=f.width/s,sh=f.height/s;
+  const c=document.createElement("canvas");c.width=1012;c.height=638;c.getContext("2d").drawImage(v,sx,sy,sw,sh,0,0,c.width,c.height);
+  icFinish(c);
+}
+async function icFromFile(file){
+  if(!file)return;const Y=t("Y"),el=icOverlay();
+  const bmp=await createImageBitmap(file).catch(()=>null);if(!bmp){icClose();return toast(t("up").other)}
+  el.innerHTML=`<div class="ic-stage ic-crop" id="icStage"><canvas id="icPrev"></canvas><div class="ic-frame"></div><p class="ic-tip">${esc(Y.icFrame)}</p></div>
+   <label class="ic-zoom">${esc(Y.icZoom)}<input type="range" id="icZoomR" min="1" max="4" step="0.01" value="1"></label>
+   <div class="actions ic-act"><button class="btn" type="button" data-y="icx:">${esc(Y.sigCancel)}</button><button class="btn primary" type="button" data-y="icuse:">${esc(Y.icUse)}</button></div>`;
+  const st=$("#icStage"),cv=$("#icPrev"),r=st.getBoundingClientRect(),dpr=Math.min(2,window.devicePixelRatio||1);cv.width=r.width*dpr;cv.height=r.height*dpr;
+  const fr=st.querySelector(".ic-frame").getBoundingClientRect(),F={x:fr.left-r.left,y:fr.top-r.top,w:fr.width,h:fr.height};
+  const base=Math.max(F.w/bmp.width,F.h/bmp.height);
+  icCrop={bmp,F,base,z:1,tx:F.x+(F.w-bmp.width*base)/2,ty:F.y+(F.h-bmp.height*base)/2,cv,dpr,ptrs:new Map()};
+  const draw=()=>{const c=icCrop,ctx=cv.getContext("2d");ctx.setTransform(c.dpr,0,0,c.dpr,0,0);ctx.fillStyle="#111";ctx.fillRect(0,0,cv.width,cv.height);ctx.drawImage(c.bmp,c.tx,c.ty,c.bmp.width*c.base*c.z,c.bmp.height*c.base*c.z)};
+  const zoomTo=(z,cx,cy)=>{const c=icCrop,s0=c.base*c.z,s1=c.base*z;c.tx=cx-(cx-c.tx)*s1/s0;c.ty=cy-(cy-c.ty)*s1/s0;c.z=z;$("#icZoomR").value=z;draw()};
+  icCrop.draw=draw;draw();
+  $("#icZoomR").addEventListener("input",e=>zoomTo(+e.target.value,F.x+F.w/2,F.y+F.h/2));
+  st.addEventListener("pointerdown",e=>{st.setPointerCapture(e.pointerId);icCrop.ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY})});
+  st.addEventListener("pointermove",e=>{const c=icCrop;if(!c||!c.ptrs.has(e.pointerId))return;const p=c.ptrs.get(e.pointerId);
+    if(c.ptrs.size===2){const [a,b2]=[...c.ptrs.values()],d0=Math.hypot(a.x-b2.x,a.y-b2.y);c.ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});const [a2,b3]=[...c.ptrs.values()],d1=Math.hypot(a2.x-b3.x,a2.y-b3.y);if(d0>0)zoomTo(Math.min(4,Math.max(1,c.z*d1/d0)),(a2.x+b3.x)/2-r.left,(a2.y+b3.y)/2-r.top);return}
+    c.tx+=e.clientX-p.x;c.ty+=e.clientY-p.y;c.ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});draw()});
+  const up=e=>icCrop?.ptrs.delete(e.pointerId);st.addEventListener("pointerup",up);st.addEventListener("pointercancel",up);
+}
+function icUseCrop(){
+  const c=icCrop;if(!c)return;const s=c.base*c.z;
+  const o=document.createElement("canvas");o.width=1012;o.height=638;const ctx=o.getContext("2d");ctx.fillStyle="#fff";ctx.fillRect(0,0,o.width,o.height);
+  ctx.drawImage(c.bmp,(c.F.x-c.tx)/s,(c.F.y-c.ty)/s,c.F.w/s,c.F.h/s,0,0,o.width,o.height);icFinish(o);
+}
+function drawWatermark(c,text){
+  const ctx=c.getContext("2d");ctx.save();ctx.translate(c.width/2,c.height/2);ctx.rotate(-Math.PI/7.5);
+  ctx.font="600 26px Arial, sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";
+  const tw=ctx.measureText(text).width+90,span=Math.hypot(c.width,c.height);
+  for(let y=-span/2,row=0;y<span/2;y+=118,row++)for(let x=-span/2+(row%2?tw/2:0);x<span/2;x+=tw){ctx.fillStyle="rgba(255,255,255,.22)";ctx.fillText(text,x+1,y+1);ctx.fillStyle="rgba(20,20,20,.17)";ctx.fillText(text,x,y)}
+  ctx.restore();
+}
+async function icFinish(c){
+  const b=bookings.find(x=>x.id===(agree?.id||bOpen)),slot=icSlot;if(!b||!slot)return icClose();
+  const el=$("#icBox .ic-act");if(el)el.innerHTML=`<span class="hint">${esc(t("Y").icBusy)}</span>`;
+  drawWatermark(c,wmText(b));
+  try{
+    const blob=await new Promise(r=>c.toBlob(r,"image/jpeg",.86));const up=await assets.upload(blob);
+    const ics={...(b.ics||{})},old=ics[slot];ics[slot]=up.id;
+    await db.collection("bookings").doc(b.id).update({ics,updatedAt:Date.now()});b.ics=ics;if(old)assets.delete(old).catch(()=>{});
+    icClose();if(mode==="agree")renderAgreement();else renderBooking();
+  }catch(e){icClose();toast(t("up")[e?.code]||t("eSave"))}
+}
+async function icDelete(slot){const b=bookings.find(x=>x.id===(agree?.id||bOpen));if(!b)return;const ics={...(b.ics||{})},old=ics[slot];delete ics[slot];try{await db.collection("bookings").doc(b.id).update({ics,updatedAt:Date.now()});b.ics=ics;if(old)assets.delete(old).catch(()=>{});if(mode==="agree")renderAgreement();else renderBooking()}catch(e){toast(t("eSave"))}}
+document.addEventListener("change",e=>{if(e.target.id==="icFile"||e.target.id==="icCam"){const f=e.target.files[0];e.target.value="";if(f)icFromFile(f)}});
+
+/* ---------- C6: inventory ---------- */
+let invSt=null;
+const invDefaults=()=>(Array.isArray(appCfg.invItems)&&appCfg.invItems.length?appCfg.invItems:INV_DEF);
+function invPanel(b){
+  if(bKind(b)==="sale")return"";const n=(b.inv||[]).filter(i=>i.on).length;
+  return `<div class="panel"><h3>${esc(yt("invT"))}</h3><p style="margin:0 0 10px">${esc(n?yt("invCount")(n):yt("invHint"))}</p><button class="btn" type="button" data-y="invopen:">${esc(yt("invOpen"))}</button></div>`;
+}
+function openInv(){const b=bookings.find(x=>x.id===(agree?.id||bOpen));if(!b)return;const have=b.inv||[];
+  const list=have.length?have.map(i=>({...i})):invDefaults().map(n=>({name:n,on:false,qty:1,cond:"good",note:"",photo:""}));
+  invSt={id:b.id,back:mode,list};mode="inv";renderInv()}
+function renderInv(){
+  const b=bookings.find(x=>x.id===invSt.id);if(!b)return closeSheet();const Y=t("Y"),dis=canWrite?"":"disabled";
+  $("#sheet").innerHTML=`<div class="sheet-bar"><div class="wrap"><button class="btn ghost" type="button" data-y="invback:">‹ ${t("back")}</button><h2>${esc(Y.invT)}</h2></div></div>
+  <div class="wrap sheet-main"><p class="hint" style="margin:0">${esc(Y.invHint)}</p>
+   <div class="inv-list">${invSt.list.map((it,i)=>`<div class="inv-row${it.on?" on":""}">
+     <label class="inv-name"><input type="checkbox" data-inv="${i}:on" ${it.on?"checked":""} ${dis}><b>${esc(it.name)}</b></label>
+     <div class="inv-f"><label>${esc(Y.qty)}<input type="number" min="0" inputmode="numeric" data-inv="${i}:qty" value="${esc(it.qty??1)}" ${dis}></label>
+      <label>${esc(Y.cond)}<select data-inv="${i}:cond" ${dis}>${Object.entries(Y.conds).map(([k,v])=>`<option value="${k}" ${it.cond===k?"selected":""}>${esc(v)}</option>`).join("")}</select></label>
+      <label class="inv-note">${esc(Y.note)}<input data-inv="${i}:note" value="${esc(it.note||"")}" ${dis}></label></div>
+     <div class="inv-ph">${it.photo?`<img src="${img(it.photo)}" alt="">`:""}${canWrite&&assets?`<button class="btn mini" type="button" data-y="invph:${i}">📷 ${esc(Y.photo)}</button>`:""}${canWrite?`<button class="btn mini ghost" type="button" data-y="invdel:${i}" aria-label="${esc(Y.del)}">✕</button>`:""}</div></div>`).join("")}</div>
+   ${canWrite?`<div class="pg-in"><input id="invNew" placeholder="${esc(Y.invAddPh)}"><button class="btn mini" type="button" data-y="invadd:">${esc(Y.invAdd)}</button></div>`:""}
+   <input type="file" id="invFile" accept="image/*" capture="environment" hidden></div>
+  ${canWrite?`<div class="save-bar"><div class="wrap"><button class="btn" type="button" data-y="invback:">${t("cancel")}</button><button class="btn primary" type="button" data-y="invsave:" id="invSaveBtn">${esc(Y.invSave)}</button></div></div>`:""}`;
+  showSheet();
+}
+let invPhotoIdx=null;
+document.addEventListener("change",async e=>{
+  const d=e.target.dataset?.inv;
+  if(d!==undefined&&invSt){const [i,k]=d.split(":"),it=invSt.list[+i];if(!it)return;it[k]=k==="on"?e.target.checked:e.target.value;if(k!=="on"&&!it.on){it.on=true;const cb=document.querySelector(`[data-inv="${i}:on"]`);if(cb)cb.checked=true}e.target.closest(".inv-row")?.classList.toggle("on",it.on);return}
+  if(e.target.id==="invFile"&&invSt){const f=e.target.files[0];e.target.value="";if(!f||invPhotoIdx==null)return;const i=invPhotoIdx;
+    try{const blob=await compress(f),r=await assets.upload(blob),it=invSt.list[i];if(it.photo&&it.photoFresh)assets.delete(it.photo).catch(()=>{});it.photo=r.id;it.photoFresh=true;it.on=true;renderInv()}catch(err){toast(t("up")[err?.code]||t("up").other)}}
+  if(e.target.id==="invDefTa"){appCfg.invItems=e.target.value.split("\n").map(s=>s.trim()).filter(Boolean);saveApp()}
+});
+async function invSave(){
+  const btn=$("#invSaveBtn");if(btn)btn.disabled=true;
+  try{await db.collection("bookings").doc(invSt.id).update({inv:invSt.list.map(({photoFresh,...x})=>x),updatedAt:Date.now()});toast(yt("saved"));invBack()}catch(e){if(btn)btn.disabled=false;toast(t("eSave"))}
+}
+function invBack(){const bk=invSt?.back,id=invSt?.id;invSt=null;if(bk==="agree"&&agree){mode="agree";renderAgreement()}else{bOpen=id;mode="bdetail";renderBooking()}}
+
+/* ---------- C9: viewings ---------- */
+const vNew=v=>has(v.r2H)||!has(v.mornTime);
+const _vTimes=vTimes;
+vTimes=function(v){
+  if(!vNew(v))return _vTimes(v);
+  const at=new Date(`${v.date}T${v.time||"10:00"}:00`),r1=new Date(at.getTime()-864e5);const [h,m]=String(v.eveTime||rem("eve")||"21:00").split(":");r1.setHours(+h||0,+m||0,0,0);
+  const h2=Number(has(v.r2H)?v.r2H:rem("vH2"))||4,h3=Number(has(v.r3H)?v.r3H:rem("vH3"))||1;
+  return {at,r:[r1,new Date(at.getTime()-h2*36e5),new Date(at.getTime()-h3*36e5)]};
+};
+function vRName(v,i){if(!vNew(v))return vt("r")[i];const h=i===1?(has(v.r2H)?v.r2H:rem("vH2")):(has(v.r3H)?v.r3H:rem("vH3"));return yt("rN")[i](h)}
+const vOpener=v=>v.openerRole&&v.openerRole!=="none"&&(v.openerPhone||v.openerName);
+function vOMsg(v,i,lg){const {at}=vTimes(v),Y=L[lg].Y;return Y.om[i]({name:v.openerName||"",date:fmtDate(v.date,lg),time:hm(at),title:v.listingTitle||""})}
+function vOWa(v,i){const p=waPhone(v.openerPhone);return p?`${p}?text=${encodeURIComponent(vOMsg(v,i,v.lang||lang))}`:""}
+function vOpenerPanel(){
+  const Y=t("Y"),r=vval("openerRole")||"none";
+  return `<div class="panel"><h3>${esc(Y.opener)}</h3><div class="fields">
+    <label class="f full">${esc(Y.openerRole)}<select id="v_openerRole">${Object.entries(Y.vRole).map(([k,lb])=>`<option value="${k}" ${r===k?"selected":""}>${esc(lb)}</option>`).join("")}</select></label>
+    <label class="f" ${r==="none"?"hidden":""} data-vop>${esc(Y.oName)}<input id="v_openerName" value="${esc(vval("openerName"))}"></label>
+    <label class="f" ${r==="none"?"hidden":""} data-vop>${esc(Y.oPhone)}<input id="v_openerPhone" type="tel" inputmode="tel" value="${esc(vval("openerPhone"))}"></label>
+    <p class="hint full" style="margin:0">${esc(Y.oHint)}</p></div></div>`;
+}
+document.addEventListener("change",e=>{
+  if(e.target.id!=="v_openerRole"||!vform)return;const r=e.target.value;document.querySelectorAll("[data-vop]").forEach(x=>x.hidden=r==="none");
+  if(r==="owner"){const l=listings.find(x=>x.id===$("#v_listingId")?.value),o=l?.owner||{};const n=$("#v_openerName"),p=$("#v_openerPhone");if(n&&!n.value)n.value=o.name||"";if(p&&!p.value)p.value=o.phone||""}
+});
+
+/* ---------- actions ---------- */
+async function yAct(spec,el){
+  const [a,x,y]=spec.split(":");
+  switch(a){
+    case "newta":return openBookingForm(null,{kind:"ta"});
+    case "newsale":return openBookingForm(null,{kind:"sale"});
+    case "agexadd":agree.extra.push("");renderAgreement();const ta=document.querySelectorAll("[data-agex]");ta[ta.length-1]?.focus();return;
+    case "agexdel":agree.extra.splice(+x,1);agSaveSoon();return renderAgreement();
+    case "agst":return agStage(x);
+    case "agpdf":return agreementPdf(el,x==="draft");
+    case "sig":return openSigPad(x,y);
+    case "sigx":return closeSigPad();
+    case "sigwipe":if(sigCtx){sigCtx.ctx.clearRect(0,0,sigCtx.cv.width,sigCtx.cv.height);sigCtx.dirty=false}return;
+    case "sigok":return sigSave(x,y,false);
+    case "sigclr":return sigSave(x,y,true);
+    case "icshoot":return icShoot(x);
+    case "icpick":icSlot=x;return $("#icFile")?.click();
+    case "icdel":return icDelete(x);
+    case "icx":return icClose();
+    case "icsnap":return icSnapLive();
+    case "icuse":return icUseCrop();
+    case "invopen":return openInv();
+    case "invback":return invBack();
+    case "invsave":return invSave();
+    case "invadd":{const v=($("#invNew")?.value||"").trim();if(!v)return;invSt.list.push({name:v,on:true,qty:1,cond:"good",note:"",photo:""});return renderInv()}
+    case "invdel":{const it=invSt.list.splice(+x,1)[0];if(it?.photo&&it.photoFresh)assets?.delete(it.photo).catch(()=>{});return renderInv()}
+    case "invph":invPhotoIdx=+x;return $("#invFile")?.click();
+  }
+}
+document.addEventListener("click",e=>{const el=e.target.closest("[data-y]");if(!el)return;e.preventDefault();yAct(el.dataset.y,el)});
+
 /* ================= sheet plumbing ================= */
 function showSheet(){const s=$("#sheet");if(s.hidden){s.hidden=false;s.scrollTop=0;s.dataset.m=mode||"";document.body.style.overflow="hidden"}else if(s.dataset.m!==(mode||"")){s.dataset.m=mode||"";s.scrollTop=0;s.classList.remove("swap");void s.offsetWidth;s.classList.add("swap")}}
-function closeSheet(){const s=$("#sheet");if(!s.hidden&&s.innerHTML&&!matchMedia("(prefers-reduced-motion: reduce)").matches){const g=s.cloneNode(true);g.removeAttribute("id");g.classList.add("sheet-out");g.querySelectorAll("[id]").forEach(x=>x.removeAttribute("id"));document.body.appendChild(g);g.scrollTop=s.scrollTop;setTimeout(()=>g.remove(),240)}s.hidden=true;s.dataset.m="";s.classList.remove("swap");s.innerHTML="";document.body.style.overflow="";openId=null;mode=null;share=null;bOpen=null;bform=null;agree=null;vOpen=null;vform=null;ldOpen=null;cbOpen=null;cbForm=null;rqOpen=null;rqForm=null;if(air?.busy==="mic"){try{dict?.stop()}catch(_){}try{recog?.stop()}catch(_){}}air=null}
+function closeSheet(){const s=$("#sheet");if(!s.hidden&&s.innerHTML&&!matchMedia("(prefers-reduced-motion: reduce)").matches){const g=s.cloneNode(true);g.removeAttribute("id");g.classList.add("sheet-out");g.querySelectorAll("[id]").forEach(x=>x.removeAttribute("id"));document.body.appendChild(g);g.scrollTop=s.scrollTop;setTimeout(()=>g.remove(),240)}s.hidden=true;s.dataset.m="";s.classList.remove("swap");s.innerHTML="";document.body.style.overflow="";openId=null;mode=null;share=null;bOpen=null;bform=null;agree=null;vOpen=null;vform=null;ldOpen=null;cbOpen=null;cbForm=null;rqOpen=null;rqForm=null;if(air?.busy==="mic"){try{dict?.stop()}catch(_){}try{recog?.stop()}catch(_){}}air=null;invSt=null;icClose();closeSigPad()}
 
 async function copyText(text,fallbackEl){
   try{await navigator.clipboard.writeText(text);toast(t("copied"))}
