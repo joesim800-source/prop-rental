@@ -436,6 +436,7 @@ label.f .req{color:var(--danger)}
 .inv-ph{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.inv-ph img{width:84px;height:60px;object-fit:cover;border-radius:6px}
 .b-toolbar{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:8px;padding-block:4px 6px}
 .vop-msg{margin-top:8px;border-left:3px solid var(--warn)}
+.so-c{text-align:center!important;width:56px}.so-c input{width:20px;height:20px;accent-color:var(--accent)}.so-tbl td label{white-space:nowrap}
 .so-tbl{width:100%;border-collapse:collapse;font-size:13px}.so-tbl th{text-align:left;font-weight:500;color:var(--muted);padding:4px 6px}.so-tbl td{padding:4px 6px;border-top:1px solid var(--line)}
 .so-ph{display:flex;flex-wrap:wrap;gap:8px}
 .so-phi{position:relative;width:84px;height:64px;padding:0;border:2px solid transparent;border-radius:8px;overflow:hidden;background:none;cursor:pointer;opacity:.55}
@@ -682,7 +683,7 @@ function setLang(k){
   if(mode==="form")captureDraft();if(mode==="bform")captureBDraft();if(mode==="vform")captureVDraft();
   lang=k;try{localStorage.setItem("rlb-lang",k)}catch(_){}
   renderChrome();renderList();
-  if(mode==="detail")renderDetail();else if(mode==="form")renderForm();else if(mode==="share")renderShare();else if(mode==="bform")renderBookingForm();else if(mode==="bdetail")renderBooking();else if(mode==="agree")renderAgreement();else if(mode==="vform")renderViewingForm();else if(mode==="covers")renderCovers();else if(mode==="vdetail")renderViewing();else if(mode==="settings")renderSettings();else if(mode==="ldetail")renderLead();else if(mode==="cbdetail")renderCb();else if(mode==="rqdetail")renderRq();else if(mode==="aireply")renderAiReply();else if(mode==="inv")renderInv();else if(mode==="social")renderSocialGen();else if(mode==="sodetail")renderSo();else if(mode==="cbform"){cbCapture();renderCbForm()}else if(mode==="rqform"){rqCapture();renderRqForm()}
+  if(mode==="detail")renderDetail();else if(mode==="form")renderForm();else if(mode==="share")renderShare();else if(mode==="bform")renderBookingForm();else if(mode==="bdetail")renderBooking();else if(mode==="agree")renderAgreement();else if(mode==="vform")renderViewingForm();else if(mode==="covers")renderCovers();else if(mode==="vdetail")renderViewing();else if(mode==="settings")renderSettings();else if(mode==="ldetail")renderLead();else if(mode==="cbdetail")renderCb();else if(mode==="rqdetail")renderRq();else if(mode==="aireply")renderAiReply();else if(mode==="inv")renderInv();else if(mode==="social")renderSocialGen();else if(mode==="sodetail")renderSo();else if(mode==="soqueue")renderSoQueue();else if(mode==="cbform"){cbCapture();renderCbForm()}else if(mode==="rqform"){rqCapture();renderRqForm()}
 }
 
 /* ================= list ================= */
@@ -693,7 +694,7 @@ function filtered(){
 function renderList(){
   $("#renew").innerHTML=banners();
   const tb=t("b");
-  const TABS=[["listings",tb.tabL,listings.length,0],["leads",ldt("tab"),leads.length,leads.filter(ldDue).length,"leads"],["reqs",xt("rqTab"),reqs.filter(r=>r.status!=="closed").length,0,"reqs"],["viewings",vt("tab"),viewings.filter(vUpcoming).length,0,"viewings"],["bookings",tb.tabB,bookings.length,0,"bookings"],["cobroke",xt("cbTab"),cobroke.length,cobroke.filter(cbDue).length,"cobroke"],["social",sot("tab"),social.length,social.filter(soDue).length,"social"]].filter(x=>!x[4]||on(x[4]));
+  const TABS=[["listings",tb.tabL,listings.length,0],["leads",ldt("tab"),leads.length,leads.filter(ldDue).length,"leads"],["reqs",xt("rqTab"),reqs.filter(r=>r.status!=="closed").length,0,"reqs"],["viewings",vt("tab"),viewings.filter(vUpcoming).length,0,"viewings"],["bookings",tb.tabB,bookings.length,0,"bookings"],["cobroke",xt("cbTab"),cobroke.length,cobroke.filter(cbDue).length,"cobroke"]].filter(x=>!x[4]||on(x[4]));
   if(!TABS.some(x=>x[0]===tab))tab="listings";
   $("#tabs").innerHTML=TABS.map(([k,lab,n,d])=>`<button type="button" role="tab" data-tab="${k}" aria-selected="${tab===k}">${esc(lab)}${d?`<span class="tdot">${d}</span>`:`<b>${n}</b>`}</button>`).join("");
   $("#chips").hidden=$("#typeWrap").hidden=tab!=="listings";
@@ -2460,6 +2461,7 @@ function renderSettings(){
   $("#sheet").innerHTML=`<div class="sheet-bar"><div class="wrap"><button class="btn ghost" type="button" data-act="close">‹ ${t("back")}</button><h2>${esc(S.T)}</h2></div></div>
   <div class="wrap sheet-main set-main">
     ${canWrite&&on("bookings")?sec("tools",yt("tools"),`<div class="actions"><button class="btn primary" type="button" data-y="newbf:">${esc(yt("bfOnly"))}</button><button class="btn" type="button" data-y="newta:">${esc(yt("taOnly"))}</button></div>`):""}
+    ${on("social")?sec("social",sot("set"),`<div class="actions" style="margin-bottom:12px"><button class="btn primary" type="button" data-so="queueopen:">📣 ${esc(sot("openQ"))}${social.filter(soDue).length?` · ${social.filter(soDue).length}`:""}</button></div>`+socialPanel()):""}
     ${sec("feat",S.feat,`<p class="hint" style="margin:0 0 6px">${esc(S.featHint)}</p><div class="sw-list">${feats}</div>`)}
     ${sec("rem",S.rem,`<div class="fields">${rf("followDays","number",'inputmode="numeric" min="0" step="1"')}${rf("followTime","time")}${rf("eve","time")}${rf("vH2","number",'inputmode="decimal" min="0" step="0.5"')}
       ${rf("vH3","number",'inputmode="decimal" min="0" step="0.5"')}${rf("renew1","number",'inputmode="decimal" min="0" step="0.5"')}${rf("renew2","number",'inputmode="decimal" min="0" step="0.5"')}${rf("askAfter","number",'inputmode="numeric" min="0" step="10"')}${rf("againH","number",'inputmode="numeric" min="1" step="1"')}
@@ -2467,7 +2469,6 @@ function renderSettings(){
       <p class="hint full" style="margin:0">${esc(S.remHint)}</p></div>`)}
     ${sec("tpl",S.tpl,`<p class="hint" style="margin:0 0 12px">${esc(S.tplHint)} {agent} {url} {deal}</p><div class="fields">${tpls}</div>`)}
     ${sec("ai",S.ai,`<div id="aiBox">${aiPanel()}</div>`)}
-    ${on("social")?sec("social",sot("set"),socialPanel()):""}
     ${sec("inv",yt("invDef"),`<p class="hint" style="margin:0 0 8px">${esc(yt("invDefHint"))}</p><textarea id="invDefTa" rows="8" ${dis}>${esc(invDefaults().join("\n"))}</textarea>`)}
     ${sec("agent",S.agent,`<div class="fields">${ag("agName")}${ag("agRen",'placeholder="PEA / REN"')}${ag("agBank",'placeholder="Maybank"')}${ag("agAcct",'inputmode="numeric"')}
       ${ag("feeM",'inputmode="decimal"')}${ag("sst",'inputmode="decimal"')}${ag("execDays",'inputmode="numeric"')}<p class="hint full" style="margin:0">${esc(S.agentHint)}</p></div>`)}
@@ -3485,27 +3486,27 @@ let social=[],soOpen=null,soGen=null,soConfirm=false;
 Object.assign(L.zh.S.f,{social:["社媒发布","房源帖和每日内容帖，小红书 / FB / IG / Threads / TikTok"]});
 Object.assign(L.ms.S.f,{social:["Siaran media sosial","Siaran rumah dan kandungan harian untuk RED / FB / IG / Threads / TikTok"]});
 Object.assign(L.en.S.f,{social:["Social posts","Listing posts and daily content for RED / FB / IG / Threads / TikTok"]});
-Object.assign(L.zh.S.secD,{social:"每个平台用什么语言、一天几篇、几点发"});Object.assign(L.ms.S.secD,{social:"Bahasa setiap platform, berapa siaran sehari, masa siaran"});Object.assign(L.en.S.secD,{social:"Language per platform, posts per day, posting times"});
-Object.assign(L.zh,{SO:{tab:"社媒",T:"社媒发布",btn:"社媒发布",set:"社媒设置",plat:"平台",lang:"语言",on:"用",perDay:"每天内容帖几篇",times:"发帖时间（用逗号分开）",mix:"内容主题",mixO:{mix:"小知识 + 新闻各半",tips:"只要小知识（看房、租房、买房）",news:"多一点新闻和政策"},daily:"每天早上自动准备内容帖（需审核）",handle:"你的名字 / 品牌（放在图卡上）",notes:"写文案的额外要求（可不填）",notesPh:"例：语气亲切；常提 Mont Kiara、Bangsar",setHint:"房源帖和每日内容帖都照这个表写。同一平台勾两种语言，就会各写一篇。",
+Object.assign(L.zh.S.secD,{social:"发帖清单，以及每个平台的语言、一天几篇、几点发"});Object.assign(L.ms.S.secD,{social:"Bahasa setiap platform, berapa siaran sehari, masa siaran"});Object.assign(L.en.S.secD,{social:"Post queue, plus language per platform, posts per day, posting times"});
+Object.assign(L.zh,{SO:{tab:"社媒",T:"社媒发布",btn:"社媒发布",set:"社媒发布",plat:"平台",lang:"语言",on:"用",perDay:"每天内容帖几篇",times:"发帖时间（用逗号分开）",mix:"内容主题",mixO:{mix:"小知识 + 新闻各半",tips:"只要小知识（看房、租房、买房）",news:"多一点新闻和政策"},daily:"每天早上自动准备内容帖（需审核）",handle:"你的名字 / 品牌（放在图卡上）",notes:"写文案的额外要求（可不填）",notesPh:"例：语气亲切；常提 Mont Kiara、Bangsar",setHint:"房源帖和每日内容帖都照这个表写。同一平台勾两种语言，就会各写一篇。",
  gen:"AI 写文案",regen:"再写一次",writing:"AI 在写…",photos:"照片（勾选，按顺序；第一张是封面）",copyTxt:"复制文案",share:"分享照片到 app",saveCard:"保存图卡",sched:"排程时间",addQ:"加入待发",posted:"已发",markPosted:"标记已发",del:"删除",
  st:{review:"待审核",ready:"可以发",scheduled:"已排程",posted:"已发"},cat:{listing:"房源",tip:"小知识",news:"新闻 / 政策"},qEmpty:"还没有社媒帖",qEmptyP:"在房源页按「社媒发布」，或在设置开启「每天自动准备内容帖」。",approve:"审核通过",due:"该发了",dueT:"社媒该发了",open:"打开",sources:"资料来源（发之前请点开核对）",
- xhsTip:"小红书发帖时请勾选「AI 辅助创作」；不要在正文、图片或留言放电话、WhatsApp、微信。",shareTip:"手机分享照片时大部分 app 只收照片：先按「复制文案」，在 app 里贴上。",noAi:"还没设定 AI：请到设置 → AI 接口。",added:"已加入待发",saved:"已保存",title:"标题",body:"正文",tags:"标签",tipsNow:"现在写一篇小知识帖",saveEd:"保存修改",cardHint:"内容帖没有房源照片，用品牌图卡当配图。"}});
-Object.assign(L.ms,{SO:{tab:"Sosial",T:"Siaran media sosial",btn:"Siaran sosial",set:"Tetapan media sosial",plat:"Platform",lang:"Bahasa",on:"Guna",perDay:"Siaran kandungan sehari",times:"Masa siaran (pisah dengan koma)",mix:"Topik kandungan",mixO:{mix:"Separuh tip, separuh berita",tips:"Tip sahaja (lawatan, sewa, beli)",news:"Lebih banyak berita & polisi"},daily:"Sediakan siaran kandungan setiap pagi (perlu semakan)",handle:"Nama / jenama anda (pada kad gambar)",notes:"Arahan tambahan untuk teks (pilihan)",notesPh:"Cth: nada mesra; sebut Mont Kiara, Bangsar",setHint:"Siaran rumah dan kandungan harian ikut jadual ini. Tanda dua bahasa untuk satu platform = satu siaran bagi setiap bahasa.",
+ xhsTip:"小红书发帖时请勾选「AI 辅助创作」；不要在正文、图片或留言放电话、WhatsApp、微信。",shareTip:"手机分享照片时大部分 app 只收照片：先按「复制文案」，在 app 里贴上。",noAi:"还没设定 AI：请到设置 → AI 接口。",added:"已加入待发",saved:"已保存",title:"标题",body:"正文",tags:"标签",tipsNow:"现在写一篇小知识帖",saveEd:"保存修改",openQ:"打开社媒发布（待发、待审核、已发）",cardHint:"内容帖没有房源照片，用品牌图卡当配图。"}});
+Object.assign(L.ms,{SO:{tab:"Sosial",T:"Siaran media sosial",btn:"Siaran sosial",set:"Siaran media sosial",plat:"Platform",lang:"Bahasa",on:"Guna",perDay:"Siaran kandungan sehari",times:"Masa siaran (pisah dengan koma)",mix:"Topik kandungan",mixO:{mix:"Separuh tip, separuh berita",tips:"Tip sahaja (lawatan, sewa, beli)",news:"Lebih banyak berita & polisi"},daily:"Sediakan siaran kandungan setiap pagi (perlu semakan)",handle:"Nama / jenama anda (pada kad gambar)",notes:"Arahan tambahan untuk teks (pilihan)",notesPh:"Cth: nada mesra; sebut Mont Kiara, Bangsar",setHint:"Siaran rumah dan kandungan harian ikut jadual ini. Tanda dua bahasa untuk satu platform = satu siaran bagi setiap bahasa.",
  gen:"AI tulis teks",regen:"Tulis semula",writing:"AI sedang menulis…",photos:"Gambar (tanda ikut susunan; pertama = muka depan)",copyTxt:"Salin teks",share:"Kongsi gambar ke app",saveCard:"Simpan kad",sched:"Masa dijadualkan",addQ:"Tambah ke senarai",posted:"Sudah disiarkan",markPosted:"Tanda sudah disiar",del:"Padam",
  st:{review:"Perlu semak",ready:"Sedia",scheduled:"Dijadualkan",posted:"Disiarkan"},cat:{listing:"Rumah",tip:"Tip",news:"Berita / polisi"},qEmpty:"Belum ada siaran",qEmptyP:"Tekan «Siaran sosial» di halaman rumah, atau hidupkan siaran harian dalam Tetapan.",approve:"Lulus semakan",due:"Masa siar",dueT:"Masa untuk siar",open:"Buka",sources:"Sumber (semak sebelum siar)",
- xhsTip:"Semasa siar di RED, tanda «AI-assisted»; jangan letak telefon, WhatsApp atau WeChat dalam teks, gambar atau komen.",shareTip:"Kebanyakan app hanya terima gambar semasa kongsi: tekan «Salin teks» dahulu, kemudian tampal dalam app.",noAi:"AI belum ditetapkan: Tetapan → Sambungan AI.",added:"Ditambah ke senarai",saved:"Disimpan",title:"Tajuk",body:"Teks",tags:"Tag",tipsNow:"Tulis satu siaran tip sekarang",saveEd:"Simpan",cardHint:"Siaran kandungan tiada gambar rumah; kad jenama digunakan."}});
-Object.assign(L.en,{SO:{tab:"Social",T:"Social posts",btn:"Social post",set:"Social settings",plat:"Platform",lang:"Language",on:"Use",perDay:"Content posts per day",times:"Posting times (comma separated)",mix:"Content topics",mixO:{mix:"Half tips, half news",tips:"Tips only (viewing, renting, buying)",news:"More news & policy"},daily:"Prepare content posts every morning (needs review)",handle:"Your name / brand (on picture cards)",notes:"Extra writing instructions (optional)",notesPh:"e.g. friendly tone; mention Mont Kiara, Bangsar",setHint:"Listing posts and daily content follow this table. Tick two languages for one platform to get one post per language.",
+ xhsTip:"Semasa siar di RED, tanda «AI-assisted»; jangan letak telefon, WhatsApp atau WeChat dalam teks, gambar atau komen.",shareTip:"Kebanyakan app hanya terima gambar semasa kongsi: tekan «Salin teks» dahulu, kemudian tampal dalam app.",noAi:"AI belum ditetapkan: Tetapan → Sambungan AI.",added:"Ditambah ke senarai",saved:"Disimpan",title:"Tajuk",body:"Teks",tags:"Tag",tipsNow:"Tulis satu siaran tip sekarang",saveEd:"Simpan",openQ:"Buka siaran sosial (perlu siar, semak, sudah siar)",cardHint:"Siaran kandungan tiada gambar rumah; kad jenama digunakan."}});
+Object.assign(L.en,{SO:{tab:"Social",T:"Social posts",btn:"Social post",set:"Social posts",plat:"Platform",lang:"Language",on:"Use",perDay:"Content posts per day",times:"Posting times (comma separated)",mix:"Content topics",mixO:{mix:"Half tips, half news",tips:"Tips only (viewing, renting, buying)",news:"More news & policy"},daily:"Prepare content posts every morning (needs review)",handle:"Your name / brand (on picture cards)",notes:"Extra writing instructions (optional)",notesPh:"e.g. friendly tone; mention Mont Kiara, Bangsar",setHint:"Listing posts and daily content follow this table. Tick two languages for one platform to get one post per language.",
  gen:"AI: write copy",regen:"Write again",writing:"AI is writing…",photos:"Photos (tick in order; first = cover)",copyTxt:"Copy text",share:"Share photos to app",saveCard:"Save card",sched:"Scheduled time",addQ:"Add to queue",posted:"Posted",markPosted:"Mark as posted",del:"Delete",
  st:{review:"To review",ready:"Ready",scheduled:"Scheduled",posted:"Posted"},cat:{listing:"Listing",tip:"Tip",news:"News / policy"},qEmpty:"No social posts yet",qEmptyP:"Tap «Social post» on a listing, or turn on daily content in Settings.",approve:"Approve",due:"Time to post",dueT:"Time to post",open:"Open",sources:"Sources (check before posting)",
- xhsTip:"When posting on RED, tick «AI-assisted»; never put a phone, WhatsApp or WeChat in the text, pictures or comments.",shareTip:"Most apps only take the photos when sharing: tap «Copy text» first, then paste it in the app.",noAi:"AI is not set up: Settings → AI connection.",added:"Added to the queue",saved:"Saved",title:"Title",body:"Text",tags:"Tags",tipsNow:"Write a tip post now",saveEd:"Save changes",cardHint:"Content posts have no listing photos; a brand card is used."}});
+ xhsTip:"When posting on RED, tick «AI-assisted»; never put a phone, WhatsApp or WeChat in the text, pictures or comments.",shareTip:"Most apps only take the photos when sharing: tap «Copy text» first, then paste it in the app.",noAi:"AI is not set up: Settings → AI connection.",added:"Added to the queue",saved:"Saved",title:"Title",body:"Text",tags:"Tags",tipsNow:"Write a tip post now",saveEd:"Save changes",openQ:"Open social posts (to post, to review, posted)",cardHint:"Content posts have no listing photos; a brand card is used."}});
 const sot=k=>t("SO")[k];
 const LNAME={zh:"中文",ms:"Bahasa Melayu",en:"English"};
 
 /* settings section */
 function socialPanel(){
   const c=socCfg(),S=t("SO"),dis=canWrite?"":"disabled";
-  const rows=SPLAT.map(p=>`<tr><td><label class="check"><input type="checkbox" data-socon="${p}" ${c.plats[p].on?"checked":""} ${dis}>${esc(SP_NAME[p])}</label></td>${LANG_ORDER.map(lg=>`<td><label class="check"><input type="checkbox" data-soclang="${p}:${lg}" ${c.plats[p].langs.includes(lg)?"checked":""} ${dis}>${esc(L[lg].short)}</label></td>`).join("")}</tr>`).join("");
-  return `<p class="hint" style="margin:0 0 8px">${esc(S.setHint)}</p><table class="so-tbl"><tr><th>${esc(S.plat)}</th>${LANG_ORDER.map(lg=>`<th>${esc(LNAME[lg])}</th>`).join("")}</tr>${rows}</table>
+  const rows=SPLAT.map(p=>`<tr><td><label class="check"><input type="checkbox" data-socon="${p}" ${c.plats[p].on?"checked":""} ${dis}>${esc(SP_NAME[p])}</label></td>${LANG_ORDER.map(lg=>`<td class="so-c"><input type="checkbox" data-soclang="${p}:${lg}" aria-label="${esc(SP_NAME[p])} ${esc(LNAME[lg])}" ${c.plats[p].langs.includes(lg)?"checked":""} ${dis}></td>`).join("")}</tr>`).join("");
+  return `<p class="hint" style="margin:0 0 8px">${esc(S.setHint)}</p><table class="so-tbl"><tr><th>${esc(S.plat)}</th>${LANG_ORDER.map(lg=>`<th class="so-c">${esc({zh:"中文",ms:"BM",en:"EN"}[lg])}</th>`).join("")}</tr>${rows}</table>
    <div class="fields" style="margin-top:12px"><label class="f">${esc(S.perDay)}<input type="number" min="0" max="10" data-socf="perDay" value="${esc(c.perDay)}" ${dis}></label><label class="f">${esc(S.times)}<input data-socf="times" value="${esc(c.times)}" ${dis}></label>
    <label class="f full">${esc(S.mix)}<select data-socf="mix" ${dis}>${Object.entries(S.mixO).map(([k,v])=>`<option value="${k}" ${c.mix===k?"selected":""}>${esc(v)}</option>`).join("")}</select></label>
    <label class="check full"><input type="checkbox" data-socf="daily" ${c.daily?"checked":""} ${dis}>${esc(S.daily)}</label>
@@ -3603,8 +3604,15 @@ async function soAdd(i){
   try{await db.collection("social").doc().set({cat:"listing",listingId:l.id,listingTitle:l.title||"",platform:j.platform,lang:j.lang,title:j.title,body:j.body,tags:j.tags,photos:soGen.photos.slice(0,SP_MAXPH[j.platform]),status:at?"scheduled":"ready",at,postedAt:"",sources:[],createdAt:Date.now()});toast(sot("added"))}catch(e){toast(t("eSave"))}
 }
 function soRow(p){const due=soDue(p);return `<button type="button" class="brow brow-open" data-so="open:${esc(p.id)}" style="border:1px solid ${due?"var(--warn)":"var(--line)"}"><div class="brow-main"><b>${esc(p.title||String(p.body||"").slice(0,40))}</b><span>${esc(SP_NAME[p.platform]||p.platform)} · ${esc(LNAME[p.lang]||"")} · ${esc(sot("cat")[p.cat]||"")}${p.listingTitle?" · "+esc(p.listingTitle):""}</span></div><div class="brow-side"><span class="pill so-${esc(p.status)}">${esc(due?sot("due"):sot("st")[p.status]||"")}</span>${p.at?`<span class="num">${esc(whenMs(p.at))}</span>`:""}</div></button>`}
-function renderSocialTab(){
-  const el=$("#list");if(!db){el.innerHTML=`<div class="empty"><h2>${t("noDbT")}</h2></div>`;return}
+let soFromQ=false;
+function openSoQueue(){mode="soqueue";soFromQ=true;renderSoQueue()}
+function renderSoQueue(){
+  const S=t("SO");
+  $("#sheet").innerHTML=`<div class="sheet-bar"><div class="wrap"><button class="btn ghost" type="button" data-act="open-settings">‹ ${t("S").T}</button><h2>${esc(S.T)}</h2></div></div><div class="wrap sheet-main" id="soQ"></div>`;
+  showSheet();renderSocialTab($("#soQ"));
+}
+function renderSocialTab(target){
+  const el=target||$("#list");if(!db){el.innerHTML=`<div class="empty"><h2>${t("noDbT")}</h2></div>`;return}
   const S=t("SO"),tb=canWrite?`<div class="b-toolbar"><button class="btn" type="button" data-so="tipnow:">${esc(S.tipsNow)}</button></div>`:"";
   if(!social.length){el.innerHTML=tb+`<div class="empty"><div class="ico">${ICON_HOUSE}</div><h2>${esc(S.qEmpty)}</h2><p>${esc(S.qEmptyP)}</p></div>`;return}
   const s=q.trim().toLowerCase(),it=social.filter(p=>!s||[p.title,p.body,p.listingTitle,p.platform].join(" ").toLowerCase().includes(s));
@@ -3612,10 +3620,10 @@ function renderSocialTab(){
   const due=it.filter(soDue),rev=it.filter(p=>p.status==="review"),rd=it.filter(p=>!soDue(p)&&(p.status==="ready"||p.status==="scheduled")).sort((a,b)=>(a.at||9e15)-(b.at||9e15)),done=it.filter(p=>p.status==="posted").slice(0,30);
   el.innerHTML=tb+g(S.due,due)+g(S.st.review,rev)+g(S.st.scheduled+" / "+S.st.ready,rd)+g(S.st.posted,done);
 }
-function openSo(id){soOpen=id;mode="sodetail";soConfirm=false;renderSo()}
+function openSo(id){if(mode!=="soqueue")soFromQ=false;soOpen=id;mode="sodetail";soConfirm=false;renderSo()}
 function renderSo(){
   const p=social.find(x=>x.id===soOpen);if(!p)return closeSheet();const S=t("SO"),dis=canWrite?"":"disabled";
-  $("#sheet").innerHTML=`<div class="sheet-bar"><div class="wrap"><button class="btn ghost" type="button" data-act="close">‹ ${t("back")}</button><h2>${esc(SP_NAME[p.platform]||"")} · ${esc(LNAME[p.lang]||"")}</h2></div></div>
+  $("#sheet").innerHTML=`<div class="sheet-bar"><div class="wrap"><button class="btn ghost" type="button" data-so="qback:">‹ ${t("back")}</button><h2>${esc(SP_NAME[p.platform]||"")} · ${esc(LNAME[p.lang]||"")}</h2></div></div>
   <div class="wrap sheet-main">
     <div class="panel"><div class="head-row"><span class="pill so-${esc(p.status)}">${esc(soDue(p)?S.due:S.st[p.status]||"")}</span><span class="pill">${esc(S.cat[p.cat]||"")}</span>${p.listingTitle?`<span class="ref-badge">${esc(p.listingTitle)}</span>`:""}</div>
       <label class="f" style="margin-top:10px">${esc(S.title)}<input id="so_title" value="${esc(p.title||"")}" ${dis}></label>
@@ -3660,8 +3668,10 @@ async function soAct(spec,el){
     case "savep":{const f=soReadForm();await soUpd(x,{...f,status:p.status==="posted"?"posted":p.status==="review"?"review":f.at?"scheduled":"ready"});return toast(sot("saved"))}
     case "approve":{const f=soReadForm();return soUpd(x,{...f,status:f.at?"scheduled":"ready"})}
     case "posted":return soUpd(x,{status:"posted",postedAt:Date.now()});
-    case "del":if(!soConfirm){soConfirm=true;el.textContent="?";return}try{await db.collection("social").doc(x).delete();closeSheet()}catch(e){toast(t("delFail"))}return;
+    case "del":if(!soConfirm){soConfirm=true;el.textContent="?";return}try{await db.collection("social").doc(x).delete();soFromQ?openSoQueue():closeSheet()}catch(e){toast(t("delFail"))}return;
     case "tipnow":return soTipNow();
+    case "qback":return soFromQ?openSoQueue():closeSheet();
+    case "queueopen":return openSoQueue();
     case "new":return openSocial(x);
   }
 }
@@ -3801,7 +3811,7 @@ setInterval(()=>{if(!db)return;$("#renew").innerHTML=banners();if(!mode&&(tab===
   loadApp();
   c.use("dictation").then(d=>{dict=d;bindDict()}).catch(()=>{});
   db.collection("cobroke").orderBy("createdAt","desc").onSnapshot(snap=>{cobroke=snap.docs.map(x=>({id:x.id,...x.data()}));renderList();if(mode==="cbdetail")renderCb();else if(mode==="rqdetail")renderRq()},()=>{});
-  db.collection("social").orderBy("createdAt","desc").onSnapshot(snap=>{social=snap.docs.map(x=>({id:x.id,...x.data()}));renderList();if(mode==="sodetail"&&!document.activeElement?.closest?.("#sheet"))renderSo()},()=>{});
+  db.collection("social").orderBy("createdAt","desc").onSnapshot(snap=>{social=snap.docs.map(x=>({id:x.id,...x.data()}));renderList();if(mode==="soqueue")renderSocialTab($("#soQ"));if(mode==="sodetail"&&!document.activeElement?.closest?.("#sheet"))renderSo()},()=>{});
   db.collection("reqs").orderBy("createdAt","desc").onSnapshot(snap=>{reqs=snap.docs.map(x=>({id:x.id,...x.data()}));renderList();if(mode==="rqdetail")renderRq()},()=>{});
   db.collection("leads").orderBy("createdAt","desc").onSnapshot(snap=>{
     leads=snap.docs.map(x=>({id:x.id,...x.data()}));
