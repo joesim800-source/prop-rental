@@ -438,6 +438,7 @@ label.f .req{color:var(--danger)}
 .vop-msg{margin-top:8px;border-left:3px solid var(--warn)}
 .so-card img{width:100%;max-width:320px;border-radius:12px;display:block;margin:10px 0 8px;box-shadow:0 4px 14px rgba(0,0,0,.15)}
 .so-c{text-align:center!important;width:56px}.so-c input{width:20px;height:20px;accent-color:var(--accent)}.so-tbl td label{white-space:nowrap}
+.img-test-row{display:flex;flex-direction:column;gap:8px;align-items:flex-start}.img-test{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;width:100%;box-sizing:border-box}.img-test b{display:block}.img-test small{display:block;color:inherit;opacity:.8;margin-top:2px}.img-test.ok{background:#e6f7f2;color:#0b6b52;border:1px solid #9ee0cc}.img-test.bad{background:#fdecec;color:#a12c2c;border:1px solid #f3b7b7}.img-test-ic{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-weight:700;color:#fff;background:#14b88a}.img-test.bad .img-test-ic{background:#d64545}.img-test img{width:44px;height:44px;object-fit:cover;border-radius:8px;margin-left:auto;flex:none}@media (prefers-color-scheme:dark){.img-test.ok{background:#0f3329;color:#7fe0c3;border-color:#1f6b55}.img-test.bad{background:#3a1717;color:#f3a5a5;border-color:#7a2a2a}}
 .so-tbl{width:100%;border-collapse:collapse;font-size:13px}.so-tbl th{text-align:left;font-weight:500;color:var(--muted);padding:4px 6px}.so-tbl td{padding:4px 6px;border-top:1px solid var(--line)}
 .so-ph{display:flex;flex-wrap:wrap;gap:8px}
 .so-phi{position:relative;width:84px;height:64px;padding:0;border:2px solid transparent;border-radius:8px;overflow:hidden;background:none;cursor:pointer;opacity:.55}
@@ -3620,7 +3621,24 @@ async function soCardBlob(p,skip=0){
 }
 let soCardUrl=null,soSkip=0;
 async function soPreview(p){const el=$("#soCardPrev");if(!el)return;el.innerHTML=`<span class="hint">…</span>`;try{const b=await soCardBlob(p,soSkip);if(soCardUrl)URL.revokeObjectURL(soCardUrl);soCardUrl=URL.createObjectURL(b);if($("#soCardPrev"))$("#soCardPrev").innerHTML=`<img src="${soCardUrl}" alt="">`}catch(_){el.innerHTML=""}}
-function imgPanel(){const c=imgCfg(),S=t("SO");return `<div class="fields" style="margin-top:12px"><label class="f">${esc(S.imgProv)}<select id="img_prov"><option value="">${esc(S.imgNone)}</option><option value="pexels" ${c.provider==="pexels"?"selected":""}>Pexels</option><option value="unsplash" ${c.provider==="unsplash"?"selected":""}>Unsplash</option></select></label><label class="f">${esc(S.imgKey)}<input id="img_key" type="password" autocomplete="off" value="${esc(c.key||"")}"></label><p class="hint full" style="margin:0">${esc(S.imgHint)}</p></div>`}
+function imgPanel(){const c=imgCfg(),S=t("SO");return `<div class="fields" style="margin-top:12px"><label class="f">${esc(S.imgProv)}<select id="img_prov"><option value="">${esc(S.imgNone)}</option><option value="pexels" ${c.provider==="pexels"?"selected":""}>Pexels</option><option value="unsplash" ${c.provider==="unsplash"?"selected":""}>Unsplash</option></select></label><label class="f">${esc(S.imgKey)}<input id="img_key" type="password" autocomplete="off" value="${esc(c.key||"")}"></label><div class="full img-test-row"><button class="btn" type="button" id="img_test">${esc(IMGT[lang].btn)}</button><div id="img_test_out" class="img-test-out"></div></div><p class="hint full" style="margin:0">${esc(S.imgHint)}</p></div>`}
+const IMGT={
+ zh:{btn:"测试连接",ing:"测试中…",ok:"测试已成功",okSub:"图库连接正常，内容帖会自动配真实照片。",noKey:"请先选图库并贴上 key。",bad401:"key 不对，请重新复制 Access Key（不是 Secret key）。",bad403:"这个小时的免费次数用完了，过一会儿再试。",badNet:"连不上图库网站。Claude 版可能连不到外面的网站，请用网站版 rental.svjproperties.win 测试。",badX:"连不上，代码 "},
+ ms:{btn:"Uji sambungan",ing:"Sedang menguji…",ok:"Ujian berjaya",okSub:"Sambungan galeri gambar OK; siaran kandungan akan guna gambar sebenar.",noKey:"Pilih galeri dan tampal key dahulu.",bad401:"Key salah. Salin semula Access Key (bukan Secret key).",bad403:"Had percuma untuk jam ini sudah habis; cuba lagi sebentar.",badNet:"Tidak dapat sambung ke laman galeri. Versi Claude mungkin tidak boleh capai laman luar; uji di rental.svjproperties.win.",badX:"Gagal, kod "},
+ en:{btn:"Test connection",ing:"Testing…",ok:"Test successful",okSub:"Photo library connected; content posts will use real photos.",noKey:"Choose a library and paste the key first.",bad401:"Wrong key. Copy the Access Key again (not the Secret key).",bad403:"This hour's free limit is used up; try again later.",badNet:"Can't reach the photo site. The Claude version may not reach outside sites; test on rental.svjproperties.win.",badX:"Failed, code "}};
+async function imgTest(){const T=IMGT[lang],out=$("#img_test_out"),b=$("#img_test");if(!out)return;
+  const c={provider:$("#img_prov")?.value||"",key:($("#img_key")?.value||"").trim()};try{localStorage.setItem("rlb-img",JSON.stringify(c))}catch(_){}
+  const fail=m=>{out.innerHTML=`<div class="img-test bad"><span class="img-test-ic">✕</span><div><b>${esc(m)}</b></div></div>`};
+  if(!c.provider||!c.key)return fail(T.noKey);
+  b.disabled=true;out.innerHTML=`<p class="hint" style="margin:0">${esc(T.ing)}</p>`;
+  try{let r,thumb="",credit="";
+    if(c.provider==="pexels"){r=await fetch("https://api.pexels.com/v1/search?query=apartment%20interior&per_page=1",{headers:{Authorization:c.key}});if(r.ok){const j=await r.json(),x=(j.photos||[])[0];if(x){thumb=x.src.tiny||x.src.small;credit=x.photographer+" / Pexels"}}}
+    else{r=await fetch("https://api.unsplash.com/search/photos?query=apartment%20interior&per_page=1&client_id="+encodeURIComponent(c.key));if(r.ok){const j=await r.json(),x=(j.results||[])[0];if(x){thumb=x.urls.thumb;credit=x.user.name+" / Unsplash"}}}
+    if(!r.ok){fail(r.status===401?T.bad401:r.status===403||r.status===429?T.bad403:T.badX+r.status)}
+    else out.innerHTML=`<div class="img-test ok"><span class="img-test-ic">✓</span><div><b>${esc(T.ok)}</b><small>${esc(T.okSub)}</small></div>${thumb?`<img src="${esc(thumb)}" alt="" title="${esc(credit)}">`:""}</div>`;
+  }catch(_){fail(T.badNet)}
+  b.disabled=false}
+document.addEventListener("click",e=>{if(e.target.closest("#img_test"))imgTest()});
 document.addEventListener("change",e=>{if(e.target.id!=="img_prov"&&e.target.id!=="img_key")return;const n={provider:$("#img_prov")?.value||"",key:($("#img_key")?.value||"").trim()};try{localStorage.setItem("rlb-img",JSON.stringify(n))}catch(_){}toast(st_("saved"))});
 
 /* queue */
