@@ -391,6 +391,7 @@ label.f .req{color:var(--danger)}
 @media (prefers-reduced-motion:no-preference){.wp-card{animation:wpin .2s cubic-bezier(.2,.8,.2,1)}@keyframes wpin{from{transform:translateY(40px);opacity:.4}to{transform:none;opacity:1}}}
 .panel[hidden],label[hidden]{display:none!important}
 .ptick{font-weight:600}
+.calc-note{margin:10px 0 0;font-size:12.5px;line-height:1.5;color:var(--warn);background:var(--warn-soft);border-radius:8px;padding:8px 10px}
 .smp-lang{display:inline-flex}
 .ag-list{display:flex;flex-direction:column}
 .ag-cl{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-top:1px solid var(--line);cursor:pointer}
@@ -1829,6 +1830,9 @@ const bt=k=>t("b")[k];
 const num=v=>has(v)?Number(v)||0:0;
 const bTotals=b=>{const adv=has(b.advance)?num(b.advance):num(b.bookingFee);const earn=num(b.bookingFee);const sub=adv+num(b.secDep)+num(b.utilDep)+num(b.accDep);const balance=r2(sub-earn);const fees=num(b.fees)+num(b.disb);return{adv,earn,sub,balance,fees,grand:r2(balance+fees),total:balance}};
 function calcHTML(b){
+  return calcHTML0(b)+`<p class="calc-note">${esc(yt("limit"))}</p>`;
+}
+function calcHTML0(b){
   const c=bTotals(b),mo=k=>has(b[k])?` <small>(${esc(b[k])} ${bt("mUnit")})</small>`:"",row=(lab,v,cls="")=>`<span class="${cls}">${lab}</span><span class="v ${cls}">${v}</span>`;
   return `<div class="calc"><div class="calc-h">${bt("payAtBooking")}</div>${row(bt("bookingFee")+mo("earnM"),money(c.earn))}<div class="calc-h">${bt("payBeforeKeys")}</div>${row(bt("advance")+mo("advM"),money(c.adv))}${row(bt("secDep")+mo("secM"),money(num(b.secDep)))}${row(bt("utilDep")+mo("utilM"),money(num(b.utilDep)))}${row(bt("accDep"),money(num(b.accDep)))}${row(bt("subtotal"),money(c.sub),"b")}${row(bt("lessEarnest"),"− "+money(c.earn))}${row(bt("balanceKeys"),money(c.balance),"hl")}${c.fees?row(bt("extraFees"),money(c.fees))+row(bt("grand"),money(c.grand),"b"):""}</div>`;
 }
@@ -2283,7 +2287,7 @@ function payMsg(b,who,lg){
   if(who==="t"){
     o.push(P.hi(isCo(b.tenant)?b.tenant.company||b.tenant.name:b.tenant?.name,ti),"");
     add(P.adv,c.adv);add(P.sec,b.secDep);add(P.util,b.utilDep);add(P.acc,b.accDep);add(P.fees,c.fees);
-    o.push(`*${P.total}: ${M(c.total)}*`,`• ${P.earn}: ${M(c.earn)} (${c.ow?P.byO:P.byA})`,`*${P.bal}: ${M(c.bal)}*`,`• ${P.keys}: ${kd}`,"",b.balPaid?P.paid:P.payBy(kd)+" "+P.thanks);
+    o.push(`*${P.total}: ${M(c.total)}*`,`• ${P.earn}: ${M(c.earn)} (${c.ow?P.byO:P.byA})`,`*${P.bal}: ${M(c.bal)}*`,`• ${P.keys}: ${kd}`,"");if(b.balPaid)o.push(P.paid);else o.push(L[lg].Y.limit,"",P.thanks);
   }else{
     o.push(P.hi(isCo(b.landlord)?b.landlord.company||b.landlord.name:b.landlord?.name,ti),"");
     if(has(b.rent))o.push(`• ${P.rent}: ${M(b.rent)}`);if(b.start)o.push(`• ${P.start}: ${fmtDate(b.start,lg)}`);
@@ -3105,6 +3109,7 @@ Object.assign(L.zh.S,{vH2:"看房提醒第 2 轮：看房前几小时",vH3:"看�
 Object.assign(L.ms.S,{vH2:"Peringatan lawatan ke-2: berapa jam sebelum",vH3:"Peringatan lawatan ke-3 (akhir): berapa jam sebelum",renew1:"Peringatan sambung sewa ke-1: berapa bulan sebelum tamat",renew2:"Peringatan sambung sewa ke-2: berapa bulan sebelum tamat"});
 Object.assign(L.en.S,{vH2:"2nd viewing reminder: hours before",vH3:"3rd (last) viewing reminder: hours before",renew1:"1st renewal reminder: months before expiry",renew2:"2nd renewal reminder: months before expiry"});
 Object.assign(L.zh.S.secD,{inv:"Inventory 清单默认项目"});Object.assign(L.ms.S.secD,{inv:"Item asal senarai inventori"});Object.assign(L.en.S.secD,{inv:"Default items for inventory lists"});
+Object.assign(L.zh.Y,{limit:"⚠️ 温馨提示：请在交钥匙当天或之前付清以上余额。转账前请先确认您银行的网上转账限额（transaction limit）够不够，以免当天转不了账。",payT:"发付款摘要"});Object.assign(L.ms.Y,{limit:"⚠️ Peringatan: Sila jelaskan baki di atas sebelum atau pada hari serah kunci. Sebelum memindahkan wang, semak had transaksi (transaction limit) bank anda supaya pemindahan tidak tersekat pada hari itu.",payT:"Hantar ringkasan bayaran"});Object.assign(L.en.Y,{limit:"⚠️ Reminder: Please settle the balance above on or before the key handover day. Before transferring, check that your bank's online transaction limit is high enough so the payment isn't blocked on the day.",payT:"Send payment summary"});
 Object.assign(L.zh.Y,{bfOnly:"+ 单独 Booking Form",bfOnlyT:"单独 Booking Form",bfHint:"不是自己房源的单（co-broke / 别人的房子）：直接填房子资料，其他照常。",cbAg:"合作中介名字（可不填）",cbAgPh:"合作中介电话（可不填）",cbAgT:"合作中介",tools:"工具"});
 Object.assign(L.ms.Y,{bfOnly:"+ Borang tempahan sahaja",bfOnlyT:"Borang tempahan sahaja",bfHint:"Untuk rumah yang bukan dalam senarai anda (co-broke / rumah orang lain): isi butiran rumah terus, yang lain sama.",cbAg:"Nama ejen kerjasama (pilihan)",cbAgPh:"Telefon ejen kerjasama (pilihan)",cbAgT:"Ejen kerjasama",tools:"Alatan"});
 Object.assign(L.en.Y,{bfOnly:"+ Booking form only",bfOnlyT:"Booking form only",bfHint:"For units not in your listings (co-broke / someone else's unit): enter the property details directly; everything else works the same.",cbAg:"Co-broke agent name (optional)",cbAgPh:"Co-broke agent phone (optional)",cbAgT:"Co-broke agent",tools:"Tools"});
