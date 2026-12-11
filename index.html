@@ -436,6 +436,7 @@ label.f .req{color:var(--danger)}
 .inv-ph{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.inv-ph img{width:84px;height:60px;object-fit:cover;border-radius:6px}
 .b-toolbar{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:8px;padding-block:4px 6px}
 .vop-msg{margin-top:8px;border-left:3px solid var(--warn)}
+.so-card img{width:100%;max-width:320px;border-radius:12px;display:block;margin:10px 0 8px;box-shadow:0 4px 14px rgba(0,0,0,.15)}
 .so-c{text-align:center!important;width:56px}.so-c input{width:20px;height:20px;accent-color:var(--accent)}.so-tbl td label{white-space:nowrap}
 .so-tbl{width:100%;border-collapse:collapse;font-size:13px}.so-tbl th{text-align:left;font-weight:500;color:var(--muted);padding:4px 6px}.so-tbl td{padding:4px 6px;border-top:1px solid var(--line)}
 .so-ph{display:flex;flex-wrap:wrap;gap:8px}
@@ -2461,7 +2462,7 @@ function renderSettings(){
   $("#sheet").innerHTML=`<div class="sheet-bar"><div class="wrap"><button class="btn ghost" type="button" data-act="close">‹ ${t("back")}</button><h2>${esc(S.T)}</h2></div></div>
   <div class="wrap sheet-main set-main">
     ${canWrite&&on("bookings")?sec("tools",yt("tools"),`<div class="actions"><button class="btn primary" type="button" data-y="newbf:">${esc(yt("bfOnly"))}</button><button class="btn" type="button" data-y="newta:">${esc(yt("taOnly"))}</button></div>`):""}
-    ${on("social")?sec("social",sot("set"),`<div class="actions" style="margin-bottom:12px"><button class="btn primary" type="button" data-so="queueopen:">📣 ${esc(sot("openQ"))}${social.filter(soDue).length?` · ${social.filter(soDue).length}`:""}</button></div>`+socialPanel()):""}
+    ${on("social")?sec("social",sot("set"),`<div class="actions" style="margin-bottom:12px"><button class="btn primary" type="button" data-so="queueopen:">📣 ${esc(sot("openQ"))}${social.filter(soDue).length?` · ${social.filter(soDue).length}`:""}</button></div>`+socialPanel()+imgPanel()):""}
     ${sec("feat",S.feat,`<p class="hint" style="margin:0 0 6px">${esc(S.featHint)}</p><div class="sw-list">${feats}</div>`)}
     ${sec("rem",S.rem,`<div class="fields">${rf("followDays","number",'inputmode="numeric" min="0" step="1"')}${rf("followTime","time")}${rf("eve","time")}${rf("vH2","number",'inputmode="decimal" min="0" step="0.5"')}
       ${rf("vH3","number",'inputmode="decimal" min="0" step="0.5"')}${rf("renew1","number",'inputmode="decimal" min="0" step="0.5"')}${rf("renew2","number",'inputmode="decimal" min="0" step="0.5"')}${rf("askAfter","number",'inputmode="numeric" min="0" step="10"')}${rf("againH","number",'inputmode="numeric" min="1" step="1"')}
@@ -3490,15 +3491,15 @@ Object.assign(L.zh.S.secD,{social:"发帖清单，以及每个平台的语言、
 Object.assign(L.zh,{SO:{tab:"社媒",T:"社媒发布",btn:"社媒发布",set:"社媒发布",plat:"平台",lang:"语言",on:"用",perDay:"每天内容帖几篇",times:"发帖时间（用逗号分开）",mix:"内容主题",mixO:{mix:"小知识 + 新闻各半",tips:"只要小知识（看房、租房、买房）",news:"多一点新闻和政策"},daily:"每天早上自动准备内容帖（需审核）",handle:"你的名字 / 品牌（放在图卡上）",notes:"写文案的额外要求（可不填）",notesPh:"例：语气亲切；常提 Mont Kiara、Bangsar",setHint:"房源帖和每日内容帖都照这个表写。同一平台勾两种语言，就会各写一篇。",
  gen:"AI 写文案",regen:"再写一次",writing:"AI 在写…",photos:"照片（勾选，按顺序；第一张是封面）",copyTxt:"复制文案",share:"分享照片到 app",saveCard:"保存图卡",sched:"排程时间",addQ:"加入待发",posted:"已发",markPosted:"标记已发",del:"删除",
  st:{review:"待审核",ready:"可以发",scheduled:"已排程",posted:"已发"},cat:{listing:"房源",tip:"小知识",news:"新闻 / 政策"},qEmpty:"还没有社媒帖",qEmptyP:"在房源页按「社媒发布」，或在设置开启「每天自动准备内容帖」。",approve:"审核通过",due:"该发了",dueT:"社媒该发了",open:"打开",sources:"资料来源（发之前请点开核对）",
- xhsTip:"小红书发帖时请勾选「AI 辅助创作」；不要在正文、图片或留言放电话、WhatsApp、微信。",shareTip:"手机分享照片时大部分 app 只收照片：先按「复制文案」，在 app 里贴上。",noAi:"还没设定 AI：请到设置 → AI 接口。",added:"已加入待发",saved:"已保存",title:"标题",body:"正文",tags:"标签",tipsNow:"现在写一篇小知识帖",saveEd:"保存修改",openQ:"打开社媒发布（待发、待审核、已发）",cardHint:"内容帖没有房源照片，用品牌图卡当配图。"}});
+ xhsTip:"小红书发帖时请勾选「AI 辅助创作」；不要在正文、图片或留言放电话、WhatsApp、微信。",shareTip:"手机分享照片时大部分 app 只收照片：先按「复制文案」，在 app 里贴上。",noAi:"还没设定 AI：请到设置 → AI 接口。",added:"已加入待发",saved:"已保存",title:"标题",body:"正文",tags:"标签",tipsNow:"现在写一篇小知识帖",saveEd:"保存修改",swap:"换一张图",imgProv:"配图图库",imgNone:"不用（品牌图卡）",imgKey:"图库 API key",imgHint:"内容帖会按主题自动找真实照片当背景，叠上标题文字。Pexels 和 Unsplash 都免费，到官网开账号拿 key。key 只存在这台手机。",openQ:"打开社媒发布（待发、待审核、已发）",cardHint:"内容帖没有房源照片，用品牌图卡当配图。"}});
 Object.assign(L.ms,{SO:{tab:"Sosial",T:"Siaran media sosial",btn:"Siaran sosial",set:"Siaran media sosial",plat:"Platform",lang:"Bahasa",on:"Guna",perDay:"Siaran kandungan sehari",times:"Masa siaran (pisah dengan koma)",mix:"Topik kandungan",mixO:{mix:"Separuh tip, separuh berita",tips:"Tip sahaja (lawatan, sewa, beli)",news:"Lebih banyak berita & polisi"},daily:"Sediakan siaran kandungan setiap pagi (perlu semakan)",handle:"Nama / jenama anda (pada kad gambar)",notes:"Arahan tambahan untuk teks (pilihan)",notesPh:"Cth: nada mesra; sebut Mont Kiara, Bangsar",setHint:"Siaran rumah dan kandungan harian ikut jadual ini. Tanda dua bahasa untuk satu platform = satu siaran bagi setiap bahasa.",
  gen:"AI tulis teks",regen:"Tulis semula",writing:"AI sedang menulis…",photos:"Gambar (tanda ikut susunan; pertama = muka depan)",copyTxt:"Salin teks",share:"Kongsi gambar ke app",saveCard:"Simpan kad",sched:"Masa dijadualkan",addQ:"Tambah ke senarai",posted:"Sudah disiarkan",markPosted:"Tanda sudah disiar",del:"Padam",
  st:{review:"Perlu semak",ready:"Sedia",scheduled:"Dijadualkan",posted:"Disiarkan"},cat:{listing:"Rumah",tip:"Tip",news:"Berita / polisi"},qEmpty:"Belum ada siaran",qEmptyP:"Tekan «Siaran sosial» di halaman rumah, atau hidupkan siaran harian dalam Tetapan.",approve:"Lulus semakan",due:"Masa siar",dueT:"Masa untuk siar",open:"Buka",sources:"Sumber (semak sebelum siar)",
- xhsTip:"Semasa siar di RED, tanda «AI-assisted»; jangan letak telefon, WhatsApp atau WeChat dalam teks, gambar atau komen.",shareTip:"Kebanyakan app hanya terima gambar semasa kongsi: tekan «Salin teks» dahulu, kemudian tampal dalam app.",noAi:"AI belum ditetapkan: Tetapan → Sambungan AI.",added:"Ditambah ke senarai",saved:"Disimpan",title:"Tajuk",body:"Teks",tags:"Tag",tipsNow:"Tulis satu siaran tip sekarang",saveEd:"Simpan",openQ:"Buka siaran sosial (perlu siar, semak, sudah siar)",cardHint:"Siaran kandungan tiada gambar rumah; kad jenama digunakan."}});
+ xhsTip:"Semasa siar di RED, tanda «AI-assisted»; jangan letak telefon, WhatsApp atau WeChat dalam teks, gambar atau komen.",shareTip:"Kebanyakan app hanya terima gambar semasa kongsi: tekan «Salin teks» dahulu, kemudian tampal dalam app.",noAi:"AI belum ditetapkan: Tetapan → Sambungan AI.",added:"Ditambah ke senarai",saved:"Disimpan",title:"Tajuk",body:"Teks",tags:"Tag",tipsNow:"Tulis satu siaran tip sekarang",saveEd:"Simpan",swap:"Tukar gambar",imgProv:"Perpustakaan gambar",imgNone:"Tiada (kad jenama)",imgKey:"API key perpustakaan gambar",imgHint:"Siaran kandungan akan mencari gambar sebenar ikut topik sebagai latar, dengan tajuk di atasnya. Pexels dan Unsplash percuma; daftar di laman mereka untuk dapatkan key. Key disimpan dalam telefon ini sahaja.",openQ:"Buka siaran sosial (perlu siar, semak, sudah siar)",cardHint:"Siaran kandungan tiada gambar rumah; kad jenama digunakan."}});
 Object.assign(L.en,{SO:{tab:"Social",T:"Social posts",btn:"Social post",set:"Social posts",plat:"Platform",lang:"Language",on:"Use",perDay:"Content posts per day",times:"Posting times (comma separated)",mix:"Content topics",mixO:{mix:"Half tips, half news",tips:"Tips only (viewing, renting, buying)",news:"More news & policy"},daily:"Prepare content posts every morning (needs review)",handle:"Your name / brand (on picture cards)",notes:"Extra writing instructions (optional)",notesPh:"e.g. friendly tone; mention Mont Kiara, Bangsar",setHint:"Listing posts and daily content follow this table. Tick two languages for one platform to get one post per language.",
  gen:"AI: write copy",regen:"Write again",writing:"AI is writing…",photos:"Photos (tick in order; first = cover)",copyTxt:"Copy text",share:"Share photos to app",saveCard:"Save card",sched:"Scheduled time",addQ:"Add to queue",posted:"Posted",markPosted:"Mark as posted",del:"Delete",
  st:{review:"To review",ready:"Ready",scheduled:"Scheduled",posted:"Posted"},cat:{listing:"Listing",tip:"Tip",news:"News / policy"},qEmpty:"No social posts yet",qEmptyP:"Tap «Social post» on a listing, or turn on daily content in Settings.",approve:"Approve",due:"Time to post",dueT:"Time to post",open:"Open",sources:"Sources (check before posting)",
- xhsTip:"When posting on RED, tick «AI-assisted»; never put a phone, WhatsApp or WeChat in the text, pictures or comments.",shareTip:"Most apps only take the photos when sharing: tap «Copy text» first, then paste it in the app.",noAi:"AI is not set up: Settings → AI connection.",added:"Added to the queue",saved:"Saved",title:"Title",body:"Text",tags:"Tags",tipsNow:"Write a tip post now",saveEd:"Save changes",openQ:"Open social posts (to post, to review, posted)",cardHint:"Content posts have no listing photos; a brand card is used."}});
+ xhsTip:"When posting on RED, tick «AI-assisted»; never put a phone, WhatsApp or WeChat in the text, pictures or comments.",shareTip:"Most apps only take the photos when sharing: tap «Copy text» first, then paste it in the app.",noAi:"AI is not set up: Settings → AI connection.",added:"Added to the queue",saved:"Saved",title:"Title",body:"Text",tags:"Tags",tipsNow:"Write a tip post now",saveEd:"Save changes",swap:"Another picture",imgProv:"Photo library",imgNone:"None (brand card)",imgKey:"Photo library API key",imgHint:"Content posts get a real photo matching the topic as background, with the title on top. Pexels and Unsplash are free; sign up on their sites for a key. The key stays on this phone.",openQ:"Open social posts (to post, to review, posted)",cardHint:"Content posts have no listing photos; a brand card is used."}});
 const sot=k=>t("SO")[k];
 const LNAME={zh:"中文",ms:"Bahasa Melayu",en:"English"};
 
@@ -3535,10 +3536,10 @@ Platform rules: ${SP_RULES[platform]}
 Write in ${LNAME[lang]}${lang==="zh"?" (Simplified Chinese)":""}.
 ${cat==="listing"?`This post promotes a property listing. Use ONLY these facts (safe to share). Never mention a unit number, exact street address, the owner's name or phone, or anything not listed:\n"""${facts}"""`:`This is a ${cat==="news"?"Malaysian property news / policy explainer":"practical tip"} post about: ${topic||"a useful tip for people renting or buying property in Malaysia (e.g. viewing checklist, deposits, tenancy agreement, stamp duty, moving in)"}. Only state facts you are sure are correct and current; if unsure, keep it general. No contact details.`}
 ${c.notes?`Extra instructions from the agent: ${c.notes}`:""}
-Return JSON only: {"title": "...", "body": "...", "tags": ["#..."]${platform==="tiktok"?`, "script": "..."`:""}}`;
+Return JSON only: {"title": "...", "body": "...", "tags": ["#..."], "imageQuery": "2-4 English words for a fitting stock photo, e.g. modern condo living room"${platform==="tiktok"?`, "script": "..."`:""}}`;
   const r=await aiJSON(prompt);if(!r||!r.body)throw new Error("empty");
   const tags=(Array.isArray(r.tags)?r.tags:String(r.tags||"").split(/\s+/)).map(s=>String(s).trim()).filter(Boolean).map(s=>s.startsWith("#")?s:"#"+s);
-  return {title:String(r.title||"").trim(),body:String(r.body||"").trim()+(r.script?`\n\n🎬 ${r.script}`:""),tags};
+  return {imgQ:String(r.imageQuery||"").trim(),title:String(r.title||"").trim(),body:String(r.body||"").trim()+(r.script?`\n\n🎬 ${r.script}`:""),tags};
 }
 const soText=p=>[p.title,p.body,(p.tags||[]).join(" ")].filter(Boolean).join("\n\n");
 
@@ -3576,25 +3577,51 @@ async function soShare(text,photoIds,cardPost){
   try{await navigator.clipboard.writeText(text)}catch(_){}
   let files=[];
   try{
-    if(cardPost){const b=await soCardBlob(cardPost);files=[new File([b],"post.jpg",{type:"image/jpeg"})]}
+    if(cardPost){const b=await soCardBlob(cardPost,cardPost._skip||0);files=[new File([b],"post.jpg",{type:"image/jpeg"})]}
     else for(const id of photoIds){const r=await fetch(img(id));const b=await r.blob();files.push(new File([b],`photo-${files.length+1}.jpg`,{type:b.type||"image/jpeg"}))}
   }catch(_){}
   if(files.length&&navigator.canShare&&navigator.canShare({files})){try{await navigator.share({files});return}catch(e){if(e?.name==="AbortError")return}}
   if(downloads)for(const f of files){try{await downloads.save({filename:f.name,data:f})}catch(e){if(e?.code==="declined")break}}
   toast(sot("shareTip"));
 }
-function wrapLines(ctx,text,maxW){const out=[];let line="";for(const ch of String(text)){const tst=line+ch;if(ctx.measureText(tst).width>maxW&&line){out.push(line);line=ch.trim()?ch:""}else line=tst}if(line)out.push(line);return out}
-async function soCardBlob(p){
-  const c=document.createElement("canvas");c.width=1080;c.height=1350;const x=c.getContext("2d");
-  const g=x.createLinearGradient(0,0,1080,1350);g.addColorStop(0,"#0F4D3E");g.addColorStop(1,"#04150F");x.fillStyle=g;x.fillRect(0,0,1080,1350);
-  x.strokeStyle="#7EE0BF";x.lineWidth=22;x.lineCap="round";x.lineJoin="round";x.beginPath();x.moveTo(120,250);x.lineTo(260,130);x.lineTo(400,250);x.stroke();
-  x.strokeStyle="#4DB596";x.lineWidth=13;x.beginPath();x.moveTo(170,250);x.lineTo(260,170);x.lineTo(350,250);x.stroke();
-  x.fillStyle="#7EE0BF";x.font="600 40px 'Noto Sans SC','PingFang SC',Arial,sans-serif";x.fillText((t("SO").cat[p.cat]||"").toUpperCase(),120,340);
-  x.fillStyle="#fff";x.font="700 84px 'Noto Sans SC','PingFang SC',Arial,sans-serif";const ls=wrapLines(x,p.title||"",840).slice(0,6);ls.forEach((ln,i)=>x.fillText(ln,120,470+i*108));
-  x.fillStyle="rgba(255,255,255,.75)";x.font="400 40px 'Noto Sans SC','PingFang SC',Arial,sans-serif";const sub=wrapLines(x,String(p.body||"").replace(/\s+/g," ").slice(0,90)+"…",840).slice(0,3);sub.forEach((ln,i)=>x.fillText(ln,120,470+ls.length*108+50+i*56));
-  const h=socCfg().handle;if(h){x.fillStyle="#7EE0BF";x.font="600 38px Arial,sans-serif";x.fillText(h,120,1250)}
+function wrapLines(ctx,text,maxW){const out=[];let line="";const NS="，。、！？：；）」』”’,.!?:;)%";for(const ch of String(text)){const tst=line+ch;if(ctx.measureText(tst).width>maxW&&line&&!NS.includes(ch)){out.push(line);line=ch.trim()?ch:""}else line=tst}if(line)out.push(line);return out}
+const imgCfg=()=>{try{return JSON.parse(localStorage.getItem("rlb-img")||"{}")||{}}catch(_){return{}}};
+const hashStr=x=>{let h=0;for(const ch of String(x||""))h=(h*31+ch.charCodeAt(0))|0;return Math.abs(h)};
+const CARD_THEMES=[["#0F4D3E","#04150F","#7EE0BF"],["#1B3A5C","#0A1626","#8CC8FF"],["#5A2E1E","#1E0E08","#FFB98A"],["#3C2A5C","#130B22","#C9A8FF"],["#244A2A","#0C1A0E","#B8E07E"]];
+async function soFindPhoto(p,skip=0){
+  const c=imgCfg(),q=p.imgQ||(p.cat==="listing"?"modern apartment interior":"Kuala Lumpur city apartment");if(!c.provider||!c.key)return null;
+  try{
+    if(c.provider==="pexels"){const r=await fetch(`https://api.pexels.com/v1/search?query=${encodeURIComponent(q)}&per_page=15&orientation=portrait`,{headers:{Authorization:c.key}});if(!r.ok)return null;const j=await r.json(),a=j.photos||[];if(!a.length)return null;const x=a[(hashStr(p.title)+skip)%a.length];return {url:x.src.large2x||x.src.large,credit:`Photo: ${x.photographer} / Pexels`}}
+    if(c.provider==="unsplash"){const r=await fetch(`https://api.unsplash.com/search/photos?query=${encodeURIComponent(q)}&per_page=15&orientation=portrait&client_id=${encodeURIComponent(c.key)}`);if(!r.ok)return null;const j=await r.json(),a=j.results||[];if(!a.length)return null;const x=a[(hashStr(p.title)+skip)%a.length];
+      fetch(`${x.links.download_location}${x.links.download_location.includes("?")?"&":"?"}client_id=${encodeURIComponent(c.key)}`).catch(()=>{});return {url:x.urls.regular,credit:`Photo: ${x.user?.name||""} / Unsplash`}}
+  }catch(_){}
+  return null;
+}
+const loadCors=src=>new Promise((res,rej)=>{const im=new Image();im.crossOrigin="anonymous";im.onload=()=>res(im);im.onerror=rej;im.src=src});
+async function soCardBlob(p,skip=0){
+  const W=1080,H=1350,c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d");
+  const th=CARD_THEMES[hashStr(p.title)%CARD_THEMES.length],F="'Noto Sans SC','PingFang SC',Arial,sans-serif";
+  let photo=null;try{const f=await soFindPhoto(p,skip);if(f){photo={...f,img:await loadCors(f.url)}}}catch(_){photo=null}
+  if(photo){const im=photo.img,s=Math.max(W/im.width,H/im.height);x.drawImage(im,(W-im.width*s)/2,(H-im.height*s)/2,im.width*s,im.height*s);
+    const g=x.createLinearGradient(0,H*.25,0,H);g.addColorStop(0,"rgba(0,0,0,0)");g.addColorStop(.45,"rgba(0,0,0,.55)");g.addColorStop(1,"rgba(0,0,0,.88)");x.fillStyle=g;x.fillRect(0,0,W,H)}
+  else{const g=x.createLinearGradient(0,0,W,H);g.addColorStop(0,th[0]);g.addColorStop(1,th[1]);x.fillStyle=g;x.fillRect(0,0,W,H);
+    x.globalAlpha=.10;x.fillStyle=th[2];x.beginPath();x.arc(W*.92,H*.12,360,0,7);x.fill();x.beginPath();x.arc(W*.05,H*.95,260,0,7);x.fill();
+    x.globalAlpha=.07;x.strokeStyle="#fff";x.lineWidth=2;for(let k=0;k<14;k++){x.beginPath();x.moveTo(-200+k*110,H);x.lineTo(200+k*110,0);x.stroke()}
+    x.globalAlpha=.08;x.strokeStyle=th[2];x.lineWidth=70;x.lineCap="round";x.lineJoin="round";x.beginPath();x.moveTo(560,880);x.lineTo(860,620);x.lineTo(1160,880);x.stroke();x.globalAlpha=1}
+  const top=photo?H-640:300;
+  x.strokeStyle=th[2];x.lineWidth=16;x.lineCap="round";x.lineJoin="round";x.beginPath();x.moveTo(120,top-60);x.lineTo(190,top-120);x.lineTo(260,top-60);x.stroke();
+  x.fillStyle=th[2];x.font=`700 38px ${F}`;x.fillText((t("SO").cat[p.cat]||"").toUpperCase(),300,top-62);
+  x.fillStyle="#fff";x.font=`800 80px ${F}`;x.shadowColor="rgba(0,0,0,.35)";x.shadowBlur=photo?18:0;
+  const ls=wrapLines(x,p.title||"",840).slice(0,4);ls.forEach((ln,k)=>x.fillText(ln,120,top+60+k*100));x.shadowBlur=0;
+  x.fillStyle="rgba(255,255,255,.82)";x.font=`400 38px ${F}`;const sub=wrapLines(x,String(p.body||"").replace(/\s+/g," ").slice(0,80)+"…",840).slice(0,2);sub.forEach((ln,k)=>x.fillText(ln,120,top+60+ls.length*100+30+k*54));
+  const h=socCfg().handle;x.font=`700 36px ${F}`;x.fillStyle=th[2];if(h)x.fillText(h,120,H-70);
+  if(photo){x.font=`400 22px Arial,sans-serif`;x.fillStyle="rgba(255,255,255,.6)";x.textAlign="right";x.fillText(photo.credit,W-40,H-30);x.textAlign="left"}
   return await new Promise(r=>c.toBlob(r,"image/jpeg",.9));
 }
+let soCardUrl=null,soSkip=0;
+async function soPreview(p){const el=$("#soCardPrev");if(!el)return;el.innerHTML=`<span class="hint">…</span>`;try{const b=await soCardBlob(p,soSkip);if(soCardUrl)URL.revokeObjectURL(soCardUrl);soCardUrl=URL.createObjectURL(b);if($("#soCardPrev"))$("#soCardPrev").innerHTML=`<img src="${soCardUrl}" alt="">`}catch(_){el.innerHTML=""}}
+function imgPanel(){const c=imgCfg(),S=t("SO");return `<div class="fields" style="margin-top:12px"><label class="f">${esc(S.imgProv)}<select id="img_prov"><option value="">${esc(S.imgNone)}</option><option value="pexels" ${c.provider==="pexels"?"selected":""}>Pexels</option><option value="unsplash" ${c.provider==="unsplash"?"selected":""}>Unsplash</option></select></label><label class="f">${esc(S.imgKey)}<input id="img_key" type="password" autocomplete="off" value="${esc(c.key||"")}"></label><p class="hint full" style="margin:0">${esc(S.imgHint)}</p></div>`}
+document.addEventListener("change",e=>{if(e.target.id!=="img_prov"&&e.target.id!=="img_key")return;const n={provider:$("#img_prov")?.value||"",key:($("#img_key")?.value||"").trim()};try{localStorage.setItem("rlb-img",JSON.stringify(n))}catch(_){}toast(st_("saved"))});
 
 /* queue */
 const soDue=p=>p.status==="scheduled"&&p.at&&Date.now()>=p.at;
@@ -3620,7 +3647,7 @@ function renderSocialTab(target){
   const due=it.filter(soDue),rev=it.filter(p=>p.status==="review"),rd=it.filter(p=>!soDue(p)&&(p.status==="ready"||p.status==="scheduled")).sort((a,b)=>(a.at||9e15)-(b.at||9e15)),done=it.filter(p=>p.status==="posted").slice(0,30);
   el.innerHTML=tb+g(S.due,due)+g(S.st.review,rev)+g(S.st.scheduled+" / "+S.st.ready,rd)+g(S.st.posted,done);
 }
-function openSo(id){if(mode!=="soqueue")soFromQ=false;soOpen=id;mode="sodetail";soConfirm=false;renderSo()}
+function openSo(id){soSkip=0;if(mode!=="soqueue")soFromQ=false;soOpen=id;mode="sodetail";soConfirm=false;renderSo()}
 function renderSo(){
   const p=social.find(x=>x.id===soOpen);if(!p)return closeSheet();const S=t("SO"),dis=canWrite?"":"disabled";
   $("#sheet").innerHTML=`<div class="sheet-bar"><div class="wrap"><button class="btn ghost" type="button" data-so="qback:">‹ ${t("back")}</button><h2>${esc(SP_NAME[p.platform]||"")} · ${esc(LNAME[p.lang]||"")}</h2></div></div>
@@ -3629,7 +3656,7 @@ function renderSo(){
       <label class="f" style="margin-top:10px">${esc(S.title)}<input id="so_title" value="${esc(p.title||"")}" ${dis}></label>
       <label class="f" style="margin-top:8px">${esc(S.body)}<textarea id="so_body" rows="10" ${dis}>${esc(p.body||"")}</textarea></label>
       <label class="f" style="margin-top:8px">${esc(S.tags)}<input id="so_tags" value="${esc((p.tags||[]).join(" "))}" ${dis}></label>
-      ${(p.photos||[]).length?`<div class="so-ph" style="margin-top:10px">${p.photos.map(id=>`<span class="so-phi on"><img src="${img(id)}" alt=""></span>`).join("")}</div>`:`<p class="hint">${esc(S.cardHint)}</p>`}
+      ${(p.photos||[]).length?`<div class="so-ph" style="margin-top:10px">${p.photos.map(id=>`<span class="so-phi on"><img src="${img(id)}" alt=""></span>`).join("")}</div>`:`<p class="hint">${esc(S.cardHint)}</p><div id="soCardPrev" class="so-card"></div><button class="btn mini" type="button" data-so="swap:${esc(p.id)}">🔄 ${esc(S.swap)}</button>`}
       ${(p.sources||[]).length?`<p class="hint" style="margin-top:10px">${esc(S.sources)}</p><ul class="ld-hist">${p.sources.map(s=>`<li><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.title||s.url)}</a></li>`).join("")}</ul>`:""}
       <label class="f" style="margin-top:10px">${esc(S.sched)}<input type="datetime-local" id="so_at" value="${p.at?esc(localDT(p.at)):""}" ${dis}></label>
       ${p.platform==="xhs"?`<p class="hint">${esc(S.xhsTip)}</p>`:""}
@@ -3638,6 +3665,7 @@ function renderSo(){
       <p class="hint">${esc(S.shareTip)}</p></div>
   </div>`;
   showSheet();
+  if(!(p.photos||[]).length)soPreview(p);
 }
 function soReadForm(){const g=id=>document.getElementById(id)?.value??"";const at=g("so_at");return {title:g("so_title").trim(),body:g("so_body").trim(),tags:g("so_tags").split(/\s+/).filter(Boolean),at:at?new Date(at).getTime():""}}
 async function soUpd(id,u){try{await db.collection("social").doc(id).update({...u,updatedAt:Date.now()})}catch(e){toast(t("eSave"))}}
@@ -3663,13 +3691,14 @@ async function soAct(spec,el){
     case "ph":{const i=soGen.photos.indexOf(x);if(i>=0)soGen.photos.splice(i,1);else soGen.photos.push(x);return renderSocialGen()}
     case "open":return openSo(x);
     case "copyp":return copyText(soText({...p,...soReadForm()}),null);
-    case "sharep":return soShare(soText({...p,...soReadForm()}),p.photos||[],(p.photos||[]).length?null:{...p,...soReadForm()});
-    case "card":{try{const b=await soCardBlob({...p,...soReadForm()});await downloads?.save({filename:"post.jpg",data:b})}catch(e){}return}
+    case "sharep":return soShare(soText({...p,...soReadForm()}),p.photos||[],(p.photos||[]).length?null:{...p,...soReadForm(),_skip:soSkip});
+    case "card":{try{const b=await soCardBlob({...p,...soReadForm()},soSkip);await downloads?.save({filename:"post.jpg",data:b})}catch(e){}return}
     case "savep":{const f=soReadForm();await soUpd(x,{...f,status:p.status==="posted"?"posted":p.status==="review"?"review":f.at?"scheduled":"ready"});return toast(sot("saved"))}
     case "approve":{const f=soReadForm();return soUpd(x,{...f,status:f.at?"scheduled":"ready"})}
     case "posted":return soUpd(x,{status:"posted",postedAt:Date.now()});
     case "del":if(!soConfirm){soConfirm=true;el.textContent="?";return}try{await db.collection("social").doc(x).delete();soFromQ?openSoQueue():closeSheet()}catch(e){toast(t("delFail"))}return;
     case "tipnow":return soTipNow();
+    case "swap":soSkip++;return soPreview({...p,...soReadForm()});
     case "qback":return soFromQ?openSoQueue():closeSheet();
     case "queueopen":return openSoQueue();
     case "new":return openSocial(x);
