@@ -438,6 +438,7 @@ label.f .req{color:var(--danger)}
 .vop-msg{margin-top:8px;border-left:3px solid var(--warn)}
 .so-card img{width:100%;max-width:320px;border-radius:12px;display:block;margin:10px 0 8px;box-shadow:0 4px 14px rgba(0,0,0,.15)}
 .so-c{text-align:center!important;width:56px}.so-c input{width:20px;height:20px;accent-color:var(--accent)}.so-tbl td label{white-space:nowrap}
+.btn.so-pub{background:#1877f2;border-color:#1877f2;color:#fff}
 .img-test-row{display:flex;flex-direction:column;gap:8px;align-items:flex-start}.img-test{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;width:100%;box-sizing:border-box}.img-test b{display:block}.img-test small{display:block;color:inherit;opacity:.8;margin-top:2px}.img-test.ok{background:#e6f7f2;color:#0b6b52;border:1px solid #9ee0cc}.img-test.bad{background:#fdecec;color:#a12c2c;border:1px solid #f3b7b7}.img-test-ic{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-weight:700;color:#fff;background:#14b88a}.img-test.bad .img-test-ic{background:#d64545}.img-test img{width:44px;height:44px;object-fit:cover;border-radius:8px;margin-left:auto;flex:none}@media (prefers-color-scheme:dark){.img-test.ok{background:#0f3329;color:#7fe0c3;border-color:#1f6b55}.img-test.bad{background:#3a1717;color:#f3a5a5;border-color:#7a2a2a}}
 .so-tbl{width:100%;border-collapse:collapse;font-size:13px}.so-tbl th{text-align:left;font-weight:500;color:var(--muted);padding:4px 6px}.so-tbl td{padding:4px 6px;border-top:1px solid var(--line)}
 .so-ph{display:flex;flex-wrap:wrap;gap:8px}
@@ -3589,6 +3590,67 @@ function wrapLines(ctx,text,maxW){const out=[];let line="";const NS="，。、�
 const imgCfg=()=>{try{return JSON.parse(localStorage.getItem("rlb-img")||"{}")||{}}catch(_){return{}}};
 const hashStr=x=>{let h=0;for(const ch of String(x||""))h=(h*31+ch.charCodeAt(0))|0;return Math.abs(h)};
 const CARD_THEMES=[["#0F4D3E","#04150F","#7EE0BF"],["#1B3A5C","#0A1626","#8CC8FF"],["#5A2E1E","#1E0E08","#FFB98A"],["#3C2A5C","#130B22","#C9A8FF"],["#244A2A","#0C1A0E","#B8E07E"]];
+/* ===== one-click publish: Facebook Page / Instagram / Threads (official Meta APIs) ===== */
+const metaCfg=()=>{try{return JSON.parse(localStorage.getItem("rlb-meta")||"{}")||{}}catch(_){return{}}};
+const GV="https://graph.facebook.com/v21.0",TV="https://graph.threads.net/v1.0";
+const MT={
+ zh:{h:"一键发布连接（Facebook / Instagram / Threads）",hint:"连上后，帖子里会出现「⚡ 一键发布」。用的是 Meta 官方授权，app 不会存你的账号密码。只能在网站版用。钥匙只存在这台手机。",page:"Facebook 专页 ID",ptok:"专页访问钥匙（Page access token）",ig:"Instagram 账号 ID（可不填，测试时自动找）",th:"Threads 访问钥匙（可不填）",test:"测试连接",ok:"测试已成功",okFb:"Facebook 专页：",okIg:"Instagram：",okTh:"Threads：",noIg:"没找到连接的 Instagram 专业账号",need:"请先填专页 ID 和专页访问钥匙。",fail:"连不上：",net:"连不上 Facebook。Claude 版连不到外面的网站，请用网站版 rental.svjproperties.win。",pub:"⚡ 一键发布",pubbing:"发布中…请不要关掉",pubOk:"已发布 ✓",pubFail:"发布失败：",noSetup:"还没连接，请到 设置 → 社媒发布 → 一键发布连接。",noPhoto:"Instagram 一定要有照片。",guide:"设置教学"},
+ ms:{h:"Sambungan siar satu klik (Facebook / Instagram / Threads)",hint:"Selepas disambung, siaran akan ada butang «⚡ Siar satu klik». Guna kebenaran rasmi Meta; app tidak simpan kata laluan anda. Hanya di versi laman web. Token disimpan dalam telefon ini sahaja.",page:"ID Page Facebook",ptok:"Page access token",ig:"ID akaun Instagram (boleh kosong, dicari semasa ujian)",th:"Token Threads (boleh kosong)",test:"Uji sambungan",ok:"Ujian berjaya",okFb:"Page Facebook: ",okIg:"Instagram: ",okTh:"Threads: ",noIg:"Tiada akaun Instagram profesional disambung",need:"Isi ID Page dan Page access token dahulu.",fail:"Gagal: ",net:"Tidak dapat sambung ke Facebook. Versi Claude tidak boleh capai laman luar; guna rental.svjproperties.win.",pub:"⚡ Siar satu klik",pubbing:"Sedang menyiar… jangan tutup",pubOk:"Sudah disiar ✓",pubFail:"Gagal siar: ",noSetup:"Belum disambung. Pergi ke Tetapan → Siaran media sosial → Sambungan siar satu klik.",noPhoto:"Instagram mesti ada gambar.",guide:"Panduan"},
+ en:{h:"One-click publish (Facebook / Instagram / Threads)",hint:"Once connected, posts get a «⚡ Publish now» button. Uses Meta's official authorisation; the app never stores your password. Website version only. Tokens stay on this phone.",page:"Facebook Page ID",ptok:"Page access token",ig:"Instagram account ID (optional, found when testing)",th:"Threads access token (optional)",test:"Test connection",ok:"Test successful",okFb:"Facebook Page: ",okIg:"Instagram: ",okTh:"Threads: ",noIg:"No connected Instagram professional account found",need:"Fill in the Page ID and Page access token first.",fail:"Failed: ",net:"Can't reach Facebook. The Claude version can't reach outside sites; use rental.svjproperties.win.",pub:"⚡ Publish now",pubbing:"Publishing… keep this open",pubOk:"Published ✓",pubFail:"Publish failed: ",noSetup:"Not connected yet. Go to Settings → Social posting → One-click publish.",noPhoto:"Instagram needs a photo.",guide:"Setup guide"}};
+const mt=k=>MT[lang][k];
+function metaPanel(){const c=metaCfg();return `<div class="fields" style="margin-top:16px;border-top:1px solid var(--line,#e3e8e6);padding-top:14px"><p class="full" style="margin:0"><b>${esc(mt("h"))}</b></p>
+ <label class="f">${esc(mt("page"))}<input id="mt_page" inputmode="numeric" autocomplete="off" value="${esc(c.pageId||"")}"></label>
+ <label class="f">${esc(mt("ptok"))}<input id="mt_ptok" type="password" autocomplete="off" value="${esc(c.pageToken||"")}"></label>
+ <label class="f">${esc(mt("ig"))}<input id="mt_ig" inputmode="numeric" autocomplete="off" value="${esc(c.igId||"")}"></label>
+ <label class="f">${esc(mt("th"))}<input id="mt_th" type="password" autocomplete="off" value="${esc(c.thToken||"")}"></label>
+ <div class="full img-test-row"><button class="btn" type="button" id="mt_test">${esc(mt("test"))}</button><div id="mt_out"></div></div>
+ <p class="hint full" style="margin:0">${esc(mt("hint"))}</p></div>`}
+function metaSaveForm(){const o=metaCfg();const n={...o,pageId:($("#mt_page")?.value||"").trim(),pageToken:($("#mt_ptok")?.value||"").trim(),igId:($("#mt_ig")?.value||"").trim(),thToken:($("#mt_th")?.value||"").trim()};if(n.thToken!==o.thToken)n.thUser="";try{localStorage.setItem("rlb-meta",JSON.stringify(n))}catch(_){}return n}
+document.addEventListener("change",e=>{if(!/^mt_/.test(e.target.id||""))return;metaSaveForm();toast(st_("saved"))});
+async function gj(url,opt){const r=await fetch(url,opt);let j={};try{j=await r.json()}catch(_){}if(!r.ok||j.error)throw new Error(j.error?.message||("HTTP "+r.status));return j}
+async function metaTest(){const out=$("#mt_out"),b=$("#mt_test");if(!out)return;const c=metaSaveForm();
+ const box=(ok,lines)=>out.innerHTML=`<div class="img-test ${ok?"ok":"bad"}"><span class="img-test-ic">${ok?"✓":"✕"}</span><div>${lines.map((l,i)=>i?`<small>${esc(l)}</small>`:`<b>${esc(l)}</b>`).join("")}</div></div>`;
+ if(!c.pageId||!c.pageToken)return box(false,[mt("need")]);
+ b.disabled=true;out.innerHTML=`<p class="hint" style="margin:0">…</p>`;
+ try{const pg=await gj(`${GV}/${encodeURIComponent(c.pageId)}?fields=name,instagram_business_account{id,username}&access_token=${encodeURIComponent(c.pageToken)}`);
+  const lines=[mt("ok"),mt("okFb")+pg.name];const n=metaCfg();
+  if(pg.instagram_business_account){n.igId=n.igId||pg.instagram_business_account.id;lines.push(mt("okIg")+"@"+(pg.instagram_business_account.username||n.igId))}else if(n.igId)lines.push(mt("okIg")+n.igId);else lines.push("Instagram: "+mt("noIg"));
+  if(n.thToken){try{const me=await gj(`${TV}/me?fields=id,username&access_token=${encodeURIComponent(n.thToken)}`);n.thUser=me.id;lines.push(mt("okTh")+"@"+me.username)}catch(e){lines.push("Threads ✕ "+e.message)}}
+  try{localStorage.setItem("rlb-meta",JSON.stringify(n))}catch(_){}if($("#mt_ig")&&n.igId)$("#mt_ig").value=n.igId;
+  box(true,lines);
+ }catch(e){box(false,[mt("fail")+(e instanceof TypeError?mt("net"):e.message)])}
+ b.disabled=false}
+document.addEventListener("click",e=>{if(e.target.closest("#mt_test"))metaTest()});
+const metaReady=pl=>{const c=metaCfg();if(pl==="fb")return !!(c.pageId&&c.pageToken);if(pl==="ig")return !!(c.pageId&&c.pageToken&&c.igId);if(pl==="threads")return !!(c.pageId&&c.pageToken&&c.thToken);return false};
+async function soBlobs(p){if((p.photos||[]).length){const a=[];for(const id of p.photos.slice(0,10)){const r=await fetch(img(id));a.push(await r.blob())}return a}return [await soCardBlob(p,soSkip)]}
+async function fbUpload(c,blob,published,message){const fd=new FormData();fd.append("source",blob,"photo.jpg");fd.append("published",published?"true":"false");if(message)fd.append("message",message);fd.append("access_token",c.pageToken);return gj(`${GV}/${c.pageId}/photos`,{method:"POST",body:fd})}
+async function fbPublicUrls(c,blobs){const urls=[];for(const b of blobs){const up=await fbUpload(c,b,false);const j=await gj(`${GV}/${up.id}?fields=images&access_token=${encodeURIComponent(c.pageToken)}`);urls.push((j.images||[]).sort((a,b)=>b.width-a.width)[0].source)}return urls}
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+async function igWait(c,id){for(let i=0;i<15;i++){const j=await gj(`${GV}/${id}?fields=status_code&access_token=${encodeURIComponent(c.pageToken)}`);if(j.status_code==="FINISHED")return;if(j.status_code==="ERROR")throw new Error("Instagram media error");await sleep(2000)}}
+async function metaPublish(p){const c=metaCfg(),text=soText(p),pl=p.platform;
+ if(pl==="fb"){const blobs=await soBlobs(p);
+  if(blobs.length===1){const r=await fbUpload(c,blobs[0],true,text);return {id:r.post_id||r.id}}
+  const ids=[];for(const b of blobs)ids.push((await fbUpload(c,b,false)).id);
+  const fd=new URLSearchParams({message:text,access_token:c.pageToken});ids.forEach((id,i)=>fd.append(`attached_media[${i}]`,JSON.stringify({media_fbid:id})));
+  const r=await gj(`${GV}/${c.pageId}/feed`,{method:"POST",body:fd});return {id:r.id}}
+ if(pl==="ig"){const urls=await fbPublicUrls(c,await soBlobs(p));if(!urls.length)throw new Error(mt("noPhoto"));const cap=text.slice(0,2200);let cid;
+  if(urls.length===1){cid=(await gj(`${GV}/${c.igId}/media`,{method:"POST",body:new URLSearchParams({image_url:urls[0],caption:cap,access_token:c.pageToken})})).id}
+  else{const kids=[];for(const u of urls){const k=(await gj(`${GV}/${c.igId}/media`,{method:"POST",body:new URLSearchParams({image_url:u,is_carousel_item:"true",access_token:c.pageToken})})).id;await igWait(c,k);kids.push(k)}
+   cid=(await gj(`${GV}/${c.igId}/media`,{method:"POST",body:new URLSearchParams({media_type:"CAROUSEL",children:kids.join(","),caption:cap,access_token:c.pageToken})})).id}
+  await igWait(c,cid);const r=await gj(`${GV}/${c.igId}/media_publish`,{method:"POST",body:new URLSearchParams({creation_id:cid,access_token:c.pageToken})});return {id:r.id}}
+ if(pl==="threads"){let uid=c.thUser;if(!uid){uid=(await gj(`${TV}/me?fields=id&access_token=${encodeURIComponent(c.thToken)}`)).id;try{localStorage.setItem("rlb-meta",JSON.stringify({...metaCfg(),thUser:uid}))}catch(_){}}
+  const urls=await fbPublicUrls(c,await soBlobs(p)),tx=text.slice(0,500),T=c.thToken;let cid;
+  if(urls.length<=1){cid=(await gj(`${TV}/${uid}/threads`,{method:"POST",body:new URLSearchParams(urls.length?{media_type:"IMAGE",image_url:urls[0],text:tx,access_token:T}:{media_type:"TEXT",text:tx,access_token:T})})).id}
+  else{const kids=[];for(const u of urls)kids.push((await gj(`${TV}/${uid}/threads`,{method:"POST",body:new URLSearchParams({media_type:"IMAGE",image_url:u,is_carousel_item:"true",access_token:T})})).id);await sleep(3000);
+   cid=(await gj(`${TV}/${uid}/threads`,{method:"POST",body:new URLSearchParams({media_type:"CAROUSEL",children:kids.join(","),text:tx,access_token:T})})).id}
+  await sleep(4000);const r=await gj(`${TV}/${uid}/threads_publish`,{method:"POST",body:new URLSearchParams({creation_id:cid,access_token:T})});return {id:r.id}}
+ throw new Error("platform")}
+async function soPublishNow(id,btn){const p0=social.find(z=>z.id===id);if(!p0)return;const p={...p0,...soReadForm()};
+ if(!metaReady(p.platform))return toast(mt("noSetup"));
+ const old=btn.textContent;btn.disabled=true;btn.textContent=mt("pubbing");
+ try{const r=await metaPublish(p);await soUpd(id,{...soReadForm(),status:"posted",postedAt:Date.now(),postedVia:"api",remoteId:r.id||""});toast(mt("pubOk"))}
+ catch(e){btn.disabled=false;btn.textContent=old;toast(mt("pubFail")+(e instanceof TypeError?mt("net"):e.message))}}
+
 async function soFindPhoto(p,skip=0){
   const c=imgCfg(),q=p.imgQ||(p.cat==="listing"?"modern apartment interior":"Kuala Lumpur city apartment");if(!c.provider||!c.key)return null;
   try{
@@ -3621,7 +3683,7 @@ async function soCardBlob(p,skip=0){
 }
 let soCardUrl=null,soSkip=0;
 async function soPreview(p){const el=$("#soCardPrev");if(!el)return;el.innerHTML=`<span class="hint">…</span>`;try{const b=await soCardBlob(p,soSkip);if(soCardUrl)URL.revokeObjectURL(soCardUrl);soCardUrl=URL.createObjectURL(b);if($("#soCardPrev"))$("#soCardPrev").innerHTML=`<img src="${soCardUrl}" alt="">`}catch(_){el.innerHTML=""}}
-function imgPanel(){const c=imgCfg(),S=t("SO");return `<div class="fields" style="margin-top:12px"><label class="f">${esc(S.imgProv)}<select id="img_prov"><option value="">${esc(S.imgNone)}</option><option value="pexels" ${c.provider==="pexels"?"selected":""}>Pexels</option><option value="unsplash" ${c.provider==="unsplash"?"selected":""}>Unsplash</option></select></label><label class="f">${esc(S.imgKey)}<input id="img_key" type="password" autocomplete="off" value="${esc(c.key||"")}"></label><div class="full img-test-row"><button class="btn" type="button" id="img_test">${esc(IMGT[lang].btn)}</button><div id="img_test_out" class="img-test-out"></div></div><p class="hint full" style="margin:0">${esc(S.imgHint)}</p></div>`}
+function imgPanel(){const c=imgCfg(),S=t("SO");return `<div class="fields" style="margin-top:12px"><label class="f">${esc(S.imgProv)}<select id="img_prov"><option value="">${esc(S.imgNone)}</option><option value="pexels" ${c.provider==="pexels"?"selected":""}>Pexels</option><option value="unsplash" ${c.provider==="unsplash"?"selected":""}>Unsplash</option></select></label><label class="f">${esc(S.imgKey)}<input id="img_key" type="password" autocomplete="off" value="${esc(c.key||"")}"></label><div class="full img-test-row"><button class="btn" type="button" id="img_test">${esc(IMGT[lang].btn)}</button><div id="img_test_out" class="img-test-out"></div></div><p class="hint full" style="margin:0">${esc(S.imgHint)}</p></div>${metaPanel()}`}
 const IMGT={
  zh:{btn:"测试连接",ing:"测试中…",ok:"测试已成功",okSub:"图库连接正常，内容帖会自动配真实照片。",noKey:"请先选图库并贴上 key。",bad401:"key 不对，请重新复制 Access Key（不是 Secret key）。",bad403:"这个小时的免费次数用完了，过一会儿再试。",badNet:"连不上图库网站。Claude 版可能连不到外面的网站，请用网站版 rental.svjproperties.win 测试。",badX:"连不上，代码 "},
  ms:{btn:"Uji sambungan",ing:"Sedang menguji…",ok:"Ujian berjaya",okSub:"Sambungan galeri gambar OK; siaran kandungan akan guna gambar sebenar.",noKey:"Pilih galeri dan tampal key dahulu.",bad401:"Key salah. Salin semula Access Key (bukan Secret key).",bad403:"Had percuma untuk jam ini sudah habis; cuba lagi sebentar.",badNet:"Tidak dapat sambung ke laman galeri. Versi Claude mungkin tidak boleh capai laman luar; uji di rental.svjproperties.win.",badX:"Gagal, kod "},
@@ -3678,7 +3740,7 @@ function renderSo(){
       ${(p.sources||[]).length?`<p class="hint" style="margin-top:10px">${esc(S.sources)}</p><ul class="ld-hist">${p.sources.map(s=>`<li><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.title||s.url)}</a></li>`).join("")}</ul>`:""}
       <label class="f" style="margin-top:10px">${esc(S.sched)}<input type="datetime-local" id="so_at" value="${p.at?esc(localDT(p.at)):""}" ${dis}></label>
       ${p.platform==="xhs"?`<p class="hint">${esc(S.xhsTip)}</p>`:""}
-      <div class="actions" style="margin-top:12px"><button class="btn primary" type="button" data-so="copyp:${esc(p.id)}">${esc(S.copyTxt)}</button><button class="btn" type="button" data-so="sharep:${esc(p.id)}">${esc(S.share)}</button>${(p.photos||[]).length?"":`<button class="btn" type="button" data-so="card:${esc(p.id)}">${esc(S.saveCard)}</button>`}</div>
+      ${["fb","ig","threads"].includes(p.platform)&&p.status!=="posted"&&canWrite?`<div class="actions" style="margin-top:12px"><button class="btn primary so-pub" type="button" data-so="pubnow:${esc(p.id)}">${esc(mt("pub"))}</button>${metaReady(p.platform)?"":`<span class="hint" style="margin:0">${esc(mt("noSetup"))}</span>`}</div>`:""}${p.remoteId?`<p class="hint">${esc(mt("pubOk"))}</p>`:""}<div class="actions" style="margin-top:12px"><button class="btn primary" type="button" data-so="copyp:${esc(p.id)}">${esc(S.copyTxt)}</button><button class="btn" type="button" data-so="sharep:${esc(p.id)}">${esc(S.share)}</button>${(p.photos||[]).length?"":`<button class="btn" type="button" data-so="card:${esc(p.id)}">${esc(S.saveCard)}</button>`}</div>
       ${canWrite?`<div class="actions" style="margin-top:10px"><button class="btn" type="button" data-so="savep:${esc(p.id)}">${esc(S.saveEd)}</button>${p.status==="review"?`<button class="btn" type="button" data-so="approve:${esc(p.id)}">${esc(S.approve)}</button>`:""}${p.status!=="posted"?`<button class="btn" type="button" data-so="posted:${esc(p.id)}">✓ ${esc(S.markPosted)}</button>`:""}<button class="btn danger" type="button" data-so="del:${esc(p.id)}">${esc(S.del)}</button></div>`:""}
       <p class="hint">${esc(S.shareTip)}</p></div>
   </div>`;
@@ -3715,6 +3777,7 @@ async function soAct(spec,el){
     case "approve":{const f=soReadForm();return soUpd(x,{...f,status:f.at?"scheduled":"ready"})}
     case "posted":return soUpd(x,{status:"posted",postedAt:Date.now()});
     case "del":if(!soConfirm){soConfirm=true;el.textContent="?";return}try{await db.collection("social").doc(x).delete();soFromQ?openSoQueue():closeSheet()}catch(e){toast(t("delFail"))}return;
+    case "pubnow":return soPublishNow(x,el);
     case "tipnow":return soTipNow();
     case "swap":soSkip++;return soPreview({...p,...soReadForm()});
     case "qback":return soFromQ?openSoQueue():closeSheet();
