@@ -2472,7 +2472,7 @@ function renderSettings(){
       <p class="hint full" style="margin:0">${esc(S.remHint)}</p></div>`)}
     ${sec("tpl",S.tpl,`<p class="hint" style="margin:0 0 12px">${esc(S.tplHint)} {agent} {url} {deal}</p><div class="fields">${tpls}</div>`)}
     ${sec("ai",S.ai,`<div id="aiBox">${aiPanel()}</div>`)}
-    ${sec("inv",yt("invDef"),`<p class="hint" style="margin:0 0 8px">${esc(yt("invDefHint"))}</p><textarea id="invDefTa" rows="8" ${dis}>${esc(invDefaults().join("\n"))}</textarea>`)}
+    ${sec("inv",yt("invDef"),`<p class="hint" style="margin:0 0 8px">${esc(yt("invDefHint"))}</p><textarea id="invDefTa" rows="14" ${dis}>${esc(invZonesText())}</textarea>`)}
     ${sec("agent",S.agent,`<div class="fields">${ag("agName")}${ag("agRen",'placeholder="PEA / REN"')}${ag("agBank",'placeholder="Maybank"')}${ag("agAcct",'inputmode="numeric"')}
       ${ag("feeM",'inputmode="decimal"')}${ag("sst",'inputmode="decimal"')}${ag("execDays",'inputmode="numeric"')}<p class="hint full" style="margin:0">${esc(S.agentHint)}</p></div>`)}
     ${on("weather")?sec("weather",S.wT,weatherPanel()):""}
@@ -3100,6 +3100,18 @@ document.addEventListener("visibilitychange",()=>{if(!document.hidden)loadWeathe
 /* ================= v7: buyer, company tick, standalone tenancy, clauses, drafts, signatures, IC, inventory, reminders ================= */
 Object.assign(REM_DEF,{vH2:4,vH3:1,renew1:3,renew2:1});
 const INV_DEF=["Air conditioner","Water heater","Ceiling fan","Refrigerator","Washing machine","Bed frame","Mattress","Wardrobe","Sofa","Dining table & chairs","Television","Curtains","Cooker hob","Cooker hood","Microwave","Access card","Main door keys"];
+const INV_KEYS={"living hall":"living","living":"living","dining":"dining","kitchen":"kitchen","master bedroom":"mbed","master bathroom":"mbath","bedroom":"bed","bathroom":"bath","laundry / balcony":"laundry","laundry":"laundry","balcony":"laundry","others":"other","other":"other"};
+const INV_ZONES=[
+ {k:"living",n:"Living hall",items:["Air conditioner","Ceiling fan","Television","Sofa","Coffee table","Side table"]},
+ {k:"dining",n:"Dining",items:["Dining table & chairs","Cabinet"]},
+ {k:"kitchen",n:"Kitchen",items:["Microwave","Refrigerator","Cooker hob","Cooker hood","Rice cooker","Kitchen cabinet","Sink","Water heater"]},
+ {k:"mbed",n:"Master bedroom",items:["Air conditioner","Ceiling fan","Television","Wardrobe","Built-in wardrobe","Dressing table","Bed frame","Mattress","Bedside table","Curtains"]},
+ {k:"mbath",n:"Master bathroom",items:["Water heater","Shower","Toilet bowl","Sink","Mirror","Exhaust fan"]},
+ {k:"bed",n:"Bedroom",items:["Air conditioner","Ceiling fan","Wardrobe","Bed frame","Mattress","Curtains"]},
+ {k:"bath",n:"Bathroom",items:["Water heater","Shower","Toilet bowl","Sink","Mirror","Exhaust fan"]},
+ {k:"laundry",n:"Laundry / Balcony",items:["Washing machine","Clothes rack"]},
+ {k:"other",n:"Others",items:["Access card","Main door keys"]}
+];
 Object.assign(L.zh,{Y:{coTick:"公司（打勾 = 公司名下 / 公司租）",buyer:"买家",vendor:"卖家（屋主）",saleT:"买卖记录",saleNew:"开买卖记录",price:"成交价",earnest:"已付定金",saleTag:"买卖",markSold:"把这个房源标记为「已售出」",saleInfo:"买卖资料",
  taOnly:"+ 只做租约",taOnlyT:"只做租约",pTitle:"楼盘 / 房子名称",pUnit:"单位号码",pAddr:"地址",taHint:"屋主和租客已经谈好，只做租约，不用先建房源。",
  clauses:"条款",clausesHint:"取消打勾 = 这份租约不要这条，编号会自动重排。前面的资料页（Particulars / Schedule）照 Booking 自动生成。",fixed:"必要条款",extraT:"附加条款（Additional Terms）",extraHint:"屋主要另外加的条款。PDF 里另起一页。",extraAdd:"+ 加一条",extraPh:"例：The Tenant shall not smoke inside the Premises.",del:"删除",preview:"看整份租约文字",legacy:"这份租约以前整份改过字。下面是旧文字，只供参考；现在 PDF 用新的条款方式生成。",saved:"已保存",
@@ -3108,7 +3120,7 @@ Object.assign(L.zh,{Y:{coTick:"公司（打勾 = 公司名下 / 公司租）",bu
  signT:"现场签名",signHint:"按谁的名字，就请他在 iPad 上签。签名会放进 PDF 对应的签名栏。",role:{l:"屋主",t:"租客",w:"见证人",ag:"代理",w1:"见证人（代理）",w2:"见证人（屋主方）"},signed:"已签",sign:"签名",resign:"重签",clearSig:"清除",sigTitle:r=>`请${r}在框内签名`,sigOk:"确定",sigCancel:"取消",sigEmpty:"还没签名",finalPdf:"下载正式 PDF（含签名）",
  icT:"IC 副本（自动加水印）",icHint:"对准框拍 IC，拍好自动裁切并加浅色水印。只保存加了水印的版本。",front:"正面",back:"背面",icShoot:"拍照",icPick:"选相片",icFrame:"把 IC 对准框",icSnap:"拍",icUse:"裁切并加水印",icZoom:"放大缩小",icDel:"删除",icBusy:"处理中…",camErr:"不能开相机，请用「选相片」或手机相机拍。",wm:"水印",icFor:"IC 用途",
  invT:"Inventory list（家具电器清单）",invOpen:"打开清单",invCount:n=>`已勾 ${n} 项`,invAdd:"+ 加项目",invAddPh:"项目名称",qty:"数量",cond:"状况",conds:{new:"新",good:"良好",fair:"一般",damaged:"有损坏"},note:"备注",photo:"拍照",invSave:"保存清单",invHint:"勾选屋里有的东西，可以填数量、状况和拍照。清单会放进租约 PDF。",
- invDef:"Inventory 默认清单",invDefHint:"一行一项，开新清单时会列出这些项目。",
+ invDef:"Inventory 默认清单",invDefHint:"每个「# 名称」是一个分区，下面一行一项；开新清单时按房间列出。",
  vRole:{none:"不用通知",owner:"屋主",tenant:"现租客",ex:"快搬走的租客（ex-tenant）",other:"其他人"},opener:"开门的人",openerRole:"谁开门",oName:"开门的人名字",oPhone:"开门的人电话",oWa:"WhatsApp 开门的人",oHint:"开门的人也收三轮提醒，看不到顾客的电话。",viewer:"看房的顾客",oMsgT:"给开门的人",
  om:[x=>`您好 ${x.name}，提醒您明天（${x.date}）${x.time} 有顾客来看 ${x.title}，麻烦帮忙开门，谢谢！`,x=>`您好 ${x.name}，今天 ${x.time} 有顾客来看 ${x.title}，麻烦安排开门，谢谢！`,x=>`您好 ${x.name}，我们大约 ${x.time} 到 ${x.title} 看房，麻烦开门，谢谢！`],
  rN:[()=>"前一晚提醒",h=>`看房前 ${h} 小时`,h=>`最后提醒（前 ${h} 小时）`],rH:["看房前一晚，提醒时间和地点。","看房前再提醒一次。","出发前最后一次提醒。"],
@@ -3121,7 +3133,7 @@ Object.assign(L.ms,{Y:{coTick:"Syarikat (tanda = atas nama / sewa syarikat)",buy
  signT:"Tandatangan di tempat",signHint:"Tekan nama orang yang menandatangan dan minta dia tandatangan di iPad. Tandatangan diletakkan di ruang yang betul dalam PDF.",role:{l:"Pemilik",t:"Penyewa",w:"Saksi",ag:"Ejen",w1:"Saksi (ejen)",w2:"Saksi (pihak pemilik)"},signed:"Sudah tandatangan",sign:"Tandatangan",resign:"Tandatangan semula",clearSig:"Padam",sigTitle:r=>`${r}, sila tandatangan dalam kotak`,sigOk:"OK",sigCancel:"Batal",sigEmpty:"Belum ada tandatangan",finalPdf:"Muat turun PDF rasmi (bertandatangan)",
  icT:"Salinan IC (tera air automatik)",icHint:"Ambil gambar IC dalam bingkai; ia dipotong dan diberi tera air pudar. Hanya versi bertera air disimpan.",front:"Depan",back:"Belakang",icShoot:"Ambil gambar",icPick:"Pilih gambar",icFrame:"Letakkan IC dalam bingkai",icSnap:"Ambil",icUse:"Potong & tera air",icZoom:"Zum",icDel:"Padam",icBusy:"Memproses…",camErr:"Kamera tidak dapat dibuka; guna «Pilih gambar».",wm:"Tera air",icFor:"Kegunaan IC",
  invT:"Senarai inventori",invOpen:"Buka senarai",invCount:n=>`${n} item ditanda`,invAdd:"+ Tambah item",invAddPh:"Nama item",qty:"Kuantiti",cond:"Keadaan",conds:{new:"Baharu",good:"Baik",fair:"Sederhana",damaged:"Rosak"},note:"Catatan",photo:"Gambar",invSave:"Simpan senarai",invHint:"Tandakan barang yang ada, isi kuantiti, keadaan dan ambil gambar. Senarai dimasukkan dalam PDF perjanjian.",
- invDef:"Senarai inventori asal",invDefHint:"Satu item satu baris; disenaraikan bila buka senarai baharu.",
+ invDef:"Senarai inventori asal",invDefHint:"Setiap «# nama» ialah satu bahagian, satu item satu baris; disusun mengikut bilik.",
  vRole:{none:"Tak perlu dimaklumkan",owner:"Pemilik",tenant:"Penyewa sekarang",ex:"Penyewa yang akan keluar (ex-tenant)",other:"Orang lain"},opener:"Orang yang buka pintu",openerRole:"Siapa buka pintu",oName:"Nama",oPhone:"Telefon",oWa:"WhatsApp orang buka pintu",oHint:"Orang yang buka pintu juga menerima tiga peringatan dan tidak nampak telefon pelanggan.",viewer:"Pelanggan yang melawat",oMsgT:"Kepada orang buka pintu",
  om:[x=>`Salam ${x.name}, esok (${x.date}) jam ${x.time} ada pelanggan datang melihat ${x.title}. Mohon bantu buka pintu, terima kasih!`,x=>`Salam ${x.name}, hari ini jam ${x.time} ada pelanggan datang melihat ${x.title}. Mohon atur buka pintu, terima kasih!`,x=>`Salam ${x.name}, kami akan sampai di ${x.title} sekitar jam ${x.time}. Mohon buka pintu, terima kasih!`],
  rN:[()=>"Peringatan malam sebelum",h=>`${h} jam sebelum lawatan`,h=>`Peringatan akhir (${h} jam sebelum)`],rH:["Malam sebelum lawatan, ingatkan masa dan tempat.","Ingatkan sekali lagi sebelum lawatan.","Peringatan terakhir sebelum bertolak."],
@@ -3134,7 +3146,7 @@ Object.assign(L.en,{Y:{coTick:"Company (tick = in a company's name)",buyer:"Buye
  signT:"Sign on the spot",signHint:"Tap the person who is signing and let them sign on the iPad. The signature goes into the matching signature line in the PDF.",role:{l:"Landlord",t:"Tenant",w:"Witness",ag:"Agent",w1:"Witness (agent)",w2:"Witness (landlord)"},signed:"Signed",sign:"Sign",resign:"Sign again",clearSig:"Clear",sigTitle:r=>`${r}, please sign in the box`,sigOk:"Done",sigCancel:"Cancel",sigEmpty:"No signature yet",finalPdf:"Download final PDF (signed)",
  icT:"IC copies (auto watermark)",icHint:"Line the IC up with the frame; it is cropped and given a light watermark. Only the watermarked copy is kept.",front:"Front",back:"Back",icShoot:"Take photo",icPick:"Choose photo",icFrame:"Line the IC up with the frame",icSnap:"Capture",icUse:"Crop & watermark",icZoom:"Zoom",icDel:"Delete",icBusy:"Working…",camErr:"Can't open the camera; use «Choose photo».",wm:"Watermark",icFor:"IC use",
  invT:"Inventory list",invOpen:"Open list",invCount:n=>`${n} items ticked`,invAdd:"+ Add item",invAddPh:"Item name",qty:"Qty",cond:"Condition",conds:{new:"New",good:"Good",fair:"Fair",damaged:"Damaged"},note:"Remarks",photo:"Photo",invSave:"Save list",invHint:"Tick what's in the unit, add quantity, condition and photos. The list goes into the agreement PDF.",
- invDef:"Default inventory items",invDefHint:"One item per line; listed when you open a new inventory.",
+ invDef:"Default inventory items",invDefHint:"Each «# name» is a room section, one item per line; new lists are grouped by room.",
  vRole:{none:"No need to notify",owner:"Owner",tenant:"Current tenant",ex:"Outgoing tenant (ex-tenant)",other:"Someone else"},opener:"Who opens the door",openerRole:"Door opened by",oName:"Name",oPhone:"Phone",oWa:"WhatsApp door opener",oHint:"The door opener also gets the three reminders and never sees the customer's phone.",viewer:"Customer viewing",oMsgT:"To the door opener",
  om:[x=>`Hi ${x.name}, a reminder that a customer will view ${x.title} tomorrow (${x.date}) at ${x.time}. Could you please open the door? Thank you!`,x=>`Hi ${x.name}, a customer is viewing ${x.title} today at ${x.time}. Please arrange to open the door. Thank you!`,x=>`Hi ${x.name}, we'll reach ${x.title} around ${x.time} for the viewing. Please open the door. Thank you!`],
  rN:[()=>"Night-before reminder",h=>`${h} h before viewing`,h=>`Last reminder (${h} h before)`],rH:["The night before, remind the time and place.","Remind once more before the viewing.","Last reminder before heading out."],
@@ -3404,21 +3416,62 @@ async function icFinish(c){
 async function icDelete(slot){const b=bookings.find(x=>x.id===(agree?.id||bOpen));if(!b)return;const ics={...(b.ics||{})},old=ics[slot];delete ics[slot];try{await db.collection("bookings").doc(b.id).update({ics,updatedAt:Date.now()});b.ics=ics;if(old)assets.delete(old).catch(()=>{});if(mode==="agree")renderAgreement();else renderBooking()}catch(e){toast(t("eSave"))}}
 document.addEventListener("change",e=>{if(e.target.id==="icFile"||e.target.id==="icCam"){const f=e.target.files[0];e.target.value="";if(f)icFromFile(f)}});
 
+Object.assign(L.zh.Y,{invBed:"卧室",invBath:"厕所",invEns:"主睡房有独立厕所（已计入厕所数）",invRoomsHint:"加减房间数，清单会自动按房间分区。已勾选的项目会保留。"});
+Object.assign(L.ms.Y,{invBed:"Bilik tidur",invBath:"Bilik air",invEns:"Bilik tidur utama ada bilik air sendiri (termasuk dalam bilangan bilik air)",invRoomsHint:"Tukar bilangan dan senarai akan dikumpulkan mengikut bilik. Item yang ditanda kekal."});
+Object.assign(L.en.Y,{invBed:"Bedrooms",invBath:"Bathrooms",invEns:"Master bedroom has its own bathroom (counted in bathrooms)",invRoomsHint:"Change the counts and the list regroups by room. Ticked items are kept."});
 /* ---------- C6: inventory ---------- */
 let invSt=null;
 const invDefaults=()=>(Array.isArray(appCfg.invItems)&&appCfg.invItems.length?appCfg.invItems:INV_DEF);
+const invZonesCfg=()=>(Array.isArray(appCfg.invZones)&&appCfg.invZones.length?appCfg.invZones:INV_ZONES);
+const invZonesText=()=>invZonesCfg().map(z=>`# ${z.n}\n${z.items.join("\n")}`).join("\n\n");
+function invZonesParse(text){const out=[];let cur=null;
+  for(const raw of String(text||"").split("\n")){const x=raw.trim();if(!x)continue;
+    if(x.startsWith("#")){const n=x.replace(/^#+/,"").trim()||"Others";const k=INV_KEYS[n.toLowerCase()]||("c-"+n.toLowerCase().replace(/[^a-z0-9]+/g,"-"));cur={k,n,items:[]};out.push(cur)}
+    else{if(!cur){cur={k:"other",n:"Others",items:[]};out.push(cur)}cur.items.push(x)}}
+  return out.length?out:INV_ZONES;}
+function invInstances(rooms){
+  const R=rooms||{},B=Math.max(0,+R.bed||0),T=Math.max(0,+R.bath||0),ens=!!R.ens&&T>0,out=[];
+  for(const z of invZonesCfg()){
+    if(z.k==="mbed"){if(B>=1)out.push({key:"mbed",title:z.n,items:z.items})}
+    else if(z.k==="mbath"){if(ens)out.push({key:"mbath",title:z.n,items:z.items})}
+    else if(z.k==="bed"){for(let i=2;i<=B;i++)out.push({key:"bed"+i,title:`${z.n} ${i}`,items:z.items})}
+    else if(z.k==="bath"){const n=T-(ens?1:0);for(let i=1;i<=n;i++)out.push({key:"bath"+i,title:`${z.n} ${i}`,items:z.items})}
+    else out.push({key:z.k,title:z.n,items:z.items})
+  }
+  return out;
+}
+function invMerge(rooms,prev){
+  const inst=invInstances(rooms),used=new Set(),P=prev||[],out=[];
+  // lists saved before zones existed: put each item in the room that has the same item name, else Others
+  P.forEach(x=>{if(x.zk)return;const hit=inst.find(ins=>ins.items.includes(x.name)&&!P.some(y=>y!==x&&y.zk===ins.key&&y.name===x.name));x.zk=hit?hit.key:"other"});
+  for(const ins of inst){
+    for(const name of ins.items){const old=P.find(x=>!used.has(x)&&x.zk===ins.key&&x.name===name);
+      if(old){used.add(old);out.push({...old,zn:ins.title})}
+      else out.push({name,zk:ins.key,zn:ins.title,on:false,qty:1,cond:"good",note:"",photo:""})}
+    for(const x of P){if(!used.has(x)&&x.zk===ins.key){used.add(x);out.push({...x,zn:ins.title})}}
+  }
+  return out;
+}
+function invRoomsPanel(){const Y=t("Y"),R=invSt.rooms,dis=canWrite?"":"disabled";
+  return `<div class="panel inv-rooms"><div class="fields">
+   <div class="f"><span>${esc(Y.invBed)}</span><div class="actions"><button class="btn mini" type="button" data-y="invbed:-1" ${dis}>−</button><b class="num">${R.bed}</b><button class="btn mini" type="button" data-y="invbed:1" ${dis}>+</button></div></div>
+   <div class="f"><span>${esc(Y.invBath)}</span><div class="actions"><button class="btn mini" type="button" data-y="invbath:-1" ${dis}>−</button><b class="num">${R.bath}</b><button class="btn mini" type="button" data-y="invbath:1" ${dis}>+</button></div></div>
+   <label class="f full" style="flex-direction:row;align-items:center;gap:8px"><input type="checkbox" id="invEns" ${R.ens?"checked":""} ${dis}> ${esc(Y.invEns)}</label>
+  </div><p class="hint" style="margin:8px 0 0">${esc(Y.invRoomsHint)}</p></div>`}
+function invRoomAdj(k,d){if(!invSt)return;invSt.rooms[k]=Math.min(12,Math.max(0,(+invSt.rooms[k]||0)+d));if(invSt.rooms.bath===0)invSt.rooms.ens=false;invSt.list=invMerge(invSt.rooms,invSt.list);renderInv()}
 function invPanel(b){
   if(bKind(b)==="sale")return"";const n=(b.inv||[]).filter(i=>i.on).length;
   return `<div class="panel"><h3>${esc(yt("invT"))}</h3><p style="margin:0 0 10px">${esc(n?yt("invCount")(n):yt("invHint"))}</p><button class="btn" type="button" data-y="invopen:">${esc(yt("invOpen"))}</button></div>`;
 }
 function openInv(){const b=bookings.find(x=>x.id===(agree?.id||bOpen));if(!b)return;const have=b.inv||[];
-  const list=have.length?have.map(i=>({...i})):invDefaults().map(n=>({name:n,on:false,qty:1,cond:"good",note:"",photo:""}));
-  invSt={id:b.id,back:mode,list};mode="inv";renderInv()}
+  const rooms={bed:1,bath:1,ens:false,...(b.invRooms||{})};
+  const list=invMerge(rooms,have.map(i=>({...i})));
+  invSt={id:b.id,back:mode,list,rooms};mode="inv";renderInv()}
 function renderInv(){
   const b=bookings.find(x=>x.id===invSt.id);if(!b)return closeSheet();const Y=t("Y"),dis=canWrite?"":"disabled";
   $("#sheet").innerHTML=`<div class="sheet-bar"><div class="wrap"><button class="btn ghost" type="button" data-y="invback:">‹ ${t("back")}</button><h2>${esc(Y.invT)}</h2></div></div>
   <div class="wrap sheet-main"><p class="hint" style="margin:0">${esc(Y.invHint)}</p>
-   <div class="inv-list">${invSt.list.map((it,i)=>`<div class="inv-row${it.on?" on":""}">
+   ${invRoomsPanel()}<div class="inv-list">${invSt.list.map((it,i)=>(it.zk!==invSt.list[i-1]?.zk?`<h3 class="inv-zone">${esc(it.zn||"")}</h3>`:"")+`<div class="inv-row${it.on?" on":""}">
      <label class="inv-name"><input type="checkbox" data-inv="${i}:on" ${it.on?"checked":""} ${dis}><b>${esc(it.name)}</b></label>
      <div class="inv-f"><label>${esc(Y.qty)}<input type="number" min="0" inputmode="numeric" data-inv="${i}:qty" value="${esc(it.qty??1)}" ${dis}></label>
       <label>${esc(Y.cond)}<select data-inv="${i}:cond" ${dis}>${Object.entries(Y.conds).map(([k,v])=>`<option value="${k}" ${it.cond===k?"selected":""}>${esc(v)}</option>`).join("")}</select></label>
@@ -3435,11 +3488,12 @@ document.addEventListener("change",async e=>{
   if(d!==undefined&&invSt){const [i,k]=d.split(":"),it=invSt.list[+i];if(!it)return;it[k]=k==="on"?e.target.checked:e.target.value;if(k!=="on"&&!it.on){it.on=true;const cb=document.querySelector(`[data-inv="${i}:on"]`);if(cb)cb.checked=true}e.target.closest(".inv-row")?.classList.toggle("on",it.on);return}
   if(e.target.id==="invFile"&&invSt){const f=e.target.files[0];e.target.value="";if(!f||invPhotoIdx==null)return;const i=invPhotoIdx;
     try{const blob=await compress(f),r=await assets.upload(blob),it=invSt.list[i];if(it.photo&&it.photoFresh)assets.delete(it.photo).catch(()=>{});it.photo=r.id;it.photoFresh=true;it.on=true;renderInv()}catch(err){toast(t("up")[err?.code]||t("up").other)}}
-  if(e.target.id==="invDefTa"){appCfg.invItems=e.target.value.split("\n").map(s=>s.trim()).filter(Boolean);saveApp()}
+  if(e.target.id==="invDefTa"){appCfg.invZones=invZonesParse(e.target.value);saveApp()}
+  if(e.target.id==="invEns"&&invSt){invSt.rooms.ens=e.target.checked&&invSt.rooms.bath>0;invSt.list=invMerge(invSt.rooms,invSt.list);renderInv()}
 });
 async function invSave(){
   const btn=$("#invSaveBtn");if(btn)btn.disabled=true;
-  try{await db.collection("bookings").doc(invSt.id).update({inv:invSt.list.map(({photoFresh,...x})=>x),updatedAt:Date.now()});toast(yt("saved"));invBack()}catch(e){if(btn)btn.disabled=false;toast(t("eSave"))}
+  try{await db.collection("bookings").doc(invSt.id).update({inv:invSt.list.map(({photoFresh,...x})=>x),invRooms:invSt.rooms,updatedAt:Date.now()});toast(yt("saved"));invBack()}catch(e){if(btn)btn.disabled=false;toast(t("eSave"))}
 }
 function invBack(){const bk=invSt?.back,id=invSt?.id;invSt=null;if(bk==="agree"&&agree){mode="agree";renderAgreement()}else{bOpen=id;mode="bdetail";renderBooking()}}
 
@@ -3494,7 +3548,9 @@ async function yAct(spec,el){
     case "invopen":return openInv();
     case "invback":return invBack();
     case "invsave":return invSave();
-    case "invadd":{const v=($("#invNew")?.value||"").trim();if(!v)return;invSt.list.push({name:v,on:true,qty:1,cond:"good",note:"",photo:""});return renderInv()}
+    case "invbed":return invRoomAdj("bed",+x);
+    case "invbath":return invRoomAdj("bath",+x);
+    case "invadd":{const v=($("#invNew")?.value||"").trim();if(!v)return;const j=invSt.list.map(z=>z.zk).lastIndexOf("other");invSt.list.splice(j>=0?j+1:invSt.list.length,0,{name:v,zk:"other",zn:j>=0?invSt.list[j].zn:"Others",on:true,qty:1,cond:"good",note:"",photo:""});return renderInv()}
     case "invdel":{const it=invSt.list.splice(+x,1)[0];if(it?.photo&&it.photoFresh)assets?.delete(it.photo).catch(()=>{});return renderInv()}
     case "invph":invPhotoIdx=+x;return $("#invFile")?.click();
   }
