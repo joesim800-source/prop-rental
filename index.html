@@ -2597,7 +2597,7 @@ async function cbAct(spec){
 }
 
 /* ---------- 10. customer requirements + matching ---------- */
-const RQF=["custName","custPhone","deal","area","budgetMin","budgetMax","rooms","cat","furn","moveIn","notes"];
+const RQF=["custName","custPhone","deal","area","budgetMin","budgetMax","rooms","cat","furn","moveIn","contract","job","company","jobLoc","occupants","origin","gender","race","pets","smoking","curPlace","reason","notes"];
 const nint=s=>{const m=String(s||"").match(/\d+/);return m?+m[0]:null};
 function rqScore(r,x){
   if((r.deal||"rent")==="rent"?x.deal==="sale":x.deal==="rent")return null;
@@ -2632,6 +2632,8 @@ function renderReqs(){
 function openRqForm(id,preset){const r=id?reqs.find(x=>x.id===id):null;rqForm={id:id||null,base:r?{...r}:{deal:"rent",...(preset||{})}};mode="rqform";renderRqForm()}
 function rqCapture(){if(!rqForm)return;for(const k of RQF){const e=document.getElementById("rq_"+k);if(e)rqForm.base[k]=e.value}}
 function renderRqForm(){
+  const sel=(k,lab,opts)=>`<label class="f">${esc(lab)}<select id="rq_${k}"><option value="">${t("choose")}</option>${opts.map(([val,name])=>`<option value="${val}" ${rqForm.base[k]===val?"selected":""}>${esc(name)}</option>`).join("")}</select></label>`;
+  const yn=[["yes",xt("rqYes")],["no",xt("rqNo")]];
   const v=k=>rqForm.base[k]??"",fi=(k,lab,attrs="",full)=>`<label class="f${full?" full":""}">${esc(lab)}<input id="rq_${k}" value="${esc(v(k))}" ${attrs}></label>`;
   $("#sheet").innerHTML=`<div class="sheet-bar"><div class="wrap"><button class="btn ghost" type="button" data-act="rq-cancel">${t("cancel")}</button><h2>${esc(rqForm.id?xt("rqEditT"):xt("rqAddT"))}</h2></div></div>
   <form id="rqf" novalidate><div class="wrap sheet-main">
@@ -2644,6 +2646,10 @@ function renderRqForm(){
       <label class="f">${esc(xt("rqCat"))}<select id="rq_cat"><option value="">${t("choose")}</option>${TYPE_GROUPS.map(([g])=>`<option value="${g}" ${v("cat")===g?"selected":""}>${esc(t("tg")[g])}</option>`).join("")}</select></label>
       <label class="f">${esc(xt("rqFurn"))}<select id="rq_furn"><option value="">${t("choose")}</option>${Object.entries(t("furn")).map(([k,lb])=>`<option value="${k}" ${v("furn")===k?"selected":""}>${esc(lb)}</option>`).join("")}</select></label>
       ${fi("moveIn",xt("rqMove"),'type="date"')}
+      ${sel("contract",xt("rqContract"),[["6m",xt("rqC6")],["1y",xt("rqC12")],["2y",xt("rqC24")]])}${fi("job",xt("rqJob"))}${fi("company",xt("rqCompany"))}${fi("jobLoc",xt("rqJobLoc"))}
+      ${fi("occupants",xt("rqOcc"),'type="number" inputmode="numeric" min="1"')}${fi("origin",xt("rqOrigin"))}${sel("gender",xt("rqGender"),[["male",xt("rqMale")],["female",xt("rqFemale")]])}${fi("race",xt("rqRace"))}
+      ${sel("pets",xt("rqPets"),yn)}${sel("smoking",xt("rqSmoke"),yn)}${fi("curPlace",xt("rqCur"))}
+      <label class="f full">${esc(xt("rqReason"))}<textarea id="rq_reason">${esc(v("reason"))}</textarea></label>
       <label class="f full">${esc(xt("rqNotes"))}<textarea id="rq_notes">${esc(v("notes"))}</textarea></label></div></div>
     <p class="err" id="rqErr"></p></div>
   <div class="save-bar"><div class="wrap"><button class="btn" type="button" data-act="rq-cancel">${t("cancel")}</button><button class="btn primary" type="submit" id="rqSave">${esc(xt("rqSave"))}</button></div></div></form>`;
@@ -2677,22 +2683,38 @@ function renderRq(){
   <div class="wrap sheet-main">
     <div class="panel"><div class="head-row"><span class="pill ${r.status==="closed"?"ls-notInterested":"ls-open"}">${esc(xt("rqSt")[r.status||"open"])}</span><span class="dtag ${r.deal==="sale"?"d-sale":"d-rent"}">${esc(t("dealOpts")[r.deal||"rent"])}</span></div>
       <div class="big-title">${esc(r.custName||"—")}</div>${r.custPhone?`<div class="contact"><span class="num">${esc(r.custPhone)}</span>${phoneActions(r.custPhone)}</div>`:""}
-      <dl class="facts" style="margin-top:10px">${f(xt("cbArea"),esc(r.area))}${f(xt("rqMax"),(r.budgetMin||r.budgetMax)?esc(rqLine({budgetMin:r.budgetMin,budgetMax:r.budgetMax})):"")}${f(xt("rqRooms"),esc(r.rooms))}${f(xt("rqCat"),esc(r.cat?t("tg")[r.cat]:""))}${f(xt("rqFurn"),esc(r.furn?t("furn")[r.furn]:""))}${f(xt("rqMove"),esc(fmtDate(r.moveIn)))}</dl>
+      <dl class="facts" style="margin-top:10px">${f(xt("cbArea"),esc(r.area))}${f(xt("rqMax"),(r.budgetMin||r.budgetMax)?esc(rqLine({budgetMin:r.budgetMin,budgetMax:r.budgetMax})):"")}${f(xt("rqRooms"),esc(r.rooms))}${f(xt("rqCat"),esc(r.cat?t("tg")[r.cat]:""))}${f(xt("rqFurn"),esc(r.furn?t("furn")[r.furn]:""))}${f(xt("rqMove"),esc(fmtDate(r.moveIn)))}${f(xt("rqContract"),esc(rqEnumLabel("contract",r.contract)))}${f(xt("rqJob"),esc(r.job))}${f(xt("rqCompany"),esc(r.company))}${f(xt("rqJobLoc"),esc(r.jobLoc))}${f(xt("rqOcc"),esc(r.occupants))}${f(xt("rqOrigin"),esc(r.origin))}${f(xt("rqGender"),esc(rqEnumLabel("gender",r.gender)))}${f(xt("rqRace"),esc(r.race))}${f(xt("rqPets"),esc(rqEnumLabel("pets",r.pets)))}${f(xt("rqSmoke"),esc(rqEnumLabel("smoking",r.smoking)))}${f(xt("rqCur"),esc(r.curPlace))}${f(xt("rqReason"),esc(r.reason))}</dl>
       ${r.notes?`<p class="desc hint" style="margin-top:10px">${esc(r.notes)}</p>`:""}</div>
     <div class="panel"><h3>${esc(xt("rqMatch"))} · ${esc(xt("rqOwn"))} · ${m.own.length}</h3>${own?`<div class="blist" style="padding:0">${own}</div>`:`<p class="hint" style="margin:0">—</p>`}</div>
     ${on("cobroke")?`<div class="panel"><h3>${esc(xt("rqCb"))} · ${m.cb.length}</h3>${cb?`<div class="blist" style="padding:0">${cb}</div>`:`<p class="hint" style="margin:0">—</p>`}</div>`:""}
     ${!m.own.length&&!m.cb.length?`<p class="hint" style="margin:0">${esc(xt("rqNoMatch"))}</p>`:""}
+    <div class="actions"><button class="btn primary" type="button" data-rq="copy:${esc(r.id)}">${esc(xt("rqCopy"))}</button></div>
     <div class="panel"><h3>${esc(xt("rqSearch"))}</h3><div class="actions">${rqSearchUrls(r).map(([n,u])=>`<a class="btn" href="${esc(u)}" target="_blank" rel="noopener">${esc(n)} ↗</a>`).join("")}${on("cobroke")&&canWrite?`<button class="btn" type="button" data-rq="tocb:${esc(r.id)}">+ ${esc(xt("cbAdd"))}</button>`:""}</div><p class="hint">${esc(xt("rqToCb"))}</p></div>
     ${canWrite?`<div class="actions"><button class="btn mini" type="button" data-rq="st:${esc(r.id)}:${r.status==="closed"?"open":"closed"}">${esc(r.status==="closed"?xt("rqReopen"):xt("rqClose"))}</button></div>`:""}
     ${canWrite?(xConfirm?`<div class="confirm"><p>${esc(xt("rqDelQ"))}</p><button class="btn" type="button" data-act="x-nodel">${t("cancel")}</button><button class="btn solid-danger" type="button" data-rq="del:${esc(r.id)}">${t("delYes")}</button></div>`:`<div class="actions"><button class="btn danger" type="button" data-act="x-del">${esc(xt("rqDel"))}</button></div>`):""}
   </div>`;
   showSheet();
 }
+function rqEnumLabel(k,v){const m={contract:{"6m":"rqC6","1y":"rqC12","2y":"rqC24"},gender:{male:"rqMale",female:"rqFemale"},pets:{yes:"rqYes",no:"rqNo"},smoking:{yes:"rqYes",no:"rqNo"}};return m[k]&&m[k][v]?xt(m[k][v]):(v||"")}
+function rqSummary(r){
+  const row=(k,v)=>has(v)?`${k}: ${v}`:"";
+  const lines=[
+    row(xt("rqCust"),r.custName),row(xt("rqDeal"),t("dealOpts")[r.deal||"rent"]),row(xt("rqMove"),fmtDate(r.moveIn)),
+    row(xt("rqBudget"),(r.budgetMin||r.budgetMax)?rqLine({budgetMin:r.budgetMin,budgetMax:r.budgetMax}):""),
+    row(xt("rqContract"),rqEnumLabel("contract",r.contract)),row(xt("rqJob"),r.job),row(xt("rqCompany"),r.company),
+    row(xt("rqJobLoc"),r.jobLoc),row(xt("rqOcc"),r.occupants),row(xt("rqOrigin"),r.origin),
+    row(xt("rqGender"),rqEnumLabel("gender",r.gender)),row(xt("rqRace"),r.race),
+    row(xt("rqFurn"),r.furn?t("furn")[r.furn]:""),row(xt("rqPets"),rqEnumLabel("pets",r.pets)),
+    row(xt("rqSmoke"),rqEnumLabel("smoking",r.smoking)),row(xt("rqCur"),r.curPlace),row(xt("rqReason"),r.reason)
+  ].filter(Boolean);
+  return [xt("rqWaTitle"),"",...lines].join("\n");
+}
 async function rqAct(spec){
   const [a,id,x]=spec.split(":");
   if(a==="new")return openRqForm(null);
   const r=reqs.find(z=>z.id===id);if(!r)return;
   if(a==="open")return openRq(id);
+  if(a==="copy")return navigator.clipboard.writeText(rqSummary(r)).then(()=>toast(xt("rqCopied")),()=>toast(t("selCopy")));
   if(a==="edit")return openRqForm(id);
   if(a==="tocb")return openCbForm(null,{deal:r.deal||"rent",area:String(r.area||"").split(/[,，、]/)[0].trim()});
   if(a==="send"){openDetail(x);return openShare({custName:r.custName||"",custPhone:r.custPhone||""})}
@@ -2888,6 +2910,9 @@ Object.assign(L.zh.X,{waT:"用哪个 app 发？",waApp:"WhatsApp",waBiz:"WhatsAp
 Object.assign(L.ms.X,{waT:"Hantar guna app mana?",waApp:"WhatsApp",waBiz:"WhatsApp Business",waOther:"App lain (kongsi)",waCopy:"Salin mesej",waHint:"«App lain» hanya membawa mesej; pilih penerima dalam app itu."});
 Object.assign(L.en.X,{waT:"Send with which app?",waApp:"WhatsApp",waBiz:"WhatsApp Business",waOther:"Other app (share)",waCopy:"Copy message",waHint:"«Other app» only carries the message; choose the recipient in that app."});
 
+Object.assign(L.zh.X,{"rqBudget": "预算 (RM)", "rqContract": "合约期", "rqC6": "6 个月", "rqC12": "1 年", "rqC24": "2 年", "rqJob": "职业", "rqCompany": "公司/学校", "rqJobLoc": "工作地点", "rqOcc": "入住人数", "rqOrigin": "来自哪里", "rqGender": "性别", "rqMale": "男", "rqFemale": "女", "rqRace": "种族", "rqPets": "宠物", "rqSmoke": "吸烟", "rqYes": "是", "rqNo": "否", "rqCur": "目前住处", "rqReason": "搬家原因", "rqCopy": "复制给顾客", "rqCopied": "已复制，可以贴到 WhatsApp", "rqWaTitle": "顾客需求表"});
+Object.assign(L.ms.X,{"rqBudget": "Bajet (RM)", "rqContract": "Tempoh kontrak", "rqC6": "6 bulan", "rqC12": "1 tahun", "rqC24": "2 tahun", "rqJob": "Pekerjaan", "rqCompany": "Syarikat/Institusi", "rqJobLoc": "Lokasi kerja", "rqOcc": "Bilangan penghuni", "rqOrigin": "Dari mana", "rqGender": "Jantina", "rqMale": "Lelaki", "rqFemale": "Perempuan", "rqRace": "Bangsa", "rqPets": "Haiwan peliharaan", "rqSmoke": "Merokok", "rqYes": "Ya", "rqNo": "Tidak", "rqCur": "Tempat tinggal sekarang", "rqReason": "Sebab berpindah", "rqCopy": "Salin untuk pelanggan", "rqCopied": "Disalin, tampal di WhatsApp", "rqWaTitle": "Borang keperluan pelanggan"});
+Object.assign(L.en.X,{"rqBudget": "Budget (RM)", "rqContract": "Contract period", "rqC6": "6 months", "rqC12": "1 year", "rqC24": "2 years", "rqJob": "Job", "rqCompany": "Company", "rqJobLoc": "Job location", "rqOcc": "Number of occupants", "rqOrigin": "Where are you from", "rqGender": "Gender", "rqMale": "Male", "rqFemale": "Female", "rqRace": "Race", "rqPets": "Any pets", "rqSmoke": "Smoking", "rqYes": "Yes", "rqNo": "No", "rqCur": "Current place staying", "rqReason": "Reason of moving", "rqCopy": "Copy for customer", "rqCopied": "Copied, paste into WhatsApp", "rqWaTitle": "Customer requirement form"});
 /* ---------- WhatsApp app chooser ---------- */
 const isAndroid=/Android/i.test(navigator.userAgent);
 function parseWa(href){try{const u=new URL(href);return{phone:u.pathname.replace(/\D/g,""),text:u.searchParams.get("text")||""}}catch(_){return null}}
