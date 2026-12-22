@@ -1837,13 +1837,31 @@ function cancelForm(){
 
 
 /* ================= bookings ================= */
+Object.assign(L.zh.b,{sstOn:"佣金收 SST（打勾才收）",ownerSide:"屋主段（屋主那边）",heldByOwner:"屋主已收",ownerBalance:"签约前付给屋主",agentSide:"代理段（从屋主那边扣，我们代收）",agComm:"佣金 Commission",agSst:"SST",agStamp:"Stamp fee / 合约费",agTotal:"代理到手",ownerHand:"屋主签约当天到手",ownerTotal:"屋主最终净得",tenantTotal:"租客合计（Booking + 签约前）"});
+Object.assign(L.ms.b,{sstOn:"Kenakan SST atas komisen (tanda jika ya)",ownerSide:"Bahagian pemilik",heldByOwner:"Dipegang pemilik",ownerBalance:"Dibayar kepada pemilik semasa tandatangan",agentSide:"Bahagian ejen (ditolak daripada pemilik)",agComm:"Komisen",agSst:"SST",agStamp:"Yuran setem",agTotal:"Jumlah ejen",ownerHand:"Pemilik terima pada hari tandatangan",ownerTotal:"Jumlah bersih pemilik",tenantTotal:"Jumlah penyewa (Tempahan + sebelum kunci)"});
+Object.assign(L.en.b,{sstOn:"Charge SST on commission (tick if yes)",ownerSide:"Owner side",heldByOwner:"held by owner",ownerBalance:"Paid to owner on signing",agentSide:"Agent side (deducted from owner, collected by us)",agComm:"Commission",agSst:"SST",agStamp:"Stamp fee / agreement fee",agTotal:"Agent receives",ownerHand:"Owner receives on signing",ownerTotal:"Owner's total net",tenantTotal:"Tenant total (booking + signing)"});
 const bt=k=>t("b")[k];
 const num=v=>has(v)?Number(v)||0:0;
 const bTotals=b=>{const adv=has(b.advance)?num(b.advance):num(b.bookingFee);const earn=num(b.bookingFee);const sub=adv+num(b.secDep)+num(b.utilDep)+num(b.accDep);const balance=r2(sub-earn);const fees=num(b.fees)+num(b.disb);return{adv,earn,sub,balance,fees,grand:r2(balance+fees),total:balance}};
 function calcHTML(b){
   return calcHTML0(b)+`<p class="calc-note">${esc(yt("limit"))}</p>`;
 }
+function calcSplitHTML(b){
+  const c=bTotals(b),rent=num(b.rent),months=has(b.feeM)?Number(b.feeM):1,sstR=has(b.sst)?Number(b.sst):8;
+  const comm=r2(rent*months),sst=b.sstOn?r2(comm*sstR/100):0,stamp=num(b.fees),ag=r2(comm+sst+stamp);
+  const row=(lab,v,cls="")=>`<span class="${cls}">${lab}</span><span class="v ${cls}">${v}</span>`;
+  return `<div class="calc"><div class="calc-h">${esc(bt("ownerSide"))}</div>
+    ${row(bt("advance"),money(c.adv))}${row(bt("secDep"),money(num(b.secDep)))}${row(bt("utilDep"),money(num(b.utilDep)))}${row(bt("accDep"),money(num(b.accDep)))}
+    ${row(bt("subtotal"),money(c.sub),"b")}${row(bt("lessEarnest")+` <small>(${esc(bt("heldByOwner"))})</small>`,"− "+money(c.earn))}
+    ${row(bt("ownerBalance"),money(c.balance),"hl")}
+    <div class="calc-h">${esc(bt("agentSide"))}</div>
+    ${row(bt("agComm")+` <small>(${months} ${esc(bt("mUnit"))})</small>`,money(comm))}${b.sstOn?row(bt("agSst")+` <small>(${sstR}%)</small>`,money(sst)):""}${row(bt("agStamp"),money(stamp))}
+    ${row(bt("agTotal"),money(ag),"b")}
+    ${row(bt("ownerHand"),money(r2(c.balance-ag)),"hl")}${row(bt("ownerTotal"),money(r2(c.sub-ag)),"b")}
+    ${row(bt("tenantTotal"),money(r2(c.earn+c.balance)),"b")}</div>`;
+}
 function calcHTML0(b){
+  if(b.earnBy==="owner")return calcSplitHTML(b);
   const c=bTotals(b),mo=k=>has(b[k])?` <small>(${esc(b[k])} ${bt("mUnit")})</small>`:"",row=(lab,v,cls="")=>`<span class="${cls}">${lab}</span><span class="v ${cls}">${v}</span>`;
   return `<div class="calc"><div class="calc-h">${bt("payAtBooking")}</div>${row(bt("bookingFee")+mo("earnM"),money(c.earn))}<div class="calc-h">${bt("payBeforeKeys")}</div>${row(bt("advance")+mo("advM"),money(c.adv))}${row(bt("secDep")+mo("secM"),money(num(b.secDep)))}${row(bt("utilDep")+mo("utilM"),money(num(b.utilDep)))}${row(bt("accDep"),money(num(b.accDep)))}${row(bt("subtotal"),money(c.sub),"b")}${row(bt("lessEarnest"),"− "+money(c.earn))}${row(bt("balanceKeys"),money(c.balance),"hl")}${c.fees?row(bt("extraFees"),money(c.fees))+row(bt("grand"),money(c.grand),"b"):""}</div>`;
 }
@@ -1941,7 +1959,7 @@ function renderBookingForm(){
       <div id="bsum"></div></div>
     <div class="panel" ${SALE?"hidden":""}><h3>${bt("execT")}</h3><div class="fields">
       ${fi("execDays",bt("execDays"),'inputmode="numeric"')}${fi("interest",bt("interest"),'inputmode="decimal"')}
-      ${fi("feeM",bt("feeM"),'inputmode="decimal" class="bfee"')}${fi("sst",bt("sst"),'inputmode="decimal" class="bfee"')}${mo("feeAmt",bt("feeAmt"),true)}</div></div>
+      ${fi("feeM",bt("feeM"),'inputmode="decimal" class="bfee"')}${fi("sst",bt("sst"),'inputmode="decimal" class="bfee"')}${mo("feeAmt",bt("feeAmt"),true)}<label class="f full" style="flex-direction:row;align-items:center;gap:8px"><input type="checkbox" id="b_sstOn" ${bval("sstOn")?"checked":""}> ${esc(bt("sstOn"))}</label></div></div>
     <div class="panel" ${SALE?"hidden":""}><h3>${bt("agentT")}</h3><div class="fields">
       ${fi("agBank",bt("agBank"),'placeholder="Maybank"')}${fi("agAcct",bt("agAcct"),'inputmode="numeric"')}${fi("agName",bt("agName"))}${fi("agRen",bt("agRen"),'placeholder="PEA / REN"')}
       <p class="hint full" style="margin:-4px 0 0">${bt("agRemember")}</p></div></div>
@@ -1977,9 +1995,10 @@ function renderBookingForm(){
     if(id==="b_start"||id==="b_termY")$("#b_end_view").value=fmtDate(endDate(v("start"),monthsOf(v("termY"))));
     updateBSum();
   });
+  $("#b_sstOn")?.addEventListener("change",updateBSum);
 }
 function updateBSum(){
-  const b={};for(const k of ["earnM","bookingFee","advM","advance","secM","secDep","utilM","utilDep","accDep","fees","disb"])b[k]=$("#b_"+k)?.value??"";
+  const b={};for(const k of ["earnM","bookingFee","advM","advance","secM","secDep","utilM","utilDep","accDep","fees","disb","rent","earnBy","feeM","sst"])b[k]=$("#b_"+k)?.value??"";b.sstOn=!!$("#b_sstOn")?.checked;
   if($("#bsum"))$("#bsum").innerHTML=calcHTML(b);
 }
 async function saveBooking(e){
@@ -1992,7 +2011,7 @@ async function saveBooking(e){
   const data={listingId:bform.listingId||"",listingTitle:l?.title||g("p_title")||prev?.listingTitle||"",listingRef:l?.ref||prev?.listingRef||"",listingAddress:l?[l.unitNo,l.address,l.area].filter(Boolean).join(", "):([g("p_unit"),g("p_title"),g("p_addr")].filter(Boolean).join(", ")||prev?.listingAddress||""),kind:g("kind")||"rent",cbName:g("cbName"),cbPhone:g("cbPhone"),p_title:g("p_title"),p_unit:g("p_unit"),p_addr:g("p_addr"),price:n("price"),
     no:g("no"),date:g("date"),status:g("status"),start:g("start"),termY:g("termY"),optY:g("optY"),months:monthsOf(g("termY")),end:endDate(g("start"),monthsOf(g("termY"))),rent:n("rent"),
     earnM:g("earnM"),bookingFee:n("bookingFee"),earnBy:g("earnBy")||"agent",earnDate:g("earnDate"),keysDate:g("keysDate"),balPaid:prev?.balPaid||"",secM:g("secM"),secDep:n("secDep"),utilM:g("utilM"),utilDep:n("utilDep"),fees:n("fees"),disb:n("disb"),accDep:n("accDep"),advM:g("advM"),advance:n("advance"),totalOut:"",payMethod:g("payMethod"),
-    execDays:g("execDays"),interest:g("interest"),feeM:g("feeM"),sst:g("sst"),feeAmt:n("feeAmt"),agBank:g("agBank"),agAcct:g("agAcct"),agName:g("agName"),agRen:g("agRen"),
+    execDays:g("execDays"),interest:g("interest"),feeM:g("feeM"),sst:g("sst"),feeAmt:n("feeAmt"),sstOn:!!$("#b_sstOn")?.checked,agBank:g("agBank"),agAcct:g("agAcct"),agName:g("agName"),agRen:g("agRen"),
     landlord:{type:g("l_type")||"ind",company:g("l_type")==="company"?g("l_company"):"",reg:g("l_type")==="company"?g("l_reg"):"",desig:g("l_type")==="company"?g("l_desig"):"",name:g("l_name"),ic:g("l_ic"),phone:g("l_phone"),email:g("l_email"),address:g("l_address"),bank:g("l_bank"),acct:g("l_acct"),wName:g("l_wName"),wIc:g("l_wIc")},
     tenant:{type:g("t_type")||"ind",company:g("t_type")==="company"?g("t_company"):"",reg:g("t_type")==="company"?g("t_reg"):"",desig:g("t_type")==="company"?g("t_desig"):"",name:g("t_name"),ic:g("t_ic"),nat:g("t_nat"),phone:g("t_phone"),email:g("t_email"),job:g("t_job"),address:g("t_address"),occ:n("t_occ"),emName:g("t_emName"),emPhone:g("t_emPhone")},
     remarks:g("remarks"),agreement:prev?.agreement??"",agreementEdited:!!prev?.agreementEdited,taSigned:prev?.taSigned||"",stampDone:prev?.stampDone||"",stampNo:prev?.stampNo||"",keysDone:prev?.keysDone||"",renewStatus:prev?.renewStatus||"",renewAlerts:prev?.renewAlerts||[],renewedBy:prev?.renewedBy||"",createdAt:prev?.createdAt||now,updatedAt:now};
