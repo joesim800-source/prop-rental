@@ -1840,6 +1840,9 @@ function cancelForm(){
 Object.assign(L.zh.b,{sstOn:"佣金收 SST（打勾才收）",ownerSide:"屋主段（屋主那边）",heldByOwner:"屋主已收",ownerBalance:"签约前付给屋主",agentSide:"代理段（从屋主那边扣，我们代收）",agComm:"佣金 Commission",agSst:"SST",agStamp:"Stamp fee / 合约费",agTotal:"代理到手",ownerHand:"屋主签约当天到手",ownerTotal:"屋主最终净得",tenantTotal:"租客合计（Booking + 签约前）"});
 Object.assign(L.ms.b,{sstOn:"Kenakan SST atas komisen (tanda jika ya)",ownerSide:"Bahagian pemilik",heldByOwner:"Dipegang pemilik",ownerBalance:"Dibayar kepada pemilik semasa tandatangan",agentSide:"Bahagian ejen (ditolak daripada pemilik)",agComm:"Komisen",agSst:"SST",agStamp:"Yuran setem",agTotal:"Jumlah ejen",ownerHand:"Pemilik terima pada hari tandatangan",ownerTotal:"Jumlah bersih pemilik",tenantTotal:"Jumlah penyewa (Tempahan + sebelum kunci)"});
 Object.assign(L.en.b,{sstOn:"Charge SST on commission (tick if yes)",ownerSide:"Owner side",heldByOwner:"held by owner",ownerBalance:"Paid to owner on signing",agentSide:"Agent side (deducted from owner, collected by us)",agComm:"Commission",agSst:"SST",agStamp:"Stamp fee / agreement fee",agTotal:"Agent receives",ownerHand:"Owner receives on signing",ownerTotal:"Owner's total net",tenantTotal:"Tenant total (booking + signing)"});
+Object.assign(L.zh.b,{needRent:"请先在租约资料填「租金」，佣金才会算出来"});
+Object.assign(L.ms.b,{needRent:"Isi sewa bulanan dalam maklumat tenansi dahulu, supaya komisen boleh dikira"});
+Object.assign(L.en.b,{needRent:"Enter the monthly rent in the tenancy details first, so the commission can be calculated"});
 const bt=k=>t("b")[k];
 const num=v=>has(v)?Number(v)||0:0;
 const bTotals=b=>{const adv=has(b.advance)?num(b.advance):num(b.bookingFee);const earn=num(b.bookingFee);const sub=adv+num(b.secDep)+num(b.utilDep)+num(b.accDep);const balance=r2(sub-earn);const fees=num(b.fees)+num(b.disb);return{adv,earn,sub,balance,fees,grand:r2(balance+fees),total:balance}};
@@ -1855,7 +1858,7 @@ function calcSplitHTML(b){
     ${row(bt("subtotal"),money(c.sub),"b")}${row(bt("lessEarnest")+` <small>(${esc(bt("heldByOwner"))})</small>`,"− "+money(c.earn))}
     ${row(bt("ownerBalance"),money(c.balance),"hl")}
     <div class="calc-h">${esc(bt("agentSide"))}</div>
-    ${row(bt("agComm")+` <small>(${months} ${esc(bt("mUnit"))})</small>`,money(comm))}${b.sstOn?row(bt("agSst")+` <small>(${sstR}%)</small>`,money(sst)):""}${row(bt("agStamp"),money(stamp))}
+    ${rent?row(bt("agComm")+` <small>(${months} ${esc(bt("mUnit"))})</small>`,money(comm)):`<p class="hint full" style="color:#b42318;margin:0">${esc(bt("needRent"))}</p>`}${b.sstOn?row(bt("agSst")+` <small>(${sstR}%)</small>`,money(sst)):""}${row(bt("agStamp"),money(stamp))}
     ${row(bt("agTotal"),money(ag),"b")}
     ${row(bt("ownerHand"),money(r2(c.balance-ag)),"hl")}${row(bt("ownerTotal"),money(r2(c.sub-ag)),"b")}
     ${row(bt("tenantTotal"),money(r2(c.earn+c.balance)),"b")}</div>`;
