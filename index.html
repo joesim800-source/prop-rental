@@ -836,7 +836,7 @@ function buildMsg(l,lg,inclAddr,inclRef,inclVid){
   for(const a of ags){out.push("");const hd=[a.n,a.r?"REN "+a.r:""].filter(Boolean).join(" · ");if(hd)out.push("👤 "+hd);if(a.w){out.push("📱 "+a.w);out.push("💬 WhatsApp: "+waPhone(a.w))}}
   return out.join("\n").replace(/\n{3,}/g,"\n\n");
 }
-function openShare(preset){share={lang,ch:"wa",fmt:"text",inclPhotos:true,inclRef:false,text:null,edited:false,saved:{},custName:"",custPhone:"",followOn:true,followAt:localDT(defFollow()),leadId:null,inclVid:true,...(preset||{})};mode="share";renderShare()}
+function openShare(preset){share={lang,ch:"wa",fmt:"text",inclPhotos:true,inclRef:true,text:null,edited:false,saved:{},custName:"",custPhone:"",followOn:true,followAt:localDT(defFollow()),leadId:null,inclVid:true,...(preset||{})};mode="share";renderShare()}
 function renderShare(){
   const l=listings.find(x=>x.id===openId);if(!l){closeSheet();return}
   if(!share.edited)share.text=buildMsg(l,share.lang,false,share.inclRef,true);
