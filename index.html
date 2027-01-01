@@ -1824,7 +1824,7 @@ function renderForm(){
       <label class="f">${t("size")} (sqft)${inp("size",`type="number" inputmode="numeric" min="0"`)}</label>
       <label class="f">${t("furnishing")}${sel("furnishing",t("furn"))}</label>
       <label class="f">${t("parking")}${inp("parking",`placeholder="${esc(t("parkingPh"))}"`)}</label>
-      <label class="f">${t("avail")}${inp("availableFrom",`type="date"`)}</label>
+      <label class="f full">${t("avail")}${inp("availableFrom",`type="date"`)}</label>
       <label class="f">${t("status")}<select id="status">${Object.entries(t("st")).map(([k,lb])=>`<option value="${k}" ${val("status")===k?"selected":""}>${esc(lb)}</option>`).join("")}</select></label>
       <label class="f" id="otherWrap" ${val("status")==="otherRented"?"":"hidden"}>${esc(t("S").otherEvery)}<input id="otherEvery" type="number" inputmode="numeric" min="1" value="${esc(val("otherEvery")||rem("otherEvery"))}"></label>
       <label class="f full">${t("desc")}<textarea id="description" placeholder="${esc(t("descPh"))}">${esc(val("description"))}</textarea></label>
@@ -2001,6 +2001,9 @@ Object.assign(L.en,{shNote:"Note",shNoteHint:"Only you can see this. Never inclu
 Object.assign(L.zh,{avail:"空置日期 Vacant date"});
 Object.assign(L.ms,{avail:"Tarikh kosong (Vacant date)"});
 Object.assign(L.en,{avail:"Vacant date"});
+Object.assign(L.zh,{descPh:"设施、附近交通、限制（例：不可养宠物）等。只有你看得到，不会发给顾客。🔒"});
+Object.assign(L.ms,{descPh:"Kemudahan, pengangkutan berdekatan, syarat (cth: tiada haiwan). Hanya anda yang nampak, tidak dihantar kepada pelanggan. 🔒"});
+Object.assign(L.en,{descPh:"Facilities, transport nearby, restrictions (e.g. no pets). Only you can see this; it is not sent to customers. 🔒"});
 const bt=k=>t("b")[k];
 const num=v=>has(v)?Number(v)||0:0;
 const bTotals=b=>{const adv=has(b.advance)?num(b.advance):num(b.bookingFee);const earn=num(b.bookingFee);const sub=adv+num(b.secDep)+num(b.utilDep)+num(b.accDep);const balance=r2(sub-earn);const fees=num(b.fees)+num(b.disb);return{adv,earn,sub,balance,fees,grand:r2(balance+fees),total:balance}};
