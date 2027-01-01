@@ -2151,7 +2151,7 @@ function phoneActions(p){if(!p)return"";return `<a class="btn mini" href="${telH
 function bRow(b,showListing=true){
   const st=b.status||"booked",ph=b.tenant?.phone;
   return `<div class="brow"><button type="button" class="brow-open" data-bopen="${esc(b.id)}"><div class="brow-main"><b>${esc(b.tenant?.name||"—")}${ph?` <span class="num brow-ph">${esc(ph)}</span>`:""}</b><span>${showListing?esc((b.listingTitle||"")+(b.listingRef?" · #"+b.listingRef:""))+" · ":""}<span class="num">${esc(b.no||"")}</span></span></div>
-   <div class="brow-side">${bKind(b)==="sale"?`<span class="pill g-signed">${esc(yt("saleTag"))}</span>`:stagePill(b)}<span class="num">${esc(fmtDate(b.start))}${b.end?" → "+esc(fmtDate(b.end)):""}</span></div></button>${ph?`<div class="brow-act">${phoneActions(ph)}</div>`:""}</div>`;
+   <div class="brow-side">${bKind(b)==="sale"?`<span class="pill g-signed">${esc(yt("saleTag"))}</span>`:stagePill(b)}<span class="num">${esc(fmtDate(b.start))}${b.end?" → "+esc(fmtDate(b.end)):""}</span></div></button>${ph||bKind(b)!=="sale"?`<div class="brow-act">${phoneActions(ph)}${bKind(b)!=="sale"?`<button class="btn mini" type="button" data-y="invgo:${esc(b.id)}">📋 Inventory list</button>`:""}</div>`:""}</div>`;
 }
 function renderBookings(){
   const el=$("#list");
@@ -3922,6 +3922,7 @@ async function yAct(spec,el){
     case "invbed":return invRoomAdj("bed",+x);
     case "invbath":return invRoomAdj("bath",+x);
     case "invpdf":return invPdf();
+    case "invgo":{const id=el.dataset.y.slice(6);openBooking(id,mode==="detail"?openId:null);agree=null;return openInv()}
     case "invadd":{const v=($("#invNew")?.value||"").trim();if(!v)return;const zk=$("#invZone")?.value||"other",ins=invInstances(invSt.rooms).find(z=>z.key===zk),j=invSt.list.map(z=>z.zk).lastIndexOf(zk);invSt.list.splice(j>=0?j+1:invSt.list.length,0,{name:v,zk,zn:ins?ins.title:"Others",on:true,qty:1,cond:"good",note:"",photo:""});return renderInv()}
     case "invdel":{const it=invSt.list.splice(+x,1)[0];if(it?.photo&&it.photoFresh)assets?.delete(it.photo).catch(()=>{});return renderInv()}
     case "invph":invPhotoIdx=+x;return $("#invFile")?.click();
