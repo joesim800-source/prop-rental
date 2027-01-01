@@ -1984,20 +1984,20 @@ function payBillHTML(b){
   const c=bTotals(b),rent=num(b.rent),months=has(b.feeM)?Number(b.feeM):1,sstR=has(b.sst)?Number(b.sst):8;
   const hasComm=has(b.commAmt),comm=r2(hasComm?num(b.commAmt):rent*months),sst=b.sstOn?r2(comm*sstR/100):0,stamp=num(b.fees),ag=r2(comm+sst+stamp);
   const ownerPay=r2(c.balance-ag),L_=b.landlord||{};
-  const ob=[L_.bank,L_.acct].filter(Boolean).join(" · ")||"—",ab=[b.agBank,b.agAcct].filter(Boolean).join(" · ")||"—";
-  const tr=(a,v,cls="")=>`<tr class="${cls}"><td style="padding:4px 0">${a}</td><td style="padding:4px 0;text-align:right;white-space:nowrap">${v}</td></tr>`;
-  const card=(title,amt,rows,bank)=>`<div style="background:#FAEEDA;border-radius:16px;padding:16px 16px 14px;margin:12px 0;font-family:var(--font-sans);color:#412402">
-    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px"><p style="margin:0;font-size:13px;font-weight:500">${title}</p><p style="margin:0;font-size:22px;font-weight:500;background:#FAC775;padding:2px 10px;border-radius:8px">${money(amt)}</p></div>
-    <table style="width:100%;border-collapse:collapse;font-size:12px;color:#633806">${rows}</table>
-    <p style="margin:10px 0 0;font-size:11px;color:#854F0B">${bank}</p></div>`;
-  const ownerRows=tr("预付租金 Advance Rental",money(c.adv))+tr("押金 Security Deposit",money(num(b.secDep)))+tr("水电押金 Utility Deposit",money(num(b.utilDep)))+tr("门禁 / 停车卡 Access &amp; Car Park",money(num(b.accDep)))
-    +tr("签约前应付 Before Signing",money(c.balance),"b")+tr("减：Booking 订金（已付屋主）","− "+money(c.earn))+tr("减：代理佣金及印花税","− "+money(ag));
-  const agentRows=tr("佣金 Commission"+(has(b.commAmt)?"":` （${months} 个月）`),money(comm))+(sst?tr(`SST（${sstR}%）`,money(sst)):"")+tr("印花税 Stamp Fee",money(stamp))+tr("合计 Total",money(ag),"b");
-  return `<div style="max-width:380px;margin:8px auto 0">
-    <p style="margin:12px 0 0;font-size:12px;color:var(--text-secondary)">收款单 Payment Summary</p>
-    ${card("转给屋主 Pay to Owner",ownerPay,ownerRows,"银行 · 户口：自动填入屋主资料 "+esc(ob))}
-    ${card("转给代理 Pay to Agent",ag,agentRows,"银行 · 户口：后台设置 "+esc(ab))}
-    <p style="margin:4px 0 0;font-size:11px;color:var(--text-muted);text-align:center">两笔合计 ${money(r2(ownerPay+ag))}</p></div>`;
+  const row=(a,v,bold=false)=>`<div style="display:flex;justify-content:space-between;gap:8px;padding:5px 0;font-size:13px;${bold?"font-weight:600;":""}"><span>${a}</span><span style="white-space:nowrap">${v}</span></div>`;
+  const top=`<div style="background:#fff;border-radius:16px;padding:16px;border:1px solid #E5E5E0;font-family:var(--font-sans);color:#1f1f1f">
+    <p style="margin:0 0 6px;font-size:14px;font-weight:600">签约前应付 Before Signing</p>
+    ${row("预付租金 Advance Rental",money(c.adv))}${row("押金 Security Deposit",money(num(b.secDep)))}${row("水电押金 Utility Deposit",money(num(b.utilDep)))}${row("门禁 / 停车卡 Access &amp; Car Park",money(num(b.accDep)))}
+    <div style="border-top:1px solid #E5E5E0;margin-top:4px">${row("小计 Subtotal",money(c.sub),true)}</div>
+    ${row("减：Booking 订金（已付给屋主）","− "+money(c.earn))}
+    <div style="border-top:1px solid #E5E5E0;margin-top:4px">${row("签约前应付 Total",money(c.balance),true)}</div></div>`;
+  const card=(title,amt,lines)=>`<div style="background:#FAC775;border-radius:16px;padding:16px;margin-top:12px;color:#412402;font-family:var(--font-sans)">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><p style="margin:0;font-size:14px;font-weight:500">${title}</p><p style="margin:0;font-size:22px;font-weight:500">${money(amt)}</p></div>
+    ${lines.map(x=>`<p style="margin:6px 0 0;font-size:12px">${x}</p>`).join("")}</div>`;
+  const ownerCard=card("转给屋主 Pay to Owner",ownerPay,[`银行 Bank：${esc(L_.bank||"自动填入屋主资料")}`,`户口 Account：${esc(L_.acct||"自动填入屋主资料")}`]);
+  const agLines=[`佣金 Commission${hasComm?"":`（${months} 个月）`} ${money(comm)}`+(sst?` + SST（${sstR}%）${money(sst)}`:"")+` + 印花税 Stamp Fee ${money(stamp)}`,`银行 Bank / 户口 Account：${esc(b.agBank||"后台设置的代理资料")}${b.agAcct?" · "+esc(b.agAcct):""}`];
+  const agentCard=card("转给代理 Pay to Agent",ag,agLines);
+  return `<div style="max-width:380px;margin:8px auto 0">${top}<p style="margin:14px 0 0;font-size:13px;font-weight:600;font-family:var(--font-sans);color:var(--text-primary)">转账安排 Transfer</p>${ownerCard}${agentCard}</div>`;
 }
 function calcHTML0(b){
   if(b.earnBy==="owner")return calcSplitHTML(b);
