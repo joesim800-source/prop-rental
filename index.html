@@ -2150,7 +2150,7 @@ function billNumbers(b){
 function billParts(b){
   if(b.kind==="sale"||(!num(b.rent)&&!has(b.bookingFee)))return null;
   const n=billNumbers(b),L_=b.landlord||{};
-  const agentBank=`Bank / Account: ${b.agBank||"Per agent details in back office"}${b.agAcct?" · "+b.agAcct:""}`;
+  const agentBank=[`Bank: ${b.agBank||"Per agent details in back office"}`,`Account: ${b.agAcct||"Per agent details in back office"}`];
   const holdLine=agHolder(b)?[`Name: ${agHolder(b)}`]:[];
   /* records saved before this choice existed kept the company account in agBank */
   const coBank=b.coBank||agentPrefs.coBank||(b.payAcct?"":b.agBank),coAcct=b.coAcct||agentPrefs.coAcct||(b.payAcct?"":b.agAcct),toCo=b.payAcct==="co";
@@ -2158,8 +2158,10 @@ function billParts(b){
     ?{title:"Pay to Owner",amt:n.ownerPay,lines:[...(ownerHolder(L_)?[`Name: ${ownerHolder(L_)}`]:[]),`Bank: ${L_.bank||"Auto-filled from owner details"}`,`Account: ${L_.acct||"Auto-filled from owner details"}`]}
     :{title:"Pay to Owner (held by company)",amt:n.ownerPay,lines:[`Bank: ${coBank||"Per company client account"}`,`Account: ${coAcct||"Per company client account"}`]};
   const agentCard=n.owner
-    ?{title:toCo?"Pay to Company":"Pay to Agent",amt:n.agentPay,lines:[`Commission${n.hasComm?"":` (${n.months} month${n.months>1?"s":""})`} ${money(n.comm)}`+(n.sst?` + SST (${n.sstR}%) ${money(n.sst)}`:"")+` + Stamp Fee ${money(n.stamp)}`,...holdLine,agentBank]}
-    :{title:toCo?"Pay to Company":"Pay to Agent",amt:n.agentPay,lines:["Agreement fee (stamp duty)",...holdLine,agentBank]};
+    ?{title:toCo?"Pay to Company":"Pay to Agent",amt:n.agentPay,lines:[`Commission${n.hasComm?"":` (${n.months} month${n.months>1?"s":""})`} ${money(n.comm)}`+(n.sst?` + SST (${n.sstR}%) ${money(n.sst)}`:"")+` + Stamp Fee ${money(n.stamp)}`]}
+    :{title:toCo?"Pay to Company":"Pay to Agent",amt:n.agentPay,lines:["Agreement fee (stamp duty)"]};
+  /* same three lines, same order as the owner card; the fee breakdown goes underneath */
+  agentCard.lines=[...holdLine,...agentBank,...agentCard.lines];
   return {n,ownerCard,agentCard,lessLabel:n.owner?"Less: Booking deposit (paid to owner)":"Less: Booking deposit (held by company)"};
 }
 function billModel(b){
