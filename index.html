@@ -2103,6 +2103,7 @@ function calcSplitHTML(b){
 }
 /* payment bills to send to the customer: one for the owner transfer, one for the agent transfer */
 const BILL_NOTE="⚠️ Reminder: Please settle the balance above on or before the key handover date. Check your bank's online transfer limit (transaction limit) first, so the transfer does not fail on the day.";
+const BANK_LINE=/^(Name|Bank|Account)\b/;
 function payBillHTML(b){
   const p=billParts(b);if(!p)return"";
   const c=p.n.c;
@@ -2114,8 +2115,8 @@ function payBillHTML(b){
     ${row(p.lessLabel,"− "+money(c.earn))}
     <div style="border-top:1px solid #E5E5E0;margin-top:4px">${row("Total before signing",money(c.balance),true)}</div></div>`;
   const card=(title,amt,lines)=>`<div style="background:#FAC775;border-radius:16px;padding:16px;margin-top:12px;color:#412402;font-family:var(--font-sans)">
-    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><p style="margin:0;font-size:14px;font-weight:500">${title}</p><p style="margin:0;font-size:22px;font-weight:500">${money(amt)}</p></div>
-    ${lines.map(x=>`<p style="margin:6px 0 0;font-size:12px">${esc(x)}</p>`).join("")}</div>`;
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><p style="margin:0;font-size:14px;font-weight:500">${title}</p><p style="margin:0;font-size:22px;font-weight:500;white-space:nowrap">${money(amt)}</p></div>
+    ${lines.map(x=>`<p style="margin:6px 0 0;${BANK_LINE.test(x)?"font-size:14px;font-weight:700;color:#111":"font-size:12px"}">${esc(x)}</p>`).join("")}</div>`;
   return `<div style="max-width:380px;margin:8px auto 0">${top}<p style="margin:14px 0 0;font-size:13px;font-weight:600;font-family:var(--font-sans);color:var(--text-primary)">Transfer</p>${card(p.ownerCard.title,p.ownerCard.amt,p.ownerCard.lines)}${card(p.agentCard.title,p.agentCard.amt,p.agentCard.lines)}</div>`;
 }
 /* numbers for the bill: owner holds the deposit (earnBy=owner), or the company/agency holds it (any other value) */
@@ -2136,9 +2137,10 @@ function payDefaults(v){
 }
 function payTicks(cur){
   const P=agentPrefs,T=PAY_T[lang],v=cur||"1",opts=[["1","Agent 1 "+T.no,P.agName],["2","Agent 2 "+T.no,P.ag2Name],["3","Agent 3 "+T.no,P.ag3Name],["co",T.co,""]];
-  return `<fieldset style="border:0;padding:0;margin:14px 0 4px"><legend style="font-weight:700;margin-bottom:8px">${esc(T.pick)}</legend><input type="hidden" id="b_payAcct" value="${esc(v)}">${opts.map(([k,lab,name])=>`<label style="display:flex;align-items:center;gap:10px;padding:11px 12px;margin-bottom:6px;border:1px solid var(--line);border-radius:12px;cursor:pointer"><input type="radio" name="payTick" value="${k}" ${v===k?"checked":""} style="width:20px;height:20px;flex:none;accent-color:var(--accent)"><span><b>${esc(lab)}</b>${name?" · "+esc(name):""}</span></label>`).join("")}</fieldset>`;
+  const sel=opts.find(o=>o[0]===v)||opts[0];
+  return `<details class="pay-pick" style="margin:14px 0 4px;border:1px solid var(--line);border-radius:12px;padding:0 12px"><summary style="cursor:pointer;padding:12px 0"><span style="color:var(--muted);font-size:12px">${esc(T.pick)}</span><br><b id="payPickSum">${esc([sel[1].trim(),sel[2]].filter(Boolean).join(" · "))}</b></summary><input type="hidden" id="b_payAcct" value="${esc(v)}">${opts.map(([k,lab,name])=>`<label style="display:flex;align-items:center;gap:10px;padding:11px 12px;margin-bottom:6px;border:1px solid var(--line);border-radius:12px;cursor:pointer"><input type="radio" name="payTick" value="${k}" ${v===k?"checked":""} style="width:20px;height:20px;flex:none;accent-color:var(--accent)"><span><b>${esc(lab)}</b>${name?" · "+esc(name):""}</span></label>`).join("")}</details>`;
 }
-document.addEventListener("change",e=>{if(e.target.name!=="payTick")return;const h=$("#b_payAcct");if(!h)return;h.value=e.target.value;h.dispatchEvent(new Event("input",{bubbles:true}))});
+document.addEventListener("change",e=>{if(e.target.name!=="payTick")return;const h=$("#b_payAcct");if(!h)return;h.value=e.target.value;const sum=$("#payPickSum");if(sum)sum.textContent=e.target.closest("label").querySelector("span").textContent;e.target.closest("details")?.removeAttribute("open");h.dispatchEvent(new Event("input",{bubbles:true}))});
 function billNumbers(b){
   const c=bTotals(b),rent=num(b.rent),months=has(b.feeM)?Number(b.feeM):1,sstR=has(b.sst)?Number(b.sst):8;
   const hasComm=has(b.commAmt),comm=r2(hasComm?num(b.commAmt):rent*months),sst=b.sstOn?r2(comm*sstR/100):0,stamp=num(b.fees),ag=r2(comm+sst+stamp);
@@ -2190,12 +2192,12 @@ function billLayout(ctx,m,draw){
   txt("Transfer",PX,y+12,F("bold",13),"#1f1f1f");
   y+=24;
   const card=(title,amt,lines)=>{
-    const wrapped=lines.flatMap(l=>wrap(l,F("normal",12),INNER));
-    const h=IN+22+wrapped.length*17+IN-4;
+    const wrapped=lines.flatMap(l=>{const k=BANK_LINE.test(l),font=k?F("bold",14):F("normal",12);return wrap(l,font,INNER).map(s=>({s,font,color:k?"#111111":"#412402",lh:k?20:17}))});
+    const h=IN+22+wrapped.reduce((a,l)=>a+l.lh,0)+IN-4;
     box(y,h,"#FAC775");
     txt(title,PX+IN,y+IN+12,F("normal",14),"#412402");
     txt(amt,PX+CW-IN,y+IN+20,F("bold",22),"#412402","right");
-    wrapped.forEach((l,i)=>txt(l,PX+IN,y+IN+38+i*17,F("normal",12),"#412402"));
+    let ly=y+IN+21;wrapped.forEach(l=>{ly+=l.lh;txt(l.s,PX+IN,ly,l.font,l.color)});
     y+=h+12;
   };
   card(m.owner.title,m.owner.amt,m.owner.lines);
