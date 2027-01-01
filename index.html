@@ -826,9 +826,9 @@ function buildMsg(l,lg,inclAddr,inclRef,inclVid){
   if(has(l.bedrooms)||has(l.bathrooms))add(m.rb,`${has(l.bedrooms)?l.bedrooms:"—"} / ${has(l.bathrooms)?l.bathrooms:"—"}`);
   add(m.size,has(l.size)?l.size+" sqft":"");add(m.furnishing,furnLabel(l.furnishing,lg));add(m.parking,l.parking);
   add(m.deposit,l.deposit);
-  out.push(...msgPriceLines(l,lg));
+  for(const line of msgPriceLines(l,lg))out.push("• "+line.replace(/^\S+\s+/,""));
+  add(m.avail,fmtDate(l.availableFrom,lg));
   if(l.description){out.push("");out.push(l.description)}
-  out.push("");add(m.avail,fmtDate(l.availableFrom,lg));
   const vl=inclVid?vidLines(l,lg):"";
   if(vl){out.push("");out.push(vl.trim())}
   out.push("");out.push(m.interested);
