@@ -814,8 +814,6 @@ async function deleteListing(){
 /* ================= share to customer ================= */
 function buildMsg(l,lg,inclAddr,inclRef){
   const d=L[lg],m=d.m,out=[];
-  out.push("🏠 "+(l.title||d.untitled));
-  if(inclRef&&l.ref)out.push(`🔖 ${m.ref}: ${l.ref}`);
   if(l.area)out.push("📍 "+l.area);
   const mapQ=[l.condo,l.area].filter(Boolean).join(", ");
   if(mapQ)out.push("🗺️ Google Map: https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(mapQ));
@@ -823,6 +821,8 @@ function buildMsg(l,lg,inclAddr,inclRef){
   out.push("");
   const add=(k,v)=>{if(has(v))out.push(`• ${k}: ${v}`)};
   add(m.type,typeLabel(l.type,lg,l.typeOther));
+  out.push("🏠 "+(l.title||d.untitled));
+  if(inclRef&&l.ref)out.push(`🔖 ${m.ref}: ${l.ref}`);
   for(const [k,v] of saleMsgFacts(l,lg))add(k,v);
   if(has(l.bedrooms)||has(l.bathrooms))add(m.rb,`${has(l.bedrooms)?l.bedrooms:"—"} / ${has(l.bathrooms)?l.bathrooms:"—"}`);
   add(m.size,has(l.size)?l.size+" sqft":"");add(m.furnishing,furnLabel(l.furnishing,lg));add(m.parking,l.parking);
