@@ -3403,15 +3403,17 @@ document.addEventListener("visibilitychange",()=>{if(!document.hidden)loadWeathe
 /* ================= v7: buyer, company tick, standalone tenancy, clauses, drafts, signatures, IC, inventory, reminders ================= */
 Object.assign(REM_DEF,{vH2:4,vH3:1,renew1:3,renew2:1});
 const INV_DEF=["Air conditioner","Water heater","Ceiling fan","Refrigerator","Washing machine","Bed frame","Mattress","Wardrobe","Sofa","Dining table & chairs","Television","Curtains","Cooker hob","Cooker hood","Microwave","Access card","Main door keys"];
-const INV_KEYS={"living hall":"living","living":"living","dining":"dining","kitchen":"kitchen","master bedroom":"mbed","master bathroom":"mbath","bedroom":"bed","bathroom":"bath","laundry / balcony":"laundry","laundry":"laundry","balcony":"laundry","others":"other","other":"other"};
+const INV_KEYS={"entrance":"entrance","walkway":"walkway","living hall":"living","living":"living","dining":"dining","kitchen":"kitchen","master bedroom":"mbed","master bathroom":"mbath","bedroom":"bed","bathroom":"bath","laundry / balcony":"laundry","laundry":"laundry","balcony":"laundry","others":"other","other":"other"};
 const INV_ZONES=[
+ {k:"entrance",n:"Entrance",items:["Built-in grill door","Door bell"]},
+ {k:"walkway",n:"Walkway",items:["LED light"]},
  {k:"living",n:"Living hall",items:["Air conditioner","Ceiling fan","Television","Sofa","Coffee table","Side table"]},
  {k:"dining",n:"Dining",items:["Dining table & chairs","Cabinet"]},
- {k:"kitchen",n:"Kitchen",items:["Microwave","Refrigerator","Cooker hob","Cooker hood","Rice cooker","Kitchen cabinet","Sink","Water heater"]},
- {k:"mbed",n:"Master bedroom",items:["Air conditioner","Ceiling fan","Television","Wardrobe","Built-in wardrobe","Dressing table","Bed frame","Mattress","Bedside table","Curtains"]},
- {k:"mbath",n:"Master bathroom",items:["Water heater","Shower","Toilet bowl","Sink","Mirror","Exhaust fan"]},
- {k:"bed",n:"Bedroom",items:["Air conditioner","Ceiling fan","Wardrobe","Bed frame","Mattress","Curtains"]},
- {k:"bath",n:"Bathroom",items:["Water heater","Shower","Toilet bowl","Sink","Mirror","Exhaust fan"]},
+ {k:"kitchen",n:"Kitchen",items:["Microwave","Refrigerator","Cooker hob","Cooker hood","Rice cooker","Kitchen cabinet","Sink","Water heater","Dryer","LED light"]},
+ {k:"mbed",n:"Master bedroom",items:["Air conditioner","Ceiling fan","Television","Wardrobe","Built-in wardrobe","Dressing table","Bed frame","Mattress","Bedside table","Curtains","Curtain rail","LED light"]},
+ {k:"mbath",n:"Master bathroom",items:["Water heater","Shower","Toilet bowl","Sink","Mirror","Rack with mirror","Exhaust fan"]},
+ {k:"bed",n:"Bedroom",items:["Air conditioner","Ceiling fan","Wardrobe","Bed frame","Mattress","Curtains","Curtain rail","LED light"]},
+ {k:"bath",n:"Bathroom",items:["Water heater","Shower","Toilet bowl","Sink","Mirror","Rack with mirror","Exhaust fan"]},
  {k:"laundry",n:"Laundry / Balcony",items:["Washing machine","Clothes rack"]},
  {k:"other",n:"Others",items:["Access card","Main door keys"]}
 ];
@@ -3570,10 +3572,9 @@ agreementPdf=async function(btn,draft){
     if(x.extra.length){body=newPage();add(heading("ADDITIONAL TERMS"));x.extra.forEach((s,i)=>add(para(`${i+1}. ${s}`)))}
     const srcs=[];
     if(inv.length){
-      body=newPage();add(heading("INVENTORY LIST"));
-      const row=(c,hd)=>{const d=document.createElement("div");d.style.cssText=`display:grid;grid-template-columns:28px 1.6fr 44px 80px 1.4fr 96px;gap:8px;align-items:center;padding:5px 0;border-bottom:1px solid ${hd?"#111":"#ccc"};${hd?"font-weight:700;":""}`;d.innerHTML=c;return d};
-      add(row(`<span>#</span><span>Item</span><span>Qty</span><span>Condition</span><span>Remarks</span><span>Photo</span>`,1));
-      inv.forEach((it,i)=>{const src=it.photo?img(it.photo):"";if(src)srcs.push(src);add(row(`<span>${i+1}</span><span>${esc(it.name)}</span><span>${esc(it.qty||1)}</span><span>${esc(L.en.Y.conds[it.cond]||"")}</span><span>${esc(it.note||"")}</span><span>${src?`<img src="${src}" style="width:90px;height:64px;object-fit:cover;border-radius:3px">`:""}</span>`))});
+      body=newPage();invScheduleBlocks(b,SG).forEach(add);
+      const ph=invPhotoBlocks(b,srcs);if(ph.length){body=newPage();add(heading("PHOTO RECORD"));ph.forEach(add)}
+      body=newPage();add(heading("SIGNATURES"));
     }
     const L_=b.landlord||{},T_=b.tenant||{};
     const sig=document.createElement("div");sig.style.cssText="margin-top:28px;display:grid;grid-template-columns:1fr 1fr;gap:36px 40px";
@@ -3737,8 +3738,8 @@ function invInstances(rooms){
   for(const z of invZonesCfg()){
     if(z.k==="mbed"){if(B>=1)out.push({key:"mbed",title:z.n,items:z.items})}
     else if(z.k==="mbath"){if(ens)out.push({key:"mbath",title:z.n,items:z.items})}
-    else if(z.k==="bed"){for(let i=2;i<=B;i++)out.push({key:"bed"+i,title:`${z.n} ${i}`,items:z.items})}
-    else if(z.k==="bath"){const n=T-(ens?1:0);for(let i=1;i<=n;i++)out.push({key:"bath"+i,title:`${z.n} ${i}`,items:z.items})}
+    else if(z.k==="bed"){for(let i=2;i<=B;i++)out.push({key:"bed"+i,title:`${z.n==="Bedroom"?"Room":z.n} ${i}`,items:z.items})}
+    else if(z.k==="bath"){const n=T-(ens?1:0);for(let i=1;i<=n;i++)out.push({key:"bath"+i,title:ens&&z.n==="Bathroom"?`Common bathroom${n>1?" "+i:""}`:`${z.n} ${i}`,items:z.items})}
     else out.push({key:z.k,title:z.n,items:z.items})
   }
   return out;
@@ -3759,7 +3760,7 @@ function invRoomsPanel(){const Y=t("Y"),R=invSt.rooms,dis=canWrite?"":"disabled"
   return `<div class="panel inv-rooms"><div class="fields">
    <div class="f"><span>${esc(Y.invBed)}</span><div class="actions"><button class="btn mini" type="button" data-y="invbed:-1" ${dis}>−</button><b class="num">${R.bed}</b><button class="btn mini" type="button" data-y="invbed:1" ${dis}>+</button></div></div>
    <div class="f"><span>${esc(Y.invBath)}</span><div class="actions"><button class="btn mini" type="button" data-y="invbath:-1" ${dis}>−</button><b class="num">${R.bath}</b><button class="btn mini" type="button" data-y="invbath:1" ${dis}>+</button></div></div>
-   <label class="f full" style="flex-direction:row;align-items:center;gap:8px"><input type="checkbox" id="invEns" ${R.ens?"checked":""} ${dis}> ${esc(Y.invEns)}</label>
+   <label class="f full" style="flex-direction:row;align-items:center;gap:8px"><input type="checkbox" id="invEns" style="width:20px;height:20px;flex:none" ${R.ens?"checked":""} ${dis}> ${esc(Y.invEns)}</label>
   </div><p class="hint" style="margin:8px 0 0">${esc(Y.invRoomsHint)}</p></div>`}
 function invRoomAdj(k,d){if(!invSt)return;invSt.rooms[k]=Math.min(12,Math.max(0,(+invSt.rooms[k]||0)+d));if(invSt.rooms.bath===0)invSt.rooms.ens=false;invSt.list=invMerge(invSt.rooms,invSt.list);renderInv()}
 function invPanel(b){
@@ -3769,7 +3770,7 @@ function invPanel(b){
 function openInv(){const b=bookings.find(x=>x.id===(agree?.id||bOpen));if(!b)return;const have=b.inv||[];
   const rooms={bed:1,bath:1,ens:false,...(b.invRooms||{})};
   const list=invMerge(rooms,have.map(i=>({...i})));
-  invSt={id:b.id,back:mode,list,rooms};mode="inv";renderInv()}
+  invSt={id:b.id,back:mode,list,rooms,hand:{...(b.invHand||{})}};mode="inv";renderInv()}
 function renderInv(){
   const b=bookings.find(x=>x.id===invSt.id);if(!b)return closeSheet();const Y=t("Y"),dis=canWrite?"":"disabled";
   $("#sheet").innerHTML=`<div class="sheet-bar"><div class="wrap"><button class="btn ghost" type="button" data-y="invback:">‹ ${t("back")}</button><h2>${esc(Y.invT)}</h2></div></div>
@@ -3780,8 +3781,8 @@ function renderInv(){
       <label>${esc(Y.cond)}<select data-inv="${i}:cond" ${dis}>${Object.entries(Y.conds).map(([k,v])=>`<option value="${k}" ${it.cond===k?"selected":""}>${esc(v)}</option>`).join("")}</select></label>
       <label class="inv-note">${esc(Y.note)}<input data-inv="${i}:note" value="${esc(it.note||"")}" ${dis}></label></div>
      <div class="inv-ph">${it.photo?`<img src="${img(it.photo)}" alt="">`:""}${canWrite&&assets?`<button class="btn mini" type="button" data-y="invph:${i}">📷 ${esc(Y.photo)}</button>`:""}${canWrite?`<button class="btn mini ghost" type="button" data-y="invdel:${i}" aria-label="${esc(Y.del)}">✕</button>`:""}</div></div>`).join("")}</div>
-   ${canWrite?`<div class="pg-in"><input id="invNew" placeholder="${esc(Y.invAddPh)}"><button class="btn mini" type="button" data-y="invadd:">${esc(Y.invAdd)}</button></div>`:""}
-   <input type="file" id="invFile" accept="image/*" capture="environment" hidden></div>
+   ${canWrite?`<div class="pg-in"><select id="invZone" aria-label="Room">${invInstances(invSt.rooms).map(z=>`<option value="${esc(z.key)}">${esc(z.title)}</option>`).join("")}</select><input id="invNew" placeholder="${esc(Y.invAddPh)}"><button class="btn mini" type="button" data-y="invadd:">${esc(Y.invAdd)}</button></div>`:""}
+   ${invHandPanel()}<button class="btn" type="button" data-y="invpdf:" id="invPdfBtn">📄 下载 Inventory PDF</button><input type="file" id="invFile" accept="image/*" capture="environment" hidden></div>
   ${canWrite?`<div class="save-bar"><div class="wrap"><button class="btn" type="button" data-y="invback:">${t("cancel")}</button><button class="btn primary" type="button" data-y="invsave:" id="invSaveBtn">${esc(Y.invSave)}</button></div></div>`:""}`;
   showSheet();
 }
@@ -3796,9 +3797,76 @@ document.addEventListener("change",async e=>{
 });
 async function invSave(){
   const btn=$("#invSaveBtn");if(btn)btn.disabled=true;
-  try{await db.collection("bookings").doc(invSt.id).update({inv:invSt.list.map(({photoFresh,...x})=>x),invRooms:invSt.rooms,updatedAt:Date.now()});toast(yt("saved"));invBack()}catch(e){if(btn)btn.disabled=false;toast(t("eSave"))}
+  try{await db.collection("bookings").doc(invSt.id).update({inv:invSt.list.map(({photoFresh,...x})=>x),invRooms:invSt.rooms,invHand:invSt.hand,updatedAt:Date.now()});toast(yt("saved"));invBack()}catch(e){if(btn)btn.disabled=false;toast(t("eSave"))}
 }
 function invBack(){const bk=invSt?.back,id=invSt?.id;invSt=null;if(bk==="agree"&&agree){mode="agree";renderAgreement()}else{bOpen=id;mode="bdetail";renderBooking()}}
+
+/* ---------- handover record + "Third Schedule" layout for the inventory list ---------- */
+const HAND_GROUPS=[["清洁与检查",[["clean","打扫 House cleaning","Done"],["aircon","冷气服务 Air-cond service","Done"],["lights","灯 Lights","All lights functioning"]]],
+  ["水电表读数",[["water","水表 Water meter"],["elec","电表 Electricity (kWh)"]]],
+  ["门卡",[["parking","停车卡数量"],["serialPark","停车卡号码"],["lift","电梯卡数量"],["serialLift","电梯卡号码"]]],
+  ["钥匙数量",[["sticker","Car sticker"],["kGrill","铁门 Grill door"],["kMain","大门 Main door"],["kRoom","每间房 Each room"],["kMail","信箱 Mailbox"]]],
+  ["提早交屋",[["date","交屋日期 Handover date"]]]];
+function invHandPanel(){
+  const h=invSt.hand,dis=canWrite?"":"disabled";
+  return `<div class="panel"><h3>交屋记录 Handover</h3>${HAND_GROUPS.map(([g,fs])=>`<p style="margin:12px 0 6px;font-weight:600">${g}</p><div class="fields">${fs.map(([k,lab,sug])=>`<label class="f">${lab}<input data-hand="${k}" ${k==="date"?'type="date"':""} ${sug?`placeholder="${sug}"`:""} value="${esc(h[k]||"")}" ${dis}></label>`).join("")}</div>`).join("")}</div>`;
+}
+document.addEventListener("input",e=>{const k=e.target.dataset?.hand;if(k&&invSt)invSt.hand[k]=e.target.value});
+/* returns the schedule as page blocks; each block is small enough to move to the next page */
+function invScheduleBlocks(b,sigs){
+  const h=b.invHand||{},items=(b.inv||[]).filter(i=>i.on),out=[],line="______";
+  const el=html=>{const d=document.createElement("div");d.innerHTML=html;out.push(d);return d};
+  el(`<div style="text-align:center"><div style="font-size:16px;font-weight:700">THIRD SCHEDULE</div><div>(which forms an essential part of this Agreement)</div></div>`);
+  const zones=[];for(const it of items){const n=it.zn||"Others";let z=zones.find(x=>x.n===n);if(!z)zones.push(z={n,items:[]});z.items.push(it)}
+  const size=z=>z.items.length+2,chunks=[[]];let used=0;
+  for(const z of zones){if(used+size(z)>56&&chunks[chunks.length-1].length){chunks.push([]);used=0}chunks[chunks.length-1].push(z);used+=size(z)}
+  const zoneHTML=z=>`<div style="font-weight:700;margin-top:8px;text-transform:uppercase">${esc(z.n)}</div>${z.items.map(it=>`<div style="display:grid;grid-template-columns:40px 1fr;line-height:1.5"><span>${esc(it.qty||1)} pc</span><span>${esc(it.name)}${it.note?" ("+esc(it.note)+")":""}${it.cond&&it.cond!=="good"?" - "+esc(L.en.Y.conds[it.cond]||""):""}</span></div>`).join("")}`;
+  chunks.forEach((ch,ci)=>{
+    const total=ch.reduce((s,z)=>s+size(z),0),left=[],right=[];let n=0;
+    for(const z of ch){if(!right.length&&(!left.length||n+size(z)/2<=total/2)){left.push(z);n+=size(z)}else right.push(z)}
+    el(`<div style="border:1px solid #333">${ci?"":`<div style="border-bottom:1px solid #333;padding:5px;text-align:center">${esc(b.listingAddress||b.listingTitle||line)}</div>`}<div style="display:grid;grid-template-columns:1fr 1fr"><div style="padding:0 10px 8px">${left.map(zoneHTML).join("")}</div><div style="padding:0 10px 8px;border-left:1px solid #333">${right.map(zoneHTML).join("")}</div></div></div>`);
+  });
+  const td=(x,a="")=>`<td ${a} style="border:1px solid #333;padding:2px 7px;vertical-align:middle">${x}</td>`;
+  const table=rows=>`<table style="width:100%;border-collapse:collapse">${rows}</table>`;
+  el(table(`<tr>${td("<b>Remark</b>",'width="180"')}${td("")}</tr>`+[["House cleaning",h.clean],["Air-cond service",h.aircon],["Lights",h.lights]].map(([a,v])=>`<tr>${td("<b>"+a+"</b>")}${td(esc(v||""))}</tr>`).join("")));
+  const v=x=>esc(has(x)?x:""),rooms=Math.max(1,Number(b.invRooms?.bed)||1);
+  const keys=[["Car sticker",h.sticker],["Grill door",h.kGrill],["Main door",h.kMain],...Array.from({length:rooms},(_,i)=>[i?`Room ${i+1}`:"Master bedroom",h.kRoom]),["Mailbox",h.kMail]];
+  el(table(`<tr>${td("<b>No.</b>",'width="30"')}${td("<b>Item</b>",'width="170"')}${td("<b>Qty</b>",'width="50"')}${td("<b>Details</b>")}${td("<b>Serial no.</b>",'width="130"')}</tr>
+    <tr>${td("a)")}${td("Water meter reading")}${td("")}${td((v(h.water)||line)+" meter")}${td("N/A")}</tr>
+    <tr>${td("b)")}${td("Electricity meter reading")}${td("")}${td((v(h.elec)||line)+" kWh")}${td("N/A")}</tr>
+    <tr>${td("c)",'rowspan="2"')}${td("Card access",'rowspan="2"')}${td(v(h.parking))}${td("Parking card")}${td(v(h.serialPark))}</tr>
+    <tr>${td(v(h.lift))}${td("Lift card")}${td(v(h.serialLift))}</tr>
+    ${keys.map(([n,q],i)=>`<tr>${i?"":td("d)",`rowspan="${keys.length}"`)+td("Keys",`rowspan="${keys.length}"`)}${td(v(q))}${td(n)}${i?"":td("N/A",`rowspan="${keys.length}"`)}</tr>`).join("")}
+    <tr>${td("e)")}${td(`Both parties agree to the early handover of the premises to the Tenant on ${h.date?esc(String(h.date).split("-").reverse().join("/")):"___/___/______"}. The Tenant shall be responsible for the upkeep of the premises from this date, including the utility bills, as per the Tenancy Agreement.`,'colspan="4"')}</tr>`));
+  const box=(r,s)=>`<span style="display:flex;align-items:center;gap:8px"><b>${r}</b><span style="display:inline-flex;width:110px;height:44px;border:1px solid #333;align-items:center;justify-content:center">${s?`<img src="${s.img}" style="max-width:104px;max-height:40px">`:""}</span></span>`;
+  el(`<div style="display:flex;justify-content:flex-end;gap:28px;margin-top:10px">${box("LANDLORD",sigs?.l)}${box("TENANT",sigs?.t)}</div>`);
+  return out;
+}
+function invPhotoBlocks(b,srcs){
+  const list=(b.inv||[]).filter(i=>i.on&&i.photo),out=[];
+  for(let i=0;i<list.length;i+=2){const d=document.createElement("div");d.style.cssText="display:grid;grid-template-columns:1fr 1fr;gap:14px";
+    d.innerHTML=list.slice(i,i+2).map((it,j)=>{const src=img(it.photo);srcs.push(src);return `<div style="border:1px solid #ccc;padding:6px"><img src="${src}" style="width:100%;height:230px;object-fit:contain"><div><b>${i+j+1}. ${esc(it.name)}</b> · ${esc(it.zn||"")}</div></div>`}).join("");out.push(d)}
+  return out;
+}
+/* standalone PDF of the schedule (saves the list first) */
+async function invPdf(){
+  const btn=$("#invPdfBtn");if(!invSt||!downloads||!window.jspdf||!window.html2canvas){toast(t("pdfErr"));return}
+  if(btn)btn.disabled=true;
+  const b={...bookings.find(x=>x.id===invSt.id),inv:invSt.list,invRooms:invSt.rooms,invHand:invSt.hand};
+  const host=document.createElement("div");host.style.cssText="position:fixed;left:-12000px;top:0;pointer-events:none";document.body.appendChild(host);
+  try{
+    if(canWrite)await db.collection("bookings").doc(invSt.id).update({inv:invSt.list.map(({photoFresh,...x})=>x),invRooms:invSt.rooms,invHand:invSt.hand,updatedAt:Date.now()});
+    const newPage=()=>{const p=document.createElement("div");p.style.cssText='width:794px;height:1123px;box-sizing:border-box;padding:44px 60px;background:#fff;color:#111;font:12.5px/1.5 Arial,sans-serif';const body=document.createElement("div");body.style.cssText="height:100%;overflow:hidden;display:flex;flex-direction:column;gap:10px";p.appendChild(body);host.appendChild(p);return body};
+    let body=newPage();const add=x=>{body.appendChild(x);if(body.scrollHeight>body.clientHeight+1&&body.children.length>1){body.removeChild(x);body=newPage();body.appendChild(x)}};
+    invScheduleBlocks(b,(b.sigs||{}).ta).forEach(add);
+    const srcs=[],ph=invPhotoBlocks(b,srcs);if(ph.length){body=newPage();ph.forEach(add)}
+    await Promise.all(srcs.map(loadImg));
+    const pdf=new window.jspdf.jsPDF({unit:"pt",format:"a4",compress:true}),pages=[...host.children];
+    for(let i=0;i<pages.length;i++){const c=await html2canvas(pages[i],{scale:2,width:794,height:1123,windowWidth:1200,scrollX:0,scrollY:0,useCORS:true,backgroundColor:"#ffffff",logging:false});if(i)pdf.addPage();pdf.addImage(c.toDataURL("image/jpeg",.9),"JPEG",0,0,595.28,841.89)}
+    await downloads.save({filename:safeName(`Inventory ${b.no||""}`)+".pdf",data:pdf.output("blob")});
+  }catch(e){if(e?.code!=="declined")toast(t("pdfErr"))}
+  host.remove();if(btn)btn.disabled=false;
+}
 
 /* ---------- C9: viewings ---------- */
 const vNew=v=>has(v.r2H)||!has(v.mornTime);
@@ -3853,7 +3921,8 @@ async function yAct(spec,el){
     case "invsave":return invSave();
     case "invbed":return invRoomAdj("bed",+x);
     case "invbath":return invRoomAdj("bath",+x);
-    case "invadd":{const v=($("#invNew")?.value||"").trim();if(!v)return;const j=invSt.list.map(z=>z.zk).lastIndexOf("other");invSt.list.splice(j>=0?j+1:invSt.list.length,0,{name:v,zk:"other",zn:j>=0?invSt.list[j].zn:"Others",on:true,qty:1,cond:"good",note:"",photo:""});return renderInv()}
+    case "invpdf":return invPdf();
+    case "invadd":{const v=($("#invNew")?.value||"").trim();if(!v)return;const zk=$("#invZone")?.value||"other",ins=invInstances(invSt.rooms).find(z=>z.key===zk),j=invSt.list.map(z=>z.zk).lastIndexOf(zk);invSt.list.splice(j>=0?j+1:invSt.list.length,0,{name:v,zk,zn:ins?ins.title:"Others",on:true,qty:1,cond:"good",note:"",photo:""});return renderInv()}
     case "invdel":{const it=invSt.list.splice(+x,1)[0];if(it?.photo&&it.photoFresh)assets?.delete(it.photo).catch(()=>{});return renderInv()}
     case "invph":invPhotoIdx=+x;return $("#invFile")?.click();
   }
