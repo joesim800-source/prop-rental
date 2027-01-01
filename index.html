@@ -1973,6 +1973,27 @@ function calcSplitHTML(b){
     ${row(bt("ownerHand"),money(r2(c.balance-ag)),"hl")}${row(bt("ownerTotal"),money(r2(c.sub-ag)),"b")}
     ${row(bt("tenantTotal"),money(r2(c.earn+c.balance)),"b")}</div>`;
 }
+/* payment bills to send to the customer: one for the owner transfer, one for the agent transfer */
+function payBillHTML(b){
+  if(b.kind==="sale"||(!num(b.rent)&&!has(b.bookingFee)))return"";
+  const c=bTotals(b),rent=num(b.rent),months=has(b.feeM)?Number(b.feeM):1,sstR=has(b.sst)?Number(b.sst):8;
+  const hasComm=has(b.commAmt),comm=r2(hasComm?num(b.commAmt):rent*months),sst=b.sstOn?r2(comm*sstR/100):0,stamp=num(b.fees),ag=r2(comm+sst+stamp);
+  const ownerPay=r2(c.balance-ag),L_=b.landlord||{};
+  const ob=[L_.bank,L_.acct].filter(Boolean).join(" · ")||"—",ab=[b.agBank,b.agAcct].filter(Boolean).join(" · ")||"—";
+  const tr=(a,v,cls="")=>`<tr class="${cls}"><td style="padding:4px 0">${a}</td><td style="padding:4px 0;text-align:right;white-space:nowrap">${v}</td></tr>`;
+  const card=(title,amt,rows,bank)=>`<div style="background:#FAEEDA;border-radius:16px;padding:16px 16px 14px;margin:12px 0;font-family:var(--font-sans);color:#412402">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px"><p style="margin:0;font-size:13px;font-weight:500">${title}</p><p style="margin:0;font-size:22px;font-weight:500;background:#FAC775;padding:2px 10px;border-radius:8px">${money(amt)}</p></div>
+    <table style="width:100%;border-collapse:collapse;font-size:12px;color:#633806">${rows}</table>
+    <p style="margin:10px 0 0;font-size:11px;color:#854F0B">${bank}</p></div>`;
+  const ownerRows=tr("预付租金 Advance Rental",money(c.adv))+tr("押金 Security Deposit",money(num(b.secDep)))+tr("水电押金 Utility Deposit",money(num(b.utilDep)))+tr("门禁 / 停车卡 Access &amp; Car Park",money(num(b.accDep)))
+    +tr("签约前应付 Before Signing",money(c.balance),"b")+tr("减：Booking 订金（已付屋主）","− "+money(c.earn))+tr("减：代理佣金及印花税","− "+money(ag));
+  const agentRows=tr("佣金 Commission"+(has(b.commAmt)?"":` （${months} 个月）`),money(comm))+(sst?tr(`SST（${sstR}%）`,money(sst)):"")+tr("印花税 Stamp Fee",money(stamp))+tr("合计 Total",money(ag),"b");
+  return `<div style="max-width:380px;margin:8px auto 0">
+    <p style="margin:12px 0 0;font-size:12px;color:var(--text-secondary)">收款单 Payment Summary</p>
+    ${card("转给屋主 Pay to Owner",ownerPay,ownerRows,"银行 · 户口：自动填入屋主资料 "+esc(ob))}
+    ${card("转给代理 Pay to Agent",ag,agentRows,"银行 · 户口：后台设置 "+esc(ab))}
+    <p style="margin:4px 0 0;font-size:11px;color:var(--text-muted);text-align:center">两笔合计 ${money(r2(ownerPay+ag))}</p></div>`;
+}
 function calcHTML0(b){
   if(b.earnBy==="owner")return calcSplitHTML(b);
   const c=bTotals(b),mo=k=>has(b[k])?` <small>(${esc(b[k])} ${bt("mUnit")})</small>`:"",row=(lab,v,cls="")=>`<span class="${cls}">${lab}</span><span class="v ${cls}">${v}</span>`;
@@ -2181,7 +2202,7 @@ function renderBooking(){
     ${on("agreement")&&bKind(b)!=="sale"?`<div class="panel share-cta"><p><b style="color:var(--ink)">${bt("agT")}</b>${b.agreement?` · <span class="pill b-signed">${bt("agHas")}</span>`:""}<br>${esc(bt("agP"))}</p><button class="btn primary" type="button" data-act="open-agree">${b.agreement||b.agVer?bt("agOpen"):bt("agBtn")}</button></div>`:""}
     ${icPanel(b)}${invPanel(b)}
     <div class="panel" ${bKind(b)==="sale"?"hidden":""}><h3>${bt("tenancy")}</h3><dl class="facts">${f(bt("start"),esc(fmtDate(b.start)))}${f(bt("termL").replace(/[（(].*$/,""),esc(termStr(b)))}${f(bt("end"),esc(fmtDate(b.end)))}${f(t("rent"),m(b.rent))}${f(bt("date"),esc(fmtDate(b.date)))}</dl></div>
-    <div class="panel" ${bKind(b)==="sale"?"hidden":""}><h3>${bt("calcT")}</h3>${calcHTML(b)}<dl class="facts" style="margin-top:12px">${f(bt("fees"),m(b.fees))}${f(bt("disb"),m(b.disb))}${f(bt("payMethod"),esc(b.payMethod))}</dl></div>
+    <div class="panel" ${bKind(b)==="sale"?"hidden":""}><h3>${bt("calcT")}</h3>${calcHTML(b)}${payBillHTML(b)}<dl class="facts" style="margin-top:12px">${f(bt("fees"),m(b.fees))}${f(bt("disb"),m(b.disb))}${f(bt("payMethod"),esc(b.payMethod))}</dl></div>
     <div class="panel" ${bKind(b)==="sale"?"hidden":""}><h3>${bt("execT")}</h3><dl class="facts">${f(bt("execDays"),esc(b.execDays))}${f(bt("interest"),esc(b.interest))}${f(bt("feeM"),esc(b.feeM))}${f(bt("sst"),esc(b.sst))}${f(bt("feeAmt"),m(b.feeAmt))}${f(bt("agBank"),esc(b.agBank))}${f(bt("agAcct"),esc(b.agAcct))}${f(bt("agName"),esc(b.agName))}${f(bt("agRen"),esc(b.agRen))}</dl></div>
     <div class="panel private"><h3>${esc(partLabel("l",bKind(b)))} <span class="lock-tag">${LOCK}${t("internalOnly")}</span></h3><dl class="facts">
       ${isCo(L_)?f(ptt("coName"),esc(L_.company))+f(ptt("coReg"),esc(L_.reg))+f(ptt("desig"),esc(L_.desig)):""}${f(isCo(L_)?ptt("pic"):bt("name"),esc(L_.name))}${f(bt("ic"),esc(L_.ic))}${f(bt("phone"),ph(L_.phone))}${f(bt("email"),esc(L_.email))}${f(bt("bank"),esc(L_.bank))}${f(bt("acct"),esc(L_.acct))}${f(bt("l_wName"),esc(L_.wName))}${f(bt("l_wIc"),esc(L_.wIc))}</dl>${L_.address?`<p class="desc" style="margin-top:10px">${esc(L_.address)}</p>`:""}</div>
