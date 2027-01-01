@@ -2122,11 +2122,11 @@ function payDefaults(v){
   const p=v==="2"?"ag2":v==="3"?"ag3":"ag";
   return {payAcct:v||"1",agBank:P[p+"Bank"]||"",agAcct:P[p+"Acct"]||"",agName:P[p+"Name"]||"",agRen:P[p+"Ren"]||""};
 }
-function payChoices(cur){
-  const P=agentPrefs,T=PAY_T[lang],opts=[["co",T.co],["1",`Agent 1 ${T.no} ${P.agName||""}`],["2",`Agent 2 ${T.no} ${P.ag2Name||""}`]];
-  if(P.ag3Name||cur==="3")opts.push(["3",`Agent 3 ${T.no} ${P.ag3Name||""}`]);
-  return opts.map(([k,v])=>`<option value="${k}" ${(cur||"1")===k?"selected":""}>${esc(v)}</option>`).join("");
+function payTicks(cur){
+  const P=agentPrefs,T=PAY_T[lang],v=cur||"1",opts=[["1","Agent 1 "+T.no,P.agName],["2","Agent 2 "+T.no,P.ag2Name],["3","Agent 3 "+T.no,P.ag3Name],["co",T.co,""]];
+  return `<fieldset style="border:0;padding:0;margin:14px 0 4px"><legend style="font-weight:700;margin-bottom:8px">${esc(T.pick)}</legend><input type="hidden" id="b_payAcct" value="${esc(v)}">${opts.map(([k,lab,name])=>`<label style="display:flex;align-items:center;gap:10px;padding:11px 12px;margin-bottom:6px;border:1px solid var(--line);border-radius:12px;cursor:pointer"><input type="radio" name="payTick" value="${k}" ${v===k?"checked":""} style="width:20px;height:20px;flex:none;accent-color:var(--accent)"><span><b>${esc(lab)}</b>${name?" · "+esc(name):""}</span></label>`).join("")}</fieldset>`;
 }
+document.addEventListener("change",e=>{if(e.target.name!=="payTick")return;const h=$("#b_payAcct");if(!h)return;h.value=e.target.value;h.dispatchEvent(new Event("input",{bubbles:true}))});
 function billNumbers(b){
   const c=bTotals(b),rent=num(b.rent),months=has(b.feeM)?Number(b.feeM):1,sstR=has(b.sst)?Number(b.sst):8;
   const hasComm=has(b.commAmt),comm=r2(hasComm?num(b.commAmt):rent*months),sst=b.sstOn?r2(comm*sstR/100):0,stamp=num(b.fees),ag=r2(comm+sst+stamp);
@@ -2311,12 +2311,11 @@ function renderBookingForm(){
       ${mo("accDep",bt("accDep"),true)}${mo("fees",bt("fees"))}${mo("disb",bt("disb"))}
       <label class="f">${bt("payMethod")}<select id="b_payMethod">${pms.map(p=>`<option ${bval("payMethod")===p?"selected":""}>${p}</option>`).join("")}${bval("payMethod")&&!pms.includes(bval("payMethod"))?`<option selected>${esc(bval("payMethod"))}</option>`:""}</select></label>
       <p class="hint full" style="margin:0">${esc(bt("calcNote"))}</p></div>
-      <div id="bsum"></div></div>
+      ${payTicks(bval("payAcct"))}<div id="bsum"></div></div>
     <div class="panel" ${SALE?"hidden":""}><h3>${bt("execT")}</h3><div class="fields">
       ${fi("execDays",bt("execDays"),'inputmode="numeric"')}${fi("interest",bt("interest"),'inputmode="decimal"')}
       ${fi("feeM",bt("feeM"),'inputmode="decimal" class="bfee"')}${fi("sst",bt("sst"),'inputmode="decimal" class="bfee"')}${mo("feeAmt",bt("feeAmt"),true)}<label class="f">${esc(bt("commAmt"))}<input id="b_commAmt" inputmode="decimal" value="${esc(bval("commAmt"))}"></label><label class="f full" style="flex-direction:row;align-items:center;gap:8px"><input type="checkbox" id="b_sstOn" ${bval("sstOn")?"checked":""}> ${esc(bt("sstOn"))}</label></div></div>
     <div class="panel" ${SALE?"hidden":""}><h3>${bt("agentT")}</h3><div class="fields">
-      <label class="f full">${esc(PAY_T[lang].pick)}<select id="b_payAcct">${payChoices(bval("payAcct"))}</select></label>
       ${fi("agBank",bt("agBank"),'placeholder="Maybank"')}${fi("agAcct",bt("agAcct"),'inputmode="numeric"')}${fi("agName",bt("agName"))}${fi("agRen",bt("agRen"),'placeholder="PEA / REN"')}
       <p class="hint full" style="margin:-4px 0 0">${bt("agRemember")}</p></div></div>
     <div class="panel private"><h3>${esc(partLabel("l",K))} <span class="lock-tag">${LOCK}${t("internalOnly")}</span></h3><div class="fields">
