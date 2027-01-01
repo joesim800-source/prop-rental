@@ -815,7 +815,7 @@ function buildMsg(l,lg,inclAddr,inclRef){
   const d=L[lg],m=d.m,out=[];
   out.push("🏠 "+(l.title||d.untitled));
   if(inclRef&&l.ref)out.push(`🔖 ${m.ref}: ${l.ref}`);
-  if(l.area){out.push("📍 "+l.area);out.push("🗺️ Google Map: https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(l.area))}
+  if(l.area){out.push("📍 "+l.area);out.push("🗺️ Google Map: https://www.google.com/maps/search/?api=1&query="+encodeURIComponent([l.condo,l.area].filter(Boolean).join(", ")))}
   out.push(...msgPriceLines(l,lg));
   out.push("");
   const add=(k,v)=>{if(has(v))out.push(`• ${k}: ${v}`)};
@@ -1258,7 +1258,7 @@ function parseListingText(text){
   const all=String(text||"").split(/\n/).map(x=>x.trim()).filter(Boolean),isB=x=>/^[•\-\*·]/.test(x),out={};
   const bullets=all.filter(isB).map(x=>x.replace(/^[•\-\*·]\s*/,""));
   const plain=all.filter(x=>!isB(x)&&!/^(google map|ref|available|actual picture|interested|contact|try fill|fill this|please fill)/i.test(x)&&!/https?:\/\//.test(x));
-  if(plain[0]){out.title=plain[0];out.area=plain[0]}
+  if(plain[0]){out.title=plain[0];out.area=plain[0];out.condo=plain[0].split(",")[0].trim()}
   let m=text.match(/Ref\s*[:：]\s*([A-Za-z0-9\-\/]+)/i);if(m)out.ref=m[1];
   m=text.match(/RM\s*([\d,]+(?:\.\d+)?)/i);if(m)out.rent=m[1].replace(/,/g,"");
   for(const b of bullets){
@@ -1275,7 +1275,7 @@ function fillListing(btn){
   const st=$("#ps_lst"),text=($("#pt_lst")?.value||"").trim();
   if(!text){if(st)st.textContent=t("pasteEmpty");return}
   const r=parseListingText(text);let n=0;
-  for(const k of ["title","area","rent","ref","bedrooms","bathrooms","parking","size","furnishing"]){const el=document.getElementById(k),v=r[k];if(el&&v){el.value=v;n++}}
+  for(const k of ["title","condo","area","rent","ref","bedrooms","bathrooms","parking","size","furnishing"]){const el=document.getElementById(k),v=r[k];if(el&&v){el.value=v;n++}}
   if(st)st.textContent=n?t("pasted")(n):t("pasteNone");
 }
 async function autoFill(kind,btn){
@@ -1776,6 +1776,7 @@ function renderForm(){
       <label class="f full">${t("deal")}<select id="deal">${["rent","sale","both"].map(k=>`<option value="${k}" ${val("deal")===k?"selected":""}>${esc(t("dealOpts")[k])}</option>`).join("")}</select></label>
       <label class="f full">${t("ref")}${inp("ref",`placeholder="${esc(t("refPh"))}" autocapitalize="characters"`)}</label>
       <label class="f full">${t("title")} <span class="req">*</span>${inp("title",`placeholder="${esc(t("titlePh"))}"`)}</label>
+      <label class="f full">${esc(t("condoName"))}${inp("condo",`placeholder="${esc(t("condoPh"))}"`)}</label>
       <label class="f">${t("unitNo")} <span class="lock-tag">${LOCK}</span>${inp("unitNo",`placeholder="${esc(t("unitPh"))}"`)}</label>
       <label class="f">${t("address")} <span class="lock-tag">${LOCK}</span>${inp("address",`placeholder="${esc(t("addressPh"))}"`)}</label>
       <p class="hint full" style="margin:-4px 0 0;color:var(--lock)">${esc(t("addrPrivate"))}</p>
@@ -1865,7 +1866,7 @@ async function saveForm(e){
   if(dl!=="rent"&&g("price")===""){err.textContent=t("ePrice");$("#price").focus();return}
   if(!g("oname")){err.textContent=t("eOwner");$("#oname").focus();return}
   const now=Date.now();
-  const data={deal:dl,price:n("price"),tenure:g("tenure"),leaseYrs:g("leaseYrs"),titleType:g("titleType"),landStatus:g("landStatus"),ownerMin:n("ownerMin"),loanBal:n("loanBal"),ref:g("ref"),title:g("title"),unitNo:g("unitNo"),address:g("address"),area:g("area"),type:g("type"),typeOther:g("type")==="other"?g("typeOther"):"",rent:n("rent"),deposit:g("deposit"),
+  const data={deal:dl,price:n("price"),tenure:g("tenure"),leaseYrs:g("leaseYrs"),titleType:g("titleType"),landStatus:g("landStatus"),ownerMin:n("ownerMin"),loanBal:n("loanBal"),ref:g("ref"),title:g("title"),condo:g("condo"),unitNo:g("unitNo"),address:g("address"),area:g("area"),type:g("type"),typeOther:g("type")==="other"?g("typeOther"):"",rent:n("rent"),deposit:g("deposit"),
     bedrooms:g("bedrooms"),bathrooms:g("bathrooms"),size:n("size"),furnishing:g("furnishing"),parking:g("parking"),
     availableFrom:g("availableFrom"),status:g("status")||"available",description:g("description"),
     owner:{type:g("otype")||"ind",company:g("otype")==="company"?g("ocomp"):"",reg:g("otype")==="company"?g("oreg"):"",desig:g("otype")==="company"?g("odesig"):"",name:g("oname"),phone:g("ophone"),email:g("oemail"),ic:g("oic"),address:g("oaddr")},remarks:g("remarks"),
@@ -1905,6 +1906,9 @@ Object.assign(L.en.b,{agWa:"My WhatsApp (for share messages, e.g. 0123456789)"})
 Object.assign(L.zh,{lstPasteT:"粘贴房源资料，自动填写",lstPastePh:"把房源资料整段贴在这里，例如：\nElevia Residences, Taman Tasik Prima, Puchong\n• 3+1 Bedroom\n• 2 Bathroom\n• 2 Car Park\n• BU 1218 sqft\n• Partially F\n• RM1650\nRef: P3405"});
 Object.assign(L.ms,{lstPasteT:"Tampal maklumat rumah, isi automatik",lstPastePh:"Tampal maklumat rumah di sini, contoh seperti di atas"});
 Object.assign(L.en,{lstPasteT:"Paste listing details, auto-fill",lstPastePh:"Paste the whole listing here, e.g.:\nElevia Residences, Taman Tasik Prima, Puchong\n• 3+1 Bedroom\n• 2 Bathroom\n• 2 Car Park\n• BU 1218 sqft\n• Partially F\n• RM1650\nRef: P3405"});
+Object.assign(L.zh,{condoName:"Condo / 项目名字（生成 Google Map 用）",condoPh:"例：Elevia Residences"});
+Object.assign(L.ms,{condoName:"Nama kondo / projek (untuk Google Map)",condoPh:"cth: Elevia Residences"});
+Object.assign(L.en,{condoName:"Condo / project name (used for Google Map)",condoPh:"e.g. Elevia Residences"});
 const bt=k=>t("b")[k];
 const num=v=>has(v)?Number(v)||0:0;
 const bTotals=b=>{const adv=has(b.advance)?num(b.advance):num(b.bookingFee);const earn=num(b.bookingFee);const sub=adv+num(b.secDep)+num(b.utilDep)+num(b.accDep);const balance=r2(sub-earn);const fees=num(b.fees)+num(b.disb);return{adv,earn,sub,balance,fees,grand:r2(balance+fees),total:balance}};
