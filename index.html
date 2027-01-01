@@ -783,7 +783,7 @@ function renderDetail(){
       <div class="addr">${(l.unitNo||l.address)?`<span title="${esc(t("addrPrivate"))}">${LOCK} ${esc([l.unitNo,l.address].filter(Boolean).join(", "))}</span>${l.area?" · ":""}`:""}${esc(l.area||"")}</div>
     </div>
     ${on("share")||on("social")||(on("viewings")&&canWrite&&l.status!=="sold")?`<div class="panel share-cta"><p>${esc(t("shareP"))}</p><div class="actions">${on("share")?`<button class="btn primary" type="button" data-act="share">${ICON_SHIELD}${t("share")}</button>`:""}${on("viewings")&&canWrite&&l.status!=="sold"?`<button class="btn" type="button" data-act="new-viewing">${vt("add")}</button>`:""}${on("social")&&canWrite?`<button class="btn" type="button" data-so="new:${esc(l.id)}">📣 ${esc(sot("btn"))}</button>`:""}</div></div>`:""}
-    <div class="panel"><h3>${t("prop")}</h3><dl class="facts">${factsHTML(l)}</dl>${l.description?`<p class="desc" style="margin-top:14px">${esc(l.description)}</p>`:""}</div>
+    <div class="panel"><h3>${t("prop")}</h3><dl class="facts">${factsHTML(l)}</dl></div>
     <div class="panel private"><h3>${t("ownerInfo")} <span class="lock-tag">${LOCK}${t("internalOnly")}</span></h3>
       <div class="owner-card"><div class="avatar">${esc((o.name||"?").trim().charAt(0))}</div>
       <div class="owner-info"><div class="name">${esc(o.name||"—")}</div>
@@ -791,6 +791,7 @@ function renderDetail(){
         ${o.email?`<div class="contact"><span>${esc(o.email)}</span><button class="btn mini" type="button" data-copy="${esc(o.email)}">${t("copy")}</button></div>`:""}
       </div></div>
       ${privExtra(l)}
+      ${l.description?`<dl class="remark"><dt>${esc(t("desc"))} 🔒</dt><dd class="desc">${esc(l.description)}</dd></dl>`:""}
       ${l.remarks||o.notes?`<dl class="remark"><dt>${t("remark")}</dt><dd class="desc">${esc(l.remarks||o.notes)}</dd></dl>`:""}
     </div>
     ${otherPanel(l)}
