@@ -828,7 +828,6 @@ function buildMsg(l,lg,inclAddr,inclRef,inclVid){
   for(const [,v] of saleMsgFacts(l,lg))add(v);
   for(const line of msgPriceLines(l,lg))out.push("• "+line.replace(/^\S+\s+/,"").replace(/^[^:：]+[:：]\s*/,""));
   if(inclRef&&l.ref)out.push(`🔖 ${m.ref}: ${l.ref}`);
-  if(l.description){out.push("");out.push(l.description)}
   const mapQ=[l.condo,l.area].filter(Boolean).join(", ");
   out.push("");
   if(mapQ)out.push("🗺️ Google Map: https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(mapQ));
@@ -1445,7 +1444,7 @@ function pdfPages(l,lg,inclAddr,inclRef,inclPhotos){
   const photo=(id,h)=>`<div style="width:100%;height:${h}px;flex:none;border-radius:10px;background:#DFEEE8 url('${img(id)}') center/cover no-repeat"></div>`;
   const small=`<div style="display:flex;justify-content:space-between;gap:16px;font-size:13px;color:#5B6A64;border-bottom:2px solid #1E6B57;padding-bottom:10px"><span style="font-weight:700;color:#15201C">${esc(l.title||d.untitled)}</span><span>${esc(priceText(l,lg))}</span></div>`;
   const footer=`<div style="margin-top:auto;border-top:1px solid #DAE2DF;padding-top:10px;font-size:12px;color:#5B6A64;line-height:1.6"><div style="color:#1E6B57;font-weight:500">${esc(m.interested)}</div><div>${esc(m.disclaimer)}</div></div>`;
-  const longDesc=(l.description||"").length>420||(!ph.length&&(l.description||"").length>1400);
+  const longDesc=false; // description is internal only: never shown in customer PDFs or messages
   const descBlock=t=>`<div style="font-size:14px;line-height:1.75;white-space:pre-wrap">${esc(t)}</div>`;
   let pages=[];
   pages.push(pg(`
@@ -1455,9 +1454,7 @@ function pdfPages(l,lg,inclAddr,inclRef,inclPhotos){
     </div>
     ${ph[0]?photo(ph[0],430):""}
     ${facts.length?`<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px 24px">${facts.map(([k,v])=>`<div><div style="font-size:12px;color:#5B6A64">${esc(k)}</div><div style="font-size:16px;font-weight:500">${esc(v)}</div></div>`).join("")}</div>`:""}
-    ${l.description&&!longDesc?descBlock(l.description):""}
     ${footer}`));
-  if(l.description&&longDesc)pages.push(pg(small+descBlock(l.description)+footer));
   const rest=ph.slice(1);
   for(let i=0;i<rest.length;i+=2){
     const pair=rest.slice(i,i+2);
