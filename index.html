@@ -1177,6 +1177,9 @@ Object.assign(L.en,{pt:{ptype:"Type",ind:"Individual",company:"Company",coName:"
  intro:"Hi, please fill in the details below (after each colon) and send them back to me. Thank you!"}});
 const ptt=k=>t("pt")[k];
 const isCo=p=>!!p&&(p.type?p.type==="company":!!p.company);
+Object.assign(L.zh,{floorLevel:"楼层等级",floorLevelOpts:{low:"低层 Low floor",medium:"中层 Medium floor",high:"高层 High floor"}});
+Object.assign(L.ms,{floorLevel:"Tahap tingkat",floorLevelOpts:{low:"Tingkat rendah (Low floor)",medium:"Tingkat sederhana (Medium floor)",high:"Tingkat tinggi (High floor)"}});
+Object.assign(L.en,{floorLevel:"Floor level",floorLevelOpts:{low:"Low floor",medium:"Medium floor",high:"High floor"}});
 const SLOCAL={zh:{name:"姓名",ic:"身份证/护照",nat:"国籍",phone:"电话",email:"电邮",job:"职业",address:"地址",occ:"入住人数",emName:"紧急联络人",emPhone:"紧急联络电话",company:"公司名称",reg:"公司注册号码",caddr:"公司地址",pic:"负责人",desig:"职位",bank:"银行",acct:"户口号码"},
  ms:{name:"Nama",ic:"No. IC/Pasport",nat:"Warganegara",phone:"Telefon",email:"E-mel",job:"Pekerjaan",address:"Alamat",occ:"Bilangan penghuni",emName:"Nama hubungan kecemasan",emPhone:"Telefon kecemasan",company:"Nama syarikat",reg:"No. pendaftaran syarikat",caddr:"Alamat syarikat",pic:"Pegawai bertanggungjawab",desig:"Jawatan",bank:"Bank",acct:"No. akaun"}};
 const SEN={name:"Name",ic:"IC/Passport",nat:"Nationality",phone:"Phone",email:"Email",job:"Occupation",address:"Address",occ:"No. of occupants",emName:"Emergency contact name",emPhone:"Emergency contact phone",company:"Company name",reg:"Company reg no",caddr:"Company address",pic:"Person in charge",desig:"Designation",bank:"Bank",acct:"Account no"};
@@ -1752,7 +1755,7 @@ async function agreementPdf(btn){
 }
 
 /* ================= form ================= */
-const FIELDS=["otype","ocomp","oreg","odesig","deal","price","tenure","leaseYrs","titleType","landStatus","ownerMin","loanBal","oic","oaddr","cat","ref","typeOther","title","unitNo","address","area","type","rent","deposit","bedrooms","bathrooms","size","furnishing","parking","availableFrom","status","otherEvery","description","oname","ophone","oemail","remarks"];
+const FIELDS=["otype","ocomp","oreg","odesig","deal","price","tenure","leaseYrs","titleType","landStatus","ownerMin","loanBal","oic","oaddr","cat","ref","typeOther","title","unitNo","address","area","floorLevel","type","rent","deposit","bedrooms","bathrooms","size","furnishing","parking","availableFrom","status","otherEvery","description","oname","ophone","oemail","remarks"];
 function openForm(id){
   const l=id?listings.find(x=>x.id===id):null;
   form={editId:id||null,photos:(l?.photos||[]).map(p=>({id:p})),removed:[],uploading:0,base:l,draft:null,videos:(l?.videos||[]).map(v=>({...v})),removedV:[],vUploading:0};
@@ -1790,6 +1793,7 @@ function renderForm(){
       <label class="f">${t("address")} <span class="lock-tag">${LOCK}</span>${inp("address",`placeholder="${esc(t("addressPh"))}"`)}</label>
       <p class="hint full" style="margin:-4px 0 0;color:var(--lock)">${esc(t("addrPrivate"))}</p>
       <label class="f">${t("area")}${inp("area",`placeholder="${esc(t("areaPh"))}"`)}</label>
+      <label class="f">${t("floorLevel")}${sel("floorLevel",t("floorLevelOpts"))}</label>
       <label class="f">${t("cat")}<select id="cat"><option value="">${t("choose")}</option>${TYPE_GROUPS.map(([g])=>`<option value="${g}" ${val("cat")===g?"selected":""}>${esc(t("tg")[g])}</option>`).join("")}</select></label>
       <label class="f">${t("type")}<select id="type" ${val("cat")?"":"disabled"}>${subOptions(val("cat"),val("type"))}</select></label>
       <label class="f" id="typeOtherWrap" ${val("type")==="other"?"":"hidden"}>${t("typeOther")}${inp("typeOther",`placeholder="${esc(t("typeOtherPh"))}"`)}</label>
@@ -1875,7 +1879,7 @@ async function saveForm(e){
   if(dl!=="rent"&&g("price")===""){err.textContent=t("ePrice");$("#price").focus();return}
   if(!g("oname")){err.textContent=t("eOwner");$("#oname").focus();return}
   const now=Date.now();
-  const data={deal:dl,price:n("price"),tenure:g("tenure"),leaseYrs:g("leaseYrs"),titleType:g("titleType"),landStatus:g("landStatus"),ownerMin:n("ownerMin"),loanBal:n("loanBal"),ref:g("ref"),title:g("title"),condo:g("condo"),unitNo:g("unitNo"),address:g("address"),area:g("area"),type:g("type"),typeOther:g("type")==="other"?g("typeOther"):"",rent:n("rent"),deposit:g("deposit"),
+  const data={deal:dl,price:n("price"),tenure:g("tenure"),leaseYrs:g("leaseYrs"),titleType:g("titleType"),landStatus:g("landStatus"),ownerMin:n("ownerMin"),loanBal:n("loanBal"),ref:g("ref"),title:g("title"),condo:g("condo"),unitNo:g("unitNo"),address:g("address"),area:g("area"),floorLevel:g("floorLevel"),type:g("type"),typeOther:g("type")==="other"?g("typeOther"):"",rent:n("rent"),deposit:g("deposit"),
     bedrooms:g("bedrooms"),bathrooms:g("bathrooms"),size:n("size"),furnishing:g("furnishing"),parking:g("parking"),
     availableFrom:g("availableFrom"),status:g("status")||"available",description:g("description"),
     owner:{type:g("otype")||"ind",company:g("otype")==="company"?g("ocomp"):"",reg:g("otype")==="company"?g("oreg"):"",desig:g("otype")==="company"?g("odesig"):"",name:g("oname"),phone:g("ophone"),email:g("oemail"),ic:g("oic"),address:g("oaddr")},remarks:g("remarks"),
