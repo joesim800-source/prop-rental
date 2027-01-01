@@ -1986,18 +1986,18 @@ function payBillHTML(b){
   const ownerPay=r2(c.balance-ag),L_=b.landlord||{};
   const row=(a,v,bold=false)=>`<div style="display:flex;justify-content:space-between;gap:8px;padding:5px 0;font-size:13px;${bold?"font-weight:600;":""}"><span>${a}</span><span style="white-space:nowrap">${v}</span></div>`;
   const top=`<div style="background:#fff;border-radius:16px;padding:16px;border:1px solid #E5E5E0;font-family:var(--font-sans);color:#1f1f1f">
-    <p style="margin:0 0 6px;font-size:14px;font-weight:600">签约前应付 Before Signing</p>
-    ${row("预付租金 Advance Rental",money(c.adv))}${row("押金 Security Deposit",money(num(b.secDep)))}${row("水电押金 Utility Deposit",money(num(b.utilDep)))}${row("门禁 / 停车卡 Access &amp; Car Park",money(num(b.accDep)))}
-    <div style="border-top:1px solid #E5E5E0;margin-top:4px">${row("小计 Subtotal",money(c.sub),true)}</div>
-    ${row("减：Booking 订金（已付给屋主）","− "+money(c.earn))}
-    <div style="border-top:1px solid #E5E5E0;margin-top:4px">${row("签约前应付 Total",money(c.balance),true)}</div></div>`;
+    <p style="margin:0 0 6px;font-size:14px;font-weight:600">Before Signing</p>
+    ${row("Advance Rental",money(c.adv))}${row("Security Deposit",money(num(b.secDep)))}${row("Utility Deposit",money(num(b.utilDep)))}${row("Access Card &amp; Car Park",money(num(b.accDep)))}
+    <div style="border-top:1px solid #E5E5E0;margin-top:4px">${row("Subtotal",money(c.sub),true)}</div>
+    ${row("Less: Booking deposit (paid to owner)","− "+money(c.earn))}
+    <div style="border-top:1px solid #E5E5E0;margin-top:4px">${row("Total before signing",money(c.balance),true)}</div></div>`;
   const card=(title,amt,lines)=>`<div style="background:#FAC775;border-radius:16px;padding:16px;margin-top:12px;color:#412402;font-family:var(--font-sans)">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><p style="margin:0;font-size:14px;font-weight:500">${title}</p><p style="margin:0;font-size:22px;font-weight:500">${money(amt)}</p></div>
     ${lines.map(x=>`<p style="margin:6px 0 0;font-size:12px">${x}</p>`).join("")}</div>`;
-  const ownerCard=card("转给屋主 Pay to Owner",ownerPay,[`银行 Bank：${esc(L_.bank||"自动填入屋主资料")}`,`户口 Account：${esc(L_.acct||"自动填入屋主资料")}`]);
-  const agLines=[`佣金 Commission${hasComm?"":`（${months} 个月）`} ${money(comm)}`+(sst?` + SST（${sstR}%）${money(sst)}`:"")+` + 印花税 Stamp Fee ${money(stamp)}`,`银行 Bank / 户口 Account：${esc(b.agBank||"后台设置的代理资料")}${b.agAcct?" · "+esc(b.agAcct):""}`];
-  const agentCard=card("转给代理 Pay to Agent",ag,agLines);
-  return `<div style="max-width:380px;margin:8px auto 0">${top}<p style="margin:14px 0 0;font-size:13px;font-weight:600;font-family:var(--font-sans);color:var(--text-primary)">转账安排 Transfer</p>${ownerCard}${agentCard}</div>`;
+  const ownerCard=card("Pay to Owner",ownerPay,[`Bank: ${esc(L_.bank||"Auto-filled from owner details")}`,`Account: ${esc(L_.acct||"Auto-filled from owner details")}`]);
+  const agLines=[`Commission${hasComm?"":` (${months} month${months>1?"s":""})`} ${money(comm)}`+(sst?` + SST (${sstR}%) ${money(sst)}`:"")+` + Stamp Fee ${money(stamp)}`,`Bank / Account: ${esc(b.agBank||"Per agent details in back office")}${b.agAcct?" · "+esc(b.agAcct):""}`];
+  const agentCard=card("Pay to Agent",ag,agLines);
+  return `<div style="max-width:380px;margin:8px auto 0">${top}<p style="margin:14px 0 0;font-size:13px;font-weight:600;font-family:var(--font-sans);color:var(--text-primary)">Transfer</p>${ownerCard}${agentCard}</div>`;
 }
 /* plain-text version of the payment bill, for sending on WhatsApp */
 function billText(b){
@@ -2006,33 +2006,33 @@ function billText(b){
   const hasComm=has(b.commAmt),comm=r2(hasComm?num(b.commAmt):rent*months),sst=b.sstOn?r2(comm*sstR/100):0,stamp=num(b.fees),ag=r2(comm+sst+stamp);
   const ownerPay=r2(c.balance-ag),L_=b.landlord||{};
   return [
-    "📄 收款单 Payment Summary",
+    "📄 Payment Summary",
     b.listingTitle?"🏠 "+b.listingTitle:"",
     "",
-    "签约前应付 Before Signing",
-    `• 预付租金 Advance Rental: ${money(c.adv)}`,
-    `• 押金 Security Deposit: ${money(num(b.secDep))}`,
-    `• 水电押金 Utility Deposit: ${money(num(b.utilDep))}`,
-    `• 门禁 / 停车卡 Access & Car Park: ${money(num(b.accDep))}`,
-    `小计 Subtotal: ${money(c.sub)}`,
-    `减：Booking 订金（已付给屋主）: − ${money(c.earn)}`,
-    `签约前应付 Total: ${money(c.balance)}`,
+    "Before Signing",
+    `• Advance Rental: ${money(c.adv)}`,
+    `• Security Deposit: ${money(num(b.secDep))}`,
+    `• Utility Deposit: ${money(num(b.utilDep))}`,
+    `• Access Card & Car Park: ${money(num(b.accDep))}`,
+    `Subtotal: ${money(c.sub)}`,
+    `Less: Booking deposit (paid to owner): − ${money(c.earn)}`,
+    `Total before signing: ${money(c.balance)}`,
     "",
-    "转账安排 Transfer",
-    `转给屋主 Pay to Owner: ${money(ownerPay)}`,
-    `银行 Bank: ${L_.bank||"—"}`,
-    `户口 Account: ${L_.acct||"—"}`,
+    "Transfer",
+    `Pay to Owner: ${money(ownerPay)}`,
+    `Bank: ${L_.bank||"—"}`,
+    `Account: ${L_.acct||"—"}`,
     "",
-    `转给代理 Pay to Agent: ${money(ag)}`,
-    `佣金 Commission${hasComm?"":` （${months} 个月）`} ${money(comm)}${sst?` + SST（${sstR}%）${money(sst)}`:""} + 印花税 Stamp Fee ${money(stamp)}`,
-    `银行 Bank / 户口 Account: ${[b.agBank,b.agAcct].filter(Boolean).join(" · ")||"—"}`
+    `Pay to Agent: ${money(ag)}`,
+    `Commission${hasComm?"":` (${months} month${months>1?"s":""})`} ${money(comm)}${sst?` + SST (${sstR}%) ${money(sst)}`:""} + Stamp Fee ${money(stamp)}`,
+    `Bank / Account: ${[b.agBank,b.agAcct].filter(Boolean).join(" · ")||"—"}`
   ].join("\n").replace(/\n{3,}/g,"\n\n");
 }
 /* WhatsApp button that opens a chat with the tenant and the bill text already filled in */
 function billShareBtn(b){
   const txt=billText(b);if(!txt)return"";
   const href=(waPhone(b.tenant?.phone)||"https://wa.me/")+"?text="+encodeURIComponent(txt);
-  return `<div class="actions" style="margin:8px 0 0"><a class="btn primary" href="${esc(href)}" target="_blank" rel="noopener">📤 WhatsApp 发收款单</a></div>`;
+  return `<div class="actions" style="margin:8px 0 0"><a class="btn primary" href="${esc(href)}" target="_blank" rel="noopener">📤 Send bill on WhatsApp</a></div>`;
 }
 function calcHTML0(b){
   if(b.earnBy==="owner")return calcSplitHTML(b);
