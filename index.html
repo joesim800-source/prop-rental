@@ -828,7 +828,7 @@ function buildMsg(l,lg,inclAddr,inclRef,inclVid){
   if(has(l.facing))add((m.facing||"Facing")+": "+l.facing);
   for(const [,v] of saleMsgFacts(l,lg))add(v);
   for(const line of msgPriceLines(l,lg))out.push("• "+line.replace(/^\S+\s+/,"").replace(/^[^:：]+[:：]\s*/,""));
-  if(inclRef&&l.ref)out.push(`Ref: ${l.ref}`);
+  if(inclRef&&l.ref)out.push(`• Ref: ${l.ref}`);
   const mapQ=[l.condo,l.area].filter(Boolean).join(", ");
   out.push("");
   const vl=inclVid?vidLines(l,lg):"";
