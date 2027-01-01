@@ -2146,7 +2146,8 @@ document.addEventListener("input",e=>{
 });
 function updateBSum(){
   const b={};for(const k of ["earnM","bookingFee","advM","advance","secM","secDep","utilM","utilDep","accDep","fees","disb","rent","earnBy","feeM","sst","commAmt"])b[k]=$("#b_"+k)?.value??"";b.sstOn=!!$("#b_sstOn")?.checked;
-  if($("#bsum"))$("#bsum").innerHTML=calcHTML(b);
+  b.agBank=$("#b_agBank")?.value||"";b.agAcct=$("#b_agAcct")?.value||"";b.landlord={bank:$("#b_l_bank")?.value||"",acct:$("#b_l_acct")?.value||""};
+  if($("#bsum"))$("#bsum").innerHTML=(payBillHTML(b)||calcHTML(b))+(payBillHTML(b)?`<p class="calc-note">${esc(yt("limit"))}</p>`:"");
 }
 async function saveBooking(e){
   e.preventDefault();
