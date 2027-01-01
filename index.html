@@ -989,13 +989,14 @@ function bookingSummary(){
 
 /* ================= renewal reminders ================= */
 const renewDays=b=>b.end?daysUntil(b.end):null;
-const renewActive=b=>b.status!=="cancelled"&&b.end&&!["renewed","ending"].includes(b.renewStatus)&&todayIso()>=addMonths(b.end,-(Number(rem("renew1"))||3))&&renewDays(b)>=-30;
+const renewActive=b=>b.status!=="cancelled"&&b.end&&!["renewed","ending","done"].includes(b.renewStatus)&&todayIso()>=addMonths(b.end,-(Number(rem("renew1"))||3))&&renewDays(b)>=-30;
 function renewWhen(b){const n=renewDays(b);return n<0?`<span class="ren-bad">${esc(bt("renPast")(-n))}</span>`:`<b class="num" style="display:inline">${esc(bt("renDays")(n))}</b>`}
+function renLeft(b){const n=renewDays(b);if(n===null||n<0)return"";return bt("renLeft")(Math.max(1,Math.ceil(n/30)))}
 function renewBanner(){
   if(!db)return"";
   const list=bookings.filter(renewActive).sort((a,b)=>renewDays(a)-renewDays(b));
   if(!list.length)return"";
-  return `<div class="renew"><h2>${esc(bt("renT"))} · ${list.length}</h2><p class="hint" style="margin:0 0 4px">${esc(yt("renHint")(rem("renew1"),rem("renew2")))}</p>${list.map(b=>`<div class="ren-row"><div class="ren-main"><b>${esc(b.listingTitle||"")}${b.listingRef?" · #"+esc(b.listingRef):""}</b><span>${esc(b.tenant?.name||"")} · ${esc(bt("renEnd"))} ${esc(fmtDate(b.end))} · ${renewWhen(b)}${b.renewStatus?` · ${esc(bt("renStatus")[b.renewStatus]||"")}`:""}</span></div><div class="actions"><button class="btn mini primary" type="button" data-renew="open:${esc(b.id)}">${bt("renOpen")}</button>${b.tenant?.phone?phoneActions(b.tenant.phone):""}</div></div>`).join("")}</div>`;
+  return `<div class="renew"><h2>${esc(bt("renT"))} · ${list.length}</h2><p class="hint" style="margin:0 0 4px">${esc(bt("renHint"))}</p>${list.map(b=>`<div class="ren-row"><div class="ren-main"><b>${esc(b.listingTitle||"")}${b.listingRef?" · #"+esc(b.listingRef):""}</b><span>${esc(b.tenant?.name||"")} · ${esc(bt("renEnd"))} ${esc(fmtDate(b.end))} · ${renewWhen(b)}${renLeft(b)?` · ${esc(renLeft(b))}`:""}${b.renewStatus?` · ${esc(bt("renStatus")[b.renewStatus]||"")}`:""}</span></div><div class="actions"><button class="btn mini primary" type="button" data-renew="open:${esc(b.id)}">${bt("renOpen")}</button>${b.tenant?.phone?phoneActions(b.tenant.phone):""}</div></div>`).join("")}</div>`;
 }
 function renewPanel(b){
   if(!b.end||b.status==="cancelled")return"";
@@ -1003,7 +1004,7 @@ function renewPanel(b){
   const id=esc(b.id),st=b.renewStatus;
   return `<div class="panel"><h3>${bt("renPanelT")} ${st?`<span class="pill ${st==="renewed"?"g-keys":st==="ending"?"g-cancelled":"g-signed"}">${esc(bt("renStatus")[st])}</span>`:""}</h3>
    <p style="margin:0 0 10px">${esc(bt("renEnd"))} <b class="num">${esc(fmtDate(b.end))}</b> · ${renewWhen(b)}</p>
-   ${canWrite?`<div class="actions">${st!=="renewed"?`<button class="btn primary" type="button" data-renew="new:${id}">${bt("renNew")}</button>`:""}${!st?`<button class="btn" type="button" data-renew="renewing:${id}">${bt("renStatus").renewing}</button>`:""}${st!=="renewed"?`<button class="btn" type="button" data-renew="renewed:${id}">${bt("renDone")}</button>`:""}${st!=="ending"?`<button class="btn" type="button" data-renew="ending:${id}">${bt("renStop")}</button>`:""}${st?`<button class="btn ghost" type="button" data-renew="clear:${id}">${bt("renUndo")}</button>`:""}</div><p class="hint">${esc(bt("renNote"))}</p>`:""}</div>`;
+   ${canWrite?`<div class="actions">${st!=="renewed"?`<button class="btn primary" type="button" data-renew="new:${id}">${bt("renNew")}</button>`:""}${!st?`<button class="btn" type="button" data-renew="renewing:${id}">${bt("renStatus").renewing}</button>`:""}${st!=="done"?`<button class="btn primary" type="button" data-renew="done:${id}">${bt("renFollow")}</button>`:""}${st!=="renewed"?`<button class="btn" type="button" data-renew="renewed:${id}">${bt("renDone")}</button>`:""}${st!=="ending"?`<button class="btn" type="button" data-renew="ending:${id}">${bt("renStop")}</button>`:""}${st?`<button class="btn ghost" type="button" data-renew="clear:${id}">${bt("renUndo")}</button>`:""}</div><p class="hint">${esc(bt("renNote"))}</p>`:""}</div>`;
 }
 async function setRenew(id,v){try{await db.collection("bookings").doc(id).update({renewStatus:v,updatedAt:Date.now()})}catch(e){toast(t("eSave"))}}
 function openRenewal(id){
@@ -1958,6 +1959,10 @@ Object.assign(L.en,{csBtn:"Search condo address",csNeed:"Enter the condo name fi
 Object.assign(L.zh.b,{ag2Name:"代理 2 名字",ag2Wa:"代理 2 电话（WhatsApp）",ag2Ren:"代理 2 REN / Rent code",ag3Name:"代理 3 名字",ag3Wa:"代理 3 电话（WhatsApp）",ag3Ren:"代理 3 REN / Rent code"});
 Object.assign(L.ms.b,{ag2Name:"Nama ejen 2",ag2Wa:"Telefon ejen 2 (WhatsApp)",ag2Ren:"REN ejen 2 / Rent code",ag3Name:"Nama ejen 3",ag3Wa:"Telefon ejen 3 (WhatsApp)",ag3Ren:"REN ejen 3 / Rent code"});
 Object.assign(L.en.b,{ag2Name:"Agent 2 name",ag2Wa:"Agent 2 phone (WhatsApp)",ag2Ren:"Agent 2 REN / Rent code",ag3Name:"Agent 3 name",ag3Wa:"Agent 3 phone (WhatsApp)",ag3Ren:"Agent 3 REN / Rent code"});
+Object.assign(L.zh.b,{renHint:"租约到期前 3 个月开始提醒，分别在还剩 3、2、1 个月时出现。跟进完成后按“跟进完成”，就不再提醒。",renLeft:n=>`还有 ${n} 个月到期`,renFollow:"跟进完成"});
+Object.assign(L.ms.b,{renHint:"Peringatan bermula 3 bulan sebelum tamat, pada baki 3, 2 dan 1 bulan. Tekan 'Susulan selesai' untuk berhenti.",renLeft:n=>`${n} bulan lagi`,renFollow:"Susulan selesai"});
+Object.assign(L.en.b,{renHint:"Reminders start 3 months before expiry, at 3, 2 and 1 month(s) left. Press 'Follow-up done' to stop.",renLeft:n=>`${n} month(s) left`,renFollow:"Follow-up done"});
+(L.zh.b.renStatus=L.zh.b.renStatus||{}).done="跟进完成";(L.ms.b.renStatus=L.ms.b.renStatus||{}).done="Susulan selesai";(L.en.b.renStatus=L.en.b.renStatus||{}).done="Follow-up done";
 const bt=k=>t("b")[k];
 const num=v=>has(v)?Number(v)||0:0;
 const bTotals=b=>{const adv=has(b.advance)?num(b.advance):num(b.bookingFee);const earn=num(b.bookingFee);const sub=adv+num(b.secDep)+num(b.utilDep)+num(b.accDep);const balance=r2(sub-earn);const fees=num(b.fees)+num(b.disb);return{adv,earn,sub,balance,fees,grand:r2(balance+fees),total:balance}};
