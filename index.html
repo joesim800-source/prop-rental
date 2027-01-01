@@ -2241,7 +2241,7 @@ function phoneActions(p){if(!p)return"";return `<a class="btn mini" href="${telH
 function bRow(b,showListing=true){
   const st=b.status||"booked",ph=b.tenant?.phone;
   return `<div class="brow"><button type="button" class="brow-open" data-bopen="${esc(b.id)}"><div class="brow-main"><b>${esc(b.tenant?.name||"—")}${ph?` <span class="num brow-ph">${esc(ph)}</span>`:""}</b><span>${showListing?esc((b.listingTitle||"")+(b.listingRef?" · #"+b.listingRef:""))+" · ":""}<span class="num">${esc(b.no||"")}</span></span></div>
-   <div class="brow-side">${bKind(b)==="sale"?`<span class="pill g-signed">${esc(yt("saleTag"))}</span>`:stagePill(b)}<span class="num">${esc(fmtDate(b.start))}${b.end?" → "+esc(fmtDate(b.end)):""}</span></div></button>${ph||bKind(b)!=="sale"?`<div class="brow-act">${phoneActions(ph)}${bKind(b)!=="sale"?`<button class="btn mini" type="button" data-y="invgo:${esc(b.id)}">📋 Inventory list</button>`:""}</div>`:""}</div>`;
+   <div class="brow-side">${bKind(b)==="sale"?`<span class="pill g-signed">${esc(yt("saleTag"))}</span>`:stagePill(b)}<span class="num">${esc(fmtDate(b.start))}${b.end?" → "+esc(fmtDate(b.end)):""}</span></div></button>${ph||bKind(b)!=="sale"?`<div class="brow-act">${phoneActions(ph)}${bKind(b)!=="sale"?`<button class="btn mini" type="button" data-y="invgo:${esc(b.id)}">📋 Inventory list</button><button class="btn mini" type="button" data-y="tago:${esc(b.id)}">📄 ${lang==="zh"?"租约":lang==="ms"?"Perjanjian":"Tenancy"}</button>`:""}</div>`:""}</div>`;
 }
 function renderBookings(){
   const el=$("#list");
@@ -2393,7 +2393,7 @@ async function saveBooking(e){
   if(prev)for(const k of BKEEP)if(prev[k]!==undefined)data[k]=prev[k];
   try{await bformIcUpload()}catch(e3){btn.disabled=false;err.textContent=t("up")[e3?.code]||t("eSave");return}
   data.ics={...bform.ics};const icOld=Object.values(prev?.ics||{}),icUnused=[...icOld,...bform.icNew].filter(id=>!Object.values(bform.ics).includes(id));
-  const mark=$("#b_mark")?.checked,renewOf=bform.renewOf;
+  const mark=$("#b_mark")?.checked,renewOf=bform.renewOf,openTa=!bform.editId&&data.kind==="ta";
   try{
     const ref=bform.editId?db.collection("bookings").doc(bform.editId):db.collection("bookings").doc();
     await ref.set(data);
@@ -2402,7 +2402,7 @@ async function saveBooking(e){
     const np={...agentPrefs};for(const k of ["payAcct","feeM","sst","execDays"])if(data[k]!==undefined&&data[k]!=="")np[k]=data[k];
     if(AG.some(k=>String(np[k]??"")!==String(agentPrefs[k]??""))){agentPrefs=np;db.doc("settings/agent").set(np).catch(()=>{})}
     if(renewOf)db.collection("bookings").doc(renewOf).update({renewStatus:"renewed",renewedBy:ref.id}).catch(()=>{});
-    bform=null;toast(bt("saved"));openBooking(ref.id,data.listingId);
+    bform=null;toast(bt("saved"));if(openTa)pendingAgree=ref.id;openBooking(ref.id,data.listingId);
   }catch(e2){btn.disabled=false;err.textContent=e2?.code==="quota_exceeded"?t("eQuota"):e2?.code==="invalid_argument"?t("ePerm"):t("eSave")}
 }
 function cancelBForm(){for(const id of bform?.icNew||[])assets?.delete(id).catch(()=>{});const ed=bform?.editId,lid=bform?.listingId;bform=null;if(ed)openBooking(ed,openId);else if(lid&&listings.some(x=>x.id===lid))openDetail(lid);else closeSheet()}
@@ -4222,6 +4222,7 @@ async function yAct(spec,el){
     case "invbed":return invRoomAdj("bed",+x);
     case "invbath":return invRoomAdj("bath",+x);
     case "invpdf":return invPdf();
+    case "tago":{const id=el.dataset.y.slice(5);openBooking(id,mode==="detail"?openId:null);return openAgreement(id)}
     case "invgo":{const id=el.dataset.y.slice(6);openBooking(id,mode==="detail"?openId:null);agree=null;return openInv()}
     case "invadd":{const v=($("#invNew")?.value||"").trim();if(!v)return;const zk=$("#invZone")?.value||"other",ins=invInstances(invSt.rooms).find(z=>z.key===zk),j=invSt.list.map(z=>z.zk).lastIndexOf(zk);invSt.list.splice(j>=0?j+1:invSt.list.length,0,{name:v,zk,zn:ins?ins.title:"Others",on:true,qty:1,cond:"good",note:"",photo:""});return renderInv()}
     case "invdel":{const it=invSt.list.splice(+x,1)[0];if(it?.photo&&it.photoFresh)assets?.delete(it.photo).catch(()=>{});return renderInv()}
