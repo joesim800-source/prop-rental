@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Prop Rental · 租房房源簿</title>
 <meta name="theme-color" content="#04150F">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -417,6 +417,7 @@ label.f .req{color:var(--danger)}
 .sp-line{height:0;border-top:1px dashed #bbb;margin:-70px 24px 60px;pointer-events:none}
 .sp-act{justify-content:flex-end}
 #icBox{flex-direction:column;gap:12px;background:rgba(0,0,0,.88)}
+html,body{touch-action:pan-x pan-y}
 .ic-stage{position:relative;width:min(560px,96vw);aspect-ratio:4/3;background:#000;border-radius:12px;overflow:hidden;touch-action:none}
 .ic-stage video,.ic-stage canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .ic-frame{position:absolute;left:6%;right:6%;top:50%;aspect-ratio:85.6/54;transform:translateY(-50%);border:3px solid #fff;border-radius:14px;box-shadow:0 0 0 9999px rgba(0,0,0,.5);pointer-events:none}
@@ -3884,6 +3885,8 @@ async function invPdf(){
   host.remove();if(btn)btn.disabled=false;
 }
 
+/* fixed scale like a native app: iOS ignores user-scalable, so block its pinch gesture too */
+for(const ev of ["gesturestart","gesturechange"])document.addEventListener(ev,e=>e.preventDefault(),{passive:false});
 /* ---------- C9: viewings ---------- */
 const vNew=v=>has(v.r2H)||!has(v.mornTime);
 const _vTimes=vTimes;
