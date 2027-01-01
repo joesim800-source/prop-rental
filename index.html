@@ -1981,37 +1981,45 @@ function calcSplitHTML(b){
 /* payment bills to send to the customer: one for the owner transfer, one for the agent transfer */
 const BILL_NOTE="⚠️ Reminder: Please settle the balance above on or before the key handover date. Check your bank's online transfer limit (transaction limit) first, so the transfer does not fail on the day.";
 function payBillHTML(b){
-  if(b.kind==="sale"||(!num(b.rent)&&!has(b.bookingFee)))return"";
-  const c=bTotals(b),rent=num(b.rent),months=has(b.feeM)?Number(b.feeM):1,sstR=has(b.sst)?Number(b.sst):8;
-  const hasComm=has(b.commAmt),comm=r2(hasComm?num(b.commAmt):rent*months),sst=b.sstOn?r2(comm*sstR/100):0,stamp=num(b.fees),ag=r2(comm+sst+stamp);
-  const ownerPay=r2(c.balance-ag),L_=b.landlord||{};
+  const p=billParts(b);if(!p)return"";
+  const c=p.n.c;
   const row=(a,v,bold=false)=>`<div style="display:flex;justify-content:space-between;gap:8px;padding:5px 0;font-size:13px;${bold?"font-weight:600;":""}"><span>${a}</span><span style="white-space:nowrap">${v}</span></div>`;
   const top=`<div style="background:#fff;border-radius:16px;padding:16px;border:1px solid #E5E5E0;font-family:var(--font-sans);color:#1f1f1f">
     <p style="margin:0 0 6px;font-size:14px;font-weight:600">Before Signing</p>
     ${row("Advance Rental",money(c.adv))}${row("Security Deposit",money(num(b.secDep)))}${row("Utility Deposit",money(num(b.utilDep)))}${row("Access Card &amp; Car Park",money(num(b.accDep)))}
     <div style="border-top:1px solid #E5E5E0;margin-top:4px">${row("Subtotal",money(c.sub),true)}</div>
-    ${row("Less: Booking deposit (paid to owner)","− "+money(c.earn))}
+    ${row(p.lessLabel,"− "+money(c.earn))}
     <div style="border-top:1px solid #E5E5E0;margin-top:4px">${row("Total before signing",money(c.balance),true)}</div></div>`;
   const card=(title,amt,lines)=>`<div style="background:#FAC775;border-radius:16px;padding:16px;margin-top:12px;color:#412402;font-family:var(--font-sans)">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><p style="margin:0;font-size:14px;font-weight:500">${title}</p><p style="margin:0;font-size:22px;font-weight:500">${money(amt)}</p></div>
-    ${lines.map(x=>`<p style="margin:6px 0 0;font-size:12px">${x}</p>`).join("")}</div>`;
-  const ownerCard=card("Pay to Owner",ownerPay,[`Bank: ${esc(L_.bank||"Auto-filled from owner details")}`,`Account: ${esc(L_.acct||"Auto-filled from owner details")}`]);
-  const agLines=[`Commission${hasComm?"":` (${months} month${months>1?"s":""})`} ${money(comm)}`+(sst?` + SST (${sstR}%) ${money(sst)}`:"")+` + Stamp Fee ${money(stamp)}`,`Bank / Account: ${esc(b.agBank||"Per agent details in back office")}${b.agAcct?" · "+esc(b.agAcct):""}`];
-  const agentCard=card("Pay to Agent",ag,agLines);
-  return `<div style="max-width:380px;margin:8px auto 0">${top}<p style="margin:14px 0 0;font-size:13px;font-weight:600;font-family:var(--font-sans);color:var(--text-primary)">Transfer</p>${ownerCard}${agentCard}</div>`;
+    ${lines.map(x=>`<p style="margin:6px 0 0;font-size:12px">${esc(x)}</p>`).join("")}</div>`;
+  return `<div style="max-width:380px;margin:8px auto 0">${top}<p style="margin:14px 0 0;font-size:13px;font-weight:600;font-family:var(--font-sans);color:var(--text-primary)">Transfer</p>${card(p.ownerCard.title,p.ownerCard.amt,p.ownerCard.lines)}${card(p.agentCard.title,p.agentCard.amt,p.agentCard.lines)}</div>`;
 }
-/* payment bill as a PNG image (drawn on canvas), shared through the phone's share sheet (WhatsApp) */
-function billModel(b){
-  if(b.kind==="sale"||(!num(b.rent)&&!has(b.bookingFee)))return null;
+/* numbers for the bill: owner holds the deposit (earnBy=owner), or the company/agency holds it (any other value) */
+function billNumbers(b){
   const c=bTotals(b),rent=num(b.rent),months=has(b.feeM)?Number(b.feeM):1,sstR=has(b.sst)?Number(b.sst):8;
   const hasComm=has(b.commAmt),comm=r2(hasComm?num(b.commAmt):rent*months),sst=b.sstOn?r2(comm*sstR/100):0,stamp=num(b.fees),ag=r2(comm+sst+stamp);
-  const ownerPay=r2(c.balance-ag),L_=b.landlord||{};
-  return {
-    rows:[["Advance Rental",money(c.adv)],["Security Deposit",money(num(b.secDep))],["Utility Deposit",money(num(b.utilDep))],["Access Card & Car Park",money(num(b.accDep))]],
-    subtotal:money(c.sub),less:["Less: Booking deposit (paid to owner)","− "+money(c.earn)],total:money(c.balance),
-    owner:{amt:money(ownerPay),lines:[`Bank: ${L_.bank||"Auto-filled from owner details"}`,`Account: ${L_.acct||"Auto-filled from owner details"}`]},
-    agent:{amt:money(ag),lines:[`Commission${hasComm?"":` (${months} month${months>1?"s":""})`} ${money(comm)}`+(sst?` + SST (${sstR}%) ${money(sst)}`:"")+` + Stamp Fee ${money(stamp)}`,`Bank / Account: ${b.agBank||"Per agent details in back office"}${b.agAcct?" · "+b.agAcct:""}`]}
-  };
+  const owner=b.earnBy==="owner";
+  return {owner,c,months,sstR,hasComm,comm,sst,stamp,ag,ownerPay:owner?r2(c.balance-ag):r2(c.balance-stamp),agentPay:owner?ag:stamp};
+}
+function billParts(b){
+  if(b.kind==="sale"||(!num(b.rent)&&!has(b.bookingFee)))return null;
+  const n=billNumbers(b),L_=b.landlord||{};
+  const agentBank=`Bank / Account: ${b.agBank||"Per agent details in back office"}${b.agAcct?" · "+b.agAcct:""}`;
+  const ownerCard=n.owner
+    ?{title:"Pay to Owner",amt:n.ownerPay,lines:[`Bank: ${L_.bank||"Auto-filled from owner details"}`,`Account: ${L_.acct||"Auto-filled from owner details"}`]}
+    :{title:"Pay to Owner (held by company)",amt:n.ownerPay,lines:[`Bank: ${b.agBank||"Per company client account"}`,`Account: ${b.agAcct||"Per company client account"}`]};
+  const agentCard=n.owner
+    ?{title:"Pay to Agent",amt:n.agentPay,lines:[`Commission${n.hasComm?"":` (${n.months} month${n.months>1?"s":""})`} ${money(n.comm)}`+(n.sst?` + SST (${n.sstR}%) ${money(n.sst)}`:"")+` + Stamp Fee ${money(n.stamp)}`,agentBank]}
+    :{title:"Pay to Agent",amt:n.agentPay,lines:["Agreement fee (stamp duty)",agentBank]};
+  return {n,ownerCard,agentCard,lessLabel:n.owner?"Less: Booking deposit (paid to owner)":"Less: Booking deposit (held by company)"};
+}
+function billModel(b){
+  const p=billParts(b);if(!p)return null;const c=p.n.c;
+  return {rows:[["Advance Rental",money(c.adv)],["Security Deposit",money(num(b.secDep))],["Utility Deposit",money(num(b.utilDep))],["Access Card & Car Park",money(num(b.accDep))]],
+    subtotal:money(c.sub),less:[p.lessLabel,"− "+money(c.earn)],total:money(c.balance),
+    owner:{title:p.ownerCard.title,amt:money(p.ownerCard.amt),lines:p.ownerCard.lines},
+    agent:{title:p.agentCard.title,amt:money(p.agentCard.amt),lines:p.agentCard.lines}};
 }
 /* draws the bill on a canvas (draw=false only measures and returns the height) */
 function billLayout(ctx,m,draw){
@@ -2022,7 +2030,6 @@ function billLayout(ctx,m,draw){
   const box=(y,h,fill,stroke)=>{if(!draw)return;ctx.fillStyle=fill;rr(PX,y,CW,h,16);ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=1;rr(PX+.5,y+.5,CW-1,h-1,16);ctx.stroke()}};
   const hline=(y)=>{if(!draw)return;ctx.strokeStyle="#E5E5E0";ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(PX+IN,y+.5);ctx.lineTo(PX+CW-IN,y+.5);ctx.stroke()};
   const wrap=(s,font,maxW)=>{ctx.font=font;const out=[];let cur="";for(const w of s.split(" ")){const t=cur?cur+" "+w:w;if(ctx.measureText(t).width>maxW&&cur){out.push(cur);cur=w}else cur=t}if(cur)out.push(cur);return out};
-  // top white card
   const topH=IN+20+8+m.rows.length*rowH+8+rowH+rowH+8+rowH+IN;
   let y=PX;box(y,topH,"#FFFFFF","#E5E5E0");
   txt("Before Signing",PX+IN,y+IN+14,F("bold",14),"#1f1f1f");
@@ -2036,7 +2043,6 @@ function billLayout(ctx,m,draw){
   y+=topH+14;
   txt("Transfer",PX,y+12,F("bold",13),"#1f1f1f");
   y+=24;
-  // yellow cards
   const card=(title,amt,lines)=>{
     const wrapped=lines.flatMap(l=>wrap(l,F("normal",12),INNER));
     const h=IN+22+wrapped.length*17+IN-4;
@@ -2046,8 +2052,8 @@ function billLayout(ctx,m,draw){
     wrapped.forEach((l,i)=>txt(l,PX+IN,y+IN+38+i*17,F("normal",12),"#412402"));
     y+=h+12;
   };
-  card("Pay to Owner",m.owner.amt,m.owner.lines);
-  card("Pay to Agent",m.agent.amt,m.agent.lines);
+  card(m.owner.title,m.owner.amt,m.owner.lines);
+  card(m.agent.title,m.agent.amt,m.agent.lines);
   return y+PX-12;
 }
 async function billImageBlob(b){
