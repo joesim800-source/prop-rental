@@ -814,27 +814,36 @@ async function deleteListing(){
 /* ================= share to customer ================= */
 function buildMsg(l,lg,inclAddr,inclRef,inclVid){
   const d=L[lg],m=d.m,out=[];
-  if(l.area)out.push("📍 "+l.area);
-  const mapQ=[l.condo,l.area].filter(Boolean).join(", ");
-  if(mapQ)out.push("🗺️ Google Map: https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(mapQ));
-  out.push("");
-  const add=(k,v)=>{if(has(v))out.push(`• ${k}: ${v}`)};
-  add(m.type,typeLabel(l.type,lg,l.typeOther));
-  if(l.floorLevel&&d.floorShort&&d.floorShort[l.floorLevel])add(d.floorLevel,d.floorShort[l.floorLevel]);
-  out.push("🏠 "+(l.title||d.untitled));
-  if(inclRef&&l.ref)out.push(`🔖 ${m.ref}: ${l.ref}`);
-  for(const [k,v] of saleMsgFacts(l,lg))add(k,v);
-  if(has(l.bedrooms)||has(l.bathrooms))add(m.rb,`${has(l.bedrooms)?l.bedrooms:"—"} / ${has(l.bathrooms)?l.bathrooms:"—"}`);
-  add(m.size,has(l.size)?l.size+" sqft":"");add(m.furnishing,furnLabel(l.furnishing,lg));add(m.parking,l.parking);
-  add(m.deposit,l.deposit);
-  for(const line of msgPriceLines(l,lg))out.push("• "+line.replace(/^\S+\s+/,""));
-  add(m.avail,fmtDate(l.availableFrom,lg));
+  const apx=lg==="en"?" (Approx)":lg==="ms"?" (anggaran)":" (约)";
+  out.push("• "+(l.title||[l.condo,l.area].filter(Boolean).join(", ")||d.untitled));
+  const add=v=>{if(has(v))out.push("• "+v)};
+  add(typeLabel(l.type,lg,l.typeOther));
+  if(l.floorLevel&&d.floorShort&&d.floorShort[l.floorLevel])add(d.floorShort[l.floorLevel]);
+  if(has(l.size))add(l.size+" sqft"+apx);
+  if(has(l.bedrooms))add(l.bedrooms+" "+(lg==="zh"?"房":lg==="ms"?"Bilik":"Bedroom"));
+  if(has(l.bathrooms))add(l.bathrooms+" "+(lg==="zh"?"浴室":lg==="ms"?"Bilik air":"Bathroom"));
+  if(has(l.parking))add(l.parking+" "+(lg==="zh"?"停车位":lg==="ms"?"Tempat letak kereta":"Car Park"));
+  if(has(l.furnishing))add(furnLabel(l.furnishing,lg));
+  for(const [,v] of saleMsgFacts(l,lg))add(v);
+  for(const line of msgPriceLines(l,lg))out.push("• "+line.replace(/^\S+\s+/,"").replace(/^[^:：]+[:：]\s*/,""));
   if(l.description){out.push("");out.push(l.description)}
+  const mapQ=[l.condo,l.area].filter(Boolean).join(", ");
+  out.push("");
+  if(mapQ)out.push("🗺️ Google Map: https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(mapQ));
   const vl=inclVid?vidLines(l,lg):"";
-  if(vl){out.push("");out.push(vl.trim())}
+  if(vl)out.push(vl.trim());
+  out.push("");
+  if(l.availableFrom){const [yy,mm,dd]=String(l.availableFrom).split("-");const dt=`${Number(dd)}/${Number(mm)}/${yy}`;out.push(l.status==="otherRented"?`${m.tenanted} (${dt})`:`${m.availFrom} ${dt}`)}
+  else if(l.status==="otherRented")out.push(m.tenanted);
+  if(inclRef&&l.ref)out.push(`🔖 ${m.ref}: ${l.ref}`);
   out.push("");out.push(m.interested);
   const ags=[["agName","agWa","agRen"],["ag2Name","ag2Wa","ag2Ren"],["ag3Name","ag3Wa","ag3Ren"]].map(([n,w,r])=>({n:agentPrefs[n],w:agentPrefs[w],r:agentPrefs[r]})).filter(x=>x.n||x.w);
-  for(const a of ags){out.push("");const hd=[a.n,a.r?"REN "+a.r:""].filter(Boolean).join(" · ");if(hd)out.push("👤 "+hd);if(a.w){out.push("📱 "+a.w);out.push("💬 WhatsApp: "+waPhone(a.w))}}
+  for(const a of ags){
+    out.push("");
+    if(a.n)out.push("👤 "+a.n);
+    if(a.w)out.push("📱 "+a.w);
+    if(a.r)out.push("REN "+a.r);
+  }
   return out.join("\n").replace(/\n{3,}/g,"\n\n");
 }
 function openShare(preset){share={lang,ch:"wa",fmt:"text",inclPhotos:true,inclRef:true,text:null,edited:false,saved:{},custName:"",custPhone:"",followOn:true,followAt:localDT(defFollow()),leadId:null,inclVid:true,...(preset||{})};mode="share";renderShare()}
@@ -1970,6 +1979,9 @@ Object.assign(L.en.b,{renHint:"Reminders start 3 months before expiry, at 3, 2 a
 Object.assign(L.zh.b,{renWa:"WhatsApp 提醒我",renMsg:x=>`租约提醒：${x.title}，租客 ${x.name}，${x.date} 到期，${x.left}。请跟进续约。`});
 Object.assign(L.ms.b,{renWa:"WhatsApp saya",renMsg:x=>`Peringatan sewa: ${x.title}, penyewa ${x.name}, tamat ${x.date}, ${x.left}. Sila susuli sambungan.`});
 Object.assign(L.en.b,{renWa:"WhatsApp me",renMsg:x=>`Tenancy reminder: ${x.title}, tenant ${x.name}, ends ${x.date}, ${x.left}. Please follow up on renewal.`});
+Object.assign(L.zh.m,{tenanted:"目前租客中",availFrom:"可入住"});
+Object.assign(L.ms.m,{tenanted:"Sedang disewa",availFrom:"Boleh masuk"});
+Object.assign(L.en.m,{tenanted:"Currently Tenanted",availFrom:"Available from"});
 const bt=k=>t("b")[k];
 const num=v=>has(v)?Number(v)||0:0;
 const bTotals=b=>{const adv=has(b.advance)?num(b.advance):num(b.bookingFee);const earn=num(b.bookingFee);const sub=adv+num(b.secDep)+num(b.utilDep)+num(b.accDep);const balance=r2(sub-earn);const fees=num(b.fees)+num(b.disb);return{adv,earn,sub,balance,fees,grand:r2(balance+fees),total:balance}};
