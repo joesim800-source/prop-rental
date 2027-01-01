@@ -2193,7 +2193,7 @@ function openBookingForm(editId,opts){
     if(base.kind==="sale"){base.price=l.price||"";base.bookingFee="";base.t_type="ind"}
     if(base.kind==="ta"){for(const k of Object.keys(base))if(k.startsWith("l_"))base[k]=k==="l_type"?"ind":"";base.rent="";base.bookingFee="";base.secDep="";base.utilDep="";base.advance="";base.feeAmt=""}}
   if(!base.kind)base.kind="rent";
-  bform={editId:editId||null,listingId:editId?(bookings.find(b=>b.id===editId)||{}).listingId:(SOLO?null:openId),base,draft:null,markRented:!editId};
+  bform={editId:editId||null,listingId:editId?(bookings.find(b=>b.id===editId)||{}).listingId:(SOLO?null:openId),base,draft:null,markRented:!editId,ics:{...(base.ics||(bookings.find(b=>b.id===editId)||{}).ics||{})},icNew:[]};
   mode="bform";renderBookingForm();
 }
 const bval=k=>bform.draft&&k in bform.draft?bform.draft[k]:(bform.base[k]??"");
@@ -2248,6 +2248,7 @@ function renderBookingForm(){
       ${bval("t_type")==="company"?"":fi("t_nat",bt("nat"))}${fi("t_phone",bt("phone"),'type="tel" inputmode="tel"')}${fi("t_email",bt("email"),'type="email"')}${bval("t_type")==="company"?"":fi("t_job",bt("job"))}
       ${fi("t_address",bval("t_type")==="company"?ptt("coAddr"):bt("address"),"",true)}${SALE?"":fi("t_occ",bt("occ"),'type="number" inputmode="numeric" min="1"',true)}
       ${SALE?"":fi("t_emName",bt("emName"))+fi("t_emPhone",bt("emPhone"),'type="tel" inputmode="tel"')}</div></div>
+    ${bformIcPanel()}
     <div class="panel"><div class="fields">${ta("remarks",bt("remarks"))}</div>
       ${l&&l.status!==(SALE?"sold":"rented")?`<label class="check" style="margin-top:12px"><input type="checkbox" id="b_mark" ${bform.markRented?"checked":""}>${SALE?esc(yt("markSold")):bt("markRented")}</label>`:""}</div>
     <p class="err" id="bErr"></p>
@@ -2298,11 +2299,13 @@ async function saveBooking(e){
     remarks:g("remarks"),agreement:prev?.agreement??"",agreementEdited:!!prev?.agreementEdited,taSigned:prev?.taSigned||"",stampDone:prev?.stampDone||"",stampNo:prev?.stampNo||"",keysDone:prev?.keysDone||"",renewStatus:prev?.renewStatus||"",renewAlerts:prev?.renewAlerts||[],renewedBy:prev?.renewedBy||"",createdAt:prev?.createdAt||now,updatedAt:now};
   if(!data.agreement)delete data.agreement;
   if(prev)for(const k of BKEEP)if(prev[k]!==undefined)data[k]=prev[k];
+  data.ics={...bform.ics};const icOld=Object.values(prev?.ics||{}),icUnused=[...icOld,...bform.icNew].filter(id=>!Object.values(bform.ics).includes(id));
   const mark=$("#b_mark")?.checked,renewOf=bform.renewOf;
   const btn=$("#bSave");btn.disabled=true;
   try{
     const ref=bform.editId?db.collection("bookings").doc(bform.editId):db.collection("bookings").doc();
     await ref.set(data);
+    for(const id of icUnused)assets?.delete(id).catch(()=>{});
     if(mark&&l)try{await db.collection("listings").doc(l.id).update({status:data.kind==="sale"?"sold":"rented",updatedAt:now})}catch(_){}
     const np={};for(const k of AG)np[k]=data[k];
     if(AG.some(k=>String(np[k]??"")!==String(agentPrefs[k]??""))){agentPrefs=np;db.doc("settings/agent").set(np).catch(()=>{})}
@@ -2310,7 +2313,7 @@ async function saveBooking(e){
     bform=null;toast(bt("saved"));openBooking(ref.id,data.listingId);
   }catch(e2){btn.disabled=false;err.textContent=e2?.code==="quota_exceeded"?t("eQuota"):e2?.code==="invalid_argument"?t("ePerm"):t("eSave")}
 }
-function cancelBForm(){const ed=bform?.editId,lid=bform?.listingId;bform=null;if(ed)openBooking(ed,openId);else if(lid&&listings.some(x=>x.id===lid))openDetail(lid);else closeSheet()}
+function cancelBForm(){for(const id of bform?.icNew||[])assets?.delete(id).catch(()=>{});const ed=bform?.editId,lid=bform?.listingId;bform=null;if(ed)openBooking(ed,openId);else if(lid&&listings.some(x=>x.id===lid))openDetail(lid);else closeSheet()}
 /* detail */
 function openBooking(id,fromListing){bOpen=id;openId=fromListing&&listings.some(x=>x.id===fromListing)?fromListing:null;mode="bdetail";bConfirm=false;renderBooking()}
 function sendLinks(b,who){const L_=b.landlord||{},T_=b.tenant||{},o=[];
@@ -3649,7 +3652,7 @@ function icPanel(b){
 }
 function wmText(b){
   const l=listings.find(x=>x.id===b.listingId),unit=l?.unitNo||b.p_unit||"",name=b.listingTitle||l?.title||b.p_title||"";
-  return `${bKind(b)==="sale"?"For sale of":"For tenancy of"} ${name}${unit?" Unit "+unit:""} only · ${fmtDate(todayIso(),"en")}`;
+  return `FOR ${bKind(b)==="sale"?"SALE":"RENT"} USE ONLY\n${[name,unit?"UNIT "+unit:""].filter(Boolean).join(" ").toUpperCase()}`;
 }
 let icSlot=null,icStream=null,icCrop=null;
 async function icShoot(slot){
@@ -3700,24 +3703,37 @@ function icUseCrop(){
   ctx.drawImage(c.bmp,(c.F.x-c.tx)/s,(c.F.y-c.ty)/s,c.F.w/s,c.F.h/s,0,0,o.width,o.height);icFinish(o);
 }
 function drawWatermark(c,text){
-  const ctx=c.getContext("2d");ctx.save();ctx.translate(c.width/2,c.height/2);ctx.rotate(-Math.PI/7.5);
-  ctx.font="600 26px Arial, sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";
-  const tw=ctx.measureText(text).width+90,span=Math.hypot(c.width,c.height);
-  for(let y=-span/2,row=0;y<span/2;y+=118,row++)for(let x=-span/2+(row%2?tw/2:0);x<span/2;x+=tw){ctx.fillStyle="rgba(255,255,255,.22)";ctx.fillText(text,x+1,y+1);ctx.fillStyle="rgba(20,20,20,.17)";ctx.fillText(text,x,y)}
+  const ctx=c.getContext("2d"),W=c.width,H=c.height,lines=text.split("\n").filter(Boolean);ctx.save();ctx.textAlign="center";ctx.textBaseline="middle";
+  let px=Math.round(W*.028);const font=()=>ctx.font=`700 ${px}px Arial, sans-serif`;font();
+  while(px>12&&Math.max(...lines.map(x=>ctx.measureText(x).width))>W*.42){px--;font()}
+  for(const [fx,fy] of [[.23,.165],[.5,.5],[.77,.835]])lines.forEach((x,i)=>{const y=H*fy+(i-(lines.length-1)/2)*px*1.35;
+    ctx.fillStyle="rgba(255,255,255,.35)";ctx.fillText(x,W*fx+1,y+1);ctx.fillStyle="rgba(20,40,90,.28)";ctx.fillText(x,W*fx,y)});
   ctx.restore();
 }
+/* the booking/tenancy form keeps its IC photos in bform until the record is saved */
+const bformBk=()=>({listingId:bform.listingId,kind:bval("kind")||"rent",p_title:$("#b_p_title")?.value.trim()??bval("p_title"),p_unit:$("#b_p_unit")?.value.trim()??bval("p_unit"),listingTitle:bform.editId?(bookings.find(x=>x.id===bform.editId)||{}).listingTitle:""});
+const bformNeedsName=()=>{const b=bformBk();if(b.listingTitle||b.p_title||listings.some(x=>x.id===b.listingId))return false;toast("先填楼盘名称和单位号码，水印要用");$("#b_p_title")?.focus();return true};
+function bformIcInner(){
+  const Y=t("Y"),K=bval("kind")||"rent";
+  const cell=(w,s)=>{const id=bform.ics[w+"_"+s];return `<div class="ic-cell"><small>${esc(partLabel(w,K))} · ${esc(Y[s])}</small>${id?`<img src="${img(id)}" alt="">`:`<div class="ic-empty">IC</div>`}
+    <div class="actions"><button class="btn mini" type="button" data-y="icshoot:${w}_${s}">${esc(Y.icShoot)}</button><button class="btn mini" type="button" data-y="icpick:${w}_${s}">${esc(Y.icPick)}</button>${id?`<button class="btn mini ghost" type="button" data-y="icdel:${w}_${s}">✕</button>`:""}</div></div>`};
+  return `<h3>${esc(Y.icT)} <span class="lock-tag">${LOCK}${t("internalOnly")}</span></h3><div class="ic-grid">${cell("t","front")}${cell("t","back")}${cell("l","front")}${cell("l","back")}</div>`;
+}
+const bformIcPanel=()=>assets&&canWrite?`<div class="panel private"><div id="bfIc">${bformIcInner()}</div><input type="file" id="icFile" accept="image/*" hidden><input type="file" id="icCam" accept="image/*" capture="environment" hidden></div>`:"";
+const bformIcRefresh=()=>{const el=$("#bfIc");if(el)el.innerHTML=bformIcInner()};
 async function icFinish(c){
-  const b=bookings.find(x=>x.id===(agree?.id||bOpen)),slot=icSlot;if(!b||!slot)return icClose();
+  const inForm=mode==="bform"&&bform,b=inForm?bformBk():bookings.find(x=>x.id===(agree?.id||bOpen)),slot=icSlot;if(!b||!slot)return icClose();
   const el=$("#icBox .ic-act");if(el)el.innerHTML=`<span class="hint">${esc(t("Y").icBusy)}</span>`;
   drawWatermark(c,wmText(b));
   try{
     const blob=await new Promise(r=>c.toBlob(r,"image/jpeg",.86));const up=await assets.upload(blob);
+    if(inForm){bform.ics[slot]=up.id;bform.icNew.push(up.id);icClose();return bformIcRefresh()}
     const ics={...(b.ics||{})},old=ics[slot];ics[slot]=up.id;
     await db.collection("bookings").doc(b.id).update({ics,updatedAt:Date.now()});b.ics=ics;if(old)assets.delete(old).catch(()=>{});
     icClose();if(mode==="agree")renderAgreement();else renderBooking();
   }catch(e){icClose();toast(t("up")[e?.code]||t("eSave"))}
 }
-async function icDelete(slot){const b=bookings.find(x=>x.id===(agree?.id||bOpen));if(!b)return;const ics={...(b.ics||{})},old=ics[slot];delete ics[slot];try{await db.collection("bookings").doc(b.id).update({ics,updatedAt:Date.now()});b.ics=ics;if(old)assets.delete(old).catch(()=>{});if(mode==="agree")renderAgreement();else renderBooking()}catch(e){toast(t("eSave"))}}
+async function icDelete(slot){if(mode==="bform"&&bform){delete bform.ics[slot];return bformIcRefresh()}const b=bookings.find(x=>x.id===(agree?.id||bOpen));if(!b)return;const ics={...(b.ics||{})},old=ics[slot];delete ics[slot];try{await db.collection("bookings").doc(b.id).update({ics,updatedAt:Date.now()});b.ics=ics;if(old)assets.delete(old).catch(()=>{});if(mode==="agree")renderAgreement();else renderBooking()}catch(e){toast(t("eSave"))}}
 document.addEventListener("change",e=>{if(e.target.id==="icFile"||e.target.id==="icCam"){const f=e.target.files[0];e.target.value="";if(f)icFromFile(f)}});
 
 Object.assign(L.zh.Y,{invBed:"卧室",invBath:"厕所",invEns:"主睡房有独立厕所（已计入厕所数）",invRoomsHint:"加减房间数，清单会自动按房间分区。已勾选的项目会保留。"});
@@ -3910,8 +3926,8 @@ async function yAct(spec,el){
     case "sigwipe":if(sigCtx){sigCtx.ctx.clearRect(0,0,sigCtx.cv.width,sigCtx.cv.height);sigCtx.dirty=false}return;
     case "sigok":return sigSave(x,y,false);
     case "sigclr":return sigSave(x,y,true);
-    case "icshoot":return icShoot(x);
-    case "icpick":icSlot=x;return $("#icFile")?.click();
+    case "icshoot":if(mode==="bform"&&bform&&bformNeedsName())return;return icShoot(x);
+    case "icpick":if(mode==="bform"&&bform&&bformNeedsName())return;icSlot=x;return $("#icFile")?.click();
     case "icdel":return icDelete(x);
     case "icx":return icClose();
     case "icsnap":return icSnapLive();
