@@ -830,9 +830,9 @@ function buildMsg(l,lg,inclAddr,inclRef,inclVid){
   if(inclRef&&l.ref)out.push(`🔖 ${m.ref}: ${l.ref}`);
   const mapQ=[l.condo,l.area].filter(Boolean).join(", ");
   out.push("");
-  if(mapQ)out.push("🗺️ Google Map: https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(mapQ));
   const vl=inclVid?vidLines(l,lg):"";
-  if(vl)out.push(vl.trim());
+  if(vl){out.push(vl.trim());out.push("")}
+  if(mapQ)out.push("🗺️ Google Map: https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(mapQ));
   out.push("");
   if(l.availableFrom){const [yy,mm,dd]=String(l.availableFrom).split("-");const dt=`${Number(dd)}/${Number(mm)}/${yy}`;out.push(l.status==="otherRented"?`${m.tenanted} (${dt})`:`${m.availFrom} ${dt}`)}
   else if(l.status==="otherRented")out.push(m.tenanted);
