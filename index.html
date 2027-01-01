@@ -2110,6 +2110,14 @@ function renderBookingForm(){
   });
   $("#b_sstOn")?.addEventListener("change",updateBSum);
 }
+/* booking: amount typed in the advance-rental row sets the monthly rent, which fills the rows below */
+document.addEventListener("input",e=>{
+  if(e.target?.id!=="b_advance"&&e.target?.id!=="b_advM")return;
+  const adv=num($("#b_advance")?.value||""),m=num($("#b_advM")?.value||"");
+  const rentEl=$("#b_rent");if(!rentEl||!adv||!m)return;
+  rentEl.value=String(r2(adv/m));
+  rentEl.dispatchEvent(new Event("input",{bubbles:true}));
+});
 function updateBSum(){
   const b={};for(const k of ["earnM","bookingFee","advM","advance","secM","secDep","utilM","utilDep","accDep","fees","disb","rent","earnBy","feeM","sst","commAmt"])b[k]=$("#b_"+k)?.value??"";b.sstOn=!!$("#b_sstOn")?.checked;
   if($("#bsum"))$("#bsum").innerHTML=calcHTML(b);
