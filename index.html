@@ -1780,6 +1780,7 @@ function renderForm(){
       <label class="f full">${t("ref")}${inp("ref",`placeholder="${esc(t("refPh"))}" autocapitalize="characters"`)}</label>
       <label class="f full">${t("title")} <span class="req">*</span>${inp("title",`placeholder="${esc(t("titlePh"))}"`)}</label>
       <label class="f full">${esc(t("condoName"))}${inp("condo",`placeholder="${esc(t("condoPh"))}"`)}</label>
+      <div class="full"><div class="actions"><button class="btn mini" type="button" data-cs="1">🔍 ${esc(t("csBtn"))}</button></div><div id="csOut"></div></div>
       <label class="f">${t("unitNo")} <span class="lock-tag">${LOCK}</span>${inp("unitNo",`placeholder="${esc(t("unitPh"))}"`)}</label>
       <label class="f">${t("address")} <span class="lock-tag">${LOCK}</span>${inp("address",`placeholder="${esc(t("addressPh"))}"`)}</label>
       <p class="hint full" style="margin:-4px 0 0;color:var(--lock)">${esc(t("addrPrivate"))}</p>
@@ -1918,6 +1919,32 @@ Object.assign(L.en,{fwdBtn:"Forward to customer"});
 Object.assign(L.zh,{ytNoKey:"请先在设置里贴 YouTube API key",ytNone:"YouTube 没有找到这条视频",ytDone:n=>`已从 YouTube 填入 ${n} 项，请检查`,ytErr:"读取 YouTube 失败，请检查 key 或网络"});
 Object.assign(L.ms,{ytNoKey:"Tampal kunci API YouTube dalam Tetapan dahulu",ytNone:"Video YouTube tidak ditemui",ytDone:n=>`${n} ruangan diisi daripada YouTube, sila semak`,ytErr:"Gagal baca YouTube, semak kunci atau rangkaian"});
 Object.assign(L.en,{ytNoKey:"Paste the YouTube API key in Settings first",ytNone:"Video not found on YouTube",ytDone:n=>`${n} fields filled from YouTube, please check`,ytErr:"Couldn't read YouTube; check the key or network"});
+let csRes=[];
+// search the condo name (OpenStreetMap, Malaysia only) and show the matches with their address, so the agent can pick the right one
+async function condoSearch(){
+  const q=($("#condo")?.value||"").trim(),out=$("#csOut");
+  if(!q){if(out)out.textContent=t("csNeed");return}
+  if(out)out.textContent=t("csBusy");
+  try{
+    const r=await fetch("https://nominatim.openstreetmap.org/search?format=json&addressdetails=1&limit=5&countrycodes=my&q="+encodeURIComponent(q));
+    if(!r.ok)throw new Error("cs "+r.status);
+    csRes=await r.json();
+    if(!csRes.length){if(out)out.textContent=t("csNone");return}
+    if(out)out.innerHTML=csRes.map((x,i)=>`<button type="button" class="btn mini" data-csp="${i}" style="display:block;width:100%;text-align:left;margin-top:6px">${esc(x.display_name.split(",").slice(0,4).join(","))}</button>`).join("");
+  }catch(e){if(out)out.textContent=t("csErr")}
+}
+// the agent picked one: fill the condo name, and the area if it is still empty (no unit no. or street is filled in)
+function condoPick(i){
+  const x=csRes[i];if(!x)return;
+  const a=x.address||{},name=(x.name||x.display_name.split(",")[0]).trim(),loc=a.suburb||a.neighbourhood||a.city_district||a.city||a.town||"";
+  const c=document.getElementById("condo"),ar=document.getElementById("area");
+  if(c)c.value=name;if(ar&&!ar.value.trim()&&loc)ar.value=loc;
+  const out=$("#csOut");if(out)out.innerHTML="";
+  toast(t("csPicked"));
+}
+Object.assign(L.zh,{csBtn:"搜索 Condo 地址",csNeed:"先填 Condo 名字",csBusy:"搜索中…",csNone:"没有找到，请换个写法",csErr:"搜索失败，请检查网络",csPicked:"已选好，请检查地段"});
+Object.assign(L.ms,{csBtn:"Cari alamat kondo",csNeed:"Isi nama kondo dahulu",csBusy:"Mencari…",csNone:"Tiada dijumpai, cuba tulis dengan cara lain",csErr:"Carian gagal, semak rangkaian",csPicked:"Sudah dipilih, semak kawasan"});
+Object.assign(L.en,{csBtn:"Search condo address",csNeed:"Enter the condo name first",csBusy:"Searching…",csNone:"Not found, try another spelling",csErr:"Search failed, check the network",csPicked:"Selected, please check the area"});
 const bt=k=>t("b")[k];
 const num=v=>has(v)?Number(v)||0:0;
 const bTotals=b=>{const adv=has(b.advance)?num(b.advance):num(b.bookingFee);const earn=num(b.bookingFee);const sub=adv+num(b.secDep)+num(b.utilDep)+num(b.accDep);const balance=r2(sub-earn);const fees=num(b.fees)+num(b.disb);return{adv,earn,sub,balance,fees,grand:r2(balance+fees),total:balance}};
@@ -4016,7 +4043,7 @@ async function copyText(text,fallbackEl){
   catch(_){if(fallbackEl){if(fallbackEl.select){fallbackEl.focus();fallbackEl.select()}else{const r=document.createRange();r.selectNodeContents(fallbackEl);const s=getSelection();s.removeAllRanges();s.addRange(r)}}toast(t("selCopy"))}
 }
 document.addEventListener("click",e=>{
-  const el=e.target.closest("[data-fwd],[data-act],[data-open],[data-f],[data-rm],[data-copy],[data-lang],[data-mlang],[data-savep],[data-tab],[data-bopen],[data-fmt],[data-ch],[data-bpdf],[data-pgsave],[data-pgclear],[data-bst],[data-renew],[data-vopen],[data-vsend],[data-vcopy],[data-vmark],[data-vstatus],[data-paste],[data-scopy],[data-cvup],[data-cvreset],[data-lead],[data-vask],[data-pay],[data-plang],[data-tpldef],[data-tplclr],[data-orent],[data-cb],[data-rq],[data-vid],[data-ad]");if(!el)return;
+  const el=e.target.closest("[data-cs],[data-csp],[data-fwd],[data-act],[data-open],[data-f],[data-rm],[data-copy],[data-lang],[data-mlang],[data-savep],[data-tab],[data-bopen],[data-fmt],[data-ch],[data-bpdf],[data-pgsave],[data-pgclear],[data-bst],[data-renew],[data-vopen],[data-vsend],[data-vcopy],[data-vmark],[data-vstatus],[data-paste],[data-scopy],[data-cvup],[data-cvreset],[data-lead],[data-vask],[data-pay],[data-plang],[data-tpldef],[data-tplclr],[data-orent],[data-cb],[data-rq],[data-vid],[data-ad]");if(!el)return;
   const d=el.dataset;
   if(d.orent)return oAct(d.orent);
   if(d.cb)return cbAct(d.cb);
@@ -4050,6 +4077,8 @@ document.addEventListener("click",e=>{
   if(d.bopen)return openBooking(d.bopen,mode==="detail"?openId:null);
   if(d.lang)return setLang(d.lang);
   if(d.mlang){share.lang=d.mlang;share.edited=false;return renderShare()}
+  if(d.cs){return condoSearch()}
+  if(d.csp!==undefined){return condoPick(+d.csp)}
   if(d.fwd){e.stopPropagation();openId=d.fwd;return openShare()}
   if(d.open)return openDetail(d.open);
   if(d.f){filter=d.f;return renderList()}
