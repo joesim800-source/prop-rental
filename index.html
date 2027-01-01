@@ -3681,7 +3681,7 @@ function signPanel(b,doc){
 }
 let sigCtx=null;
 function openSigPad(doc,role){
-  const b=bookings.find(x=>x.id===(agree?.id||bOpen));if(!b)return;const Y=t("Y");
+  const b=bookings.find(x=>x.id===curBkId());if(!b)return;const Y=t("Y");
   let el=$("#sigPad");if(!el){el=document.createElement("div");el.id="sigPad";document.body.appendChild(el)}
   el.innerHTML=`<div class="sp-card"><div class="sp-top"><b>${esc(Y.sigTitle(Y.role[role]+(sigName(b,role)?" "+sigName(b,role):"")))}</b></div><canvas id="sigCv"></canvas><div class="sp-line"></div><div class="actions sp-act"><button class="btn" type="button" data-y="sigx:">${esc(Y.sigCancel)}</button><button class="btn" type="button" data-y="sigwipe:">${esc(Y.clearSig)}</button><button class="btn primary" type="button" data-y="sigok:${doc}:${role}">${esc(Y.sigOk)}</button></div></div>`;
   el.hidden=false;document.body.style.overflow="hidden";
@@ -3699,7 +3699,7 @@ function sigTrim(cv){const ctx=cv.getContext("2d"),{width:w,height:h}=cv,d=ctx.g
   if(x1<=x0)return null;const pd=12;x0=Math.max(0,x0-pd);y0=Math.max(0,y0-pd);x1=Math.min(w,x1+pd);y1=Math.min(h,y1+pd);
   const s=Math.min(1,160/(y1-y0),640/(x1-x0)),o=document.createElement("canvas");o.width=Math.round((x1-x0)*s);o.height=Math.round((y1-y0)*s);o.getContext("2d").drawImage(cv,x0,y0,x1-x0,y1-y0,0,0,o.width,o.height);return o.toDataURL("image/png")}
 async function sigSave(doc,role,clear){
-  const b=bookings.find(x=>x.id===(agree?.id||bOpen));if(!b)return;
+  const b=bookings.find(x=>x.id===curBkId());if(!b)return;
   let data=null;if(!clear){if(!sigCtx?.dirty)return toast(t("Y").sigEmpty);data=sigTrim(sigCtx.cv);if(!data)return toast(t("Y").sigEmpty)}
   const sigs=JSON.parse(JSON.stringify(b.sigs||{}));sigs[doc]=sigs[doc]||{};
   if(clear)delete sigs[doc][role];else sigs[doc][role]={img:data,at:Date.now(),name:sigName(b,role)};
@@ -3721,6 +3721,8 @@ function wmText(b){
   const l=listings.find(x=>x.id===b.listingId),unit=l?.unitNo||b.p_unit||"",name=b.listingTitle||l?.title||b.p_title||"";
   return `FOR ${bKind(b)==="sale"?"SALE":"RENT"} USE ONLY\n${[name,unit?"UNIT "+unit:""].filter(Boolean).join(" ").toUpperCase()}`;
 }
+/* the record on screen: a previously opened agreement must not receive photos meant for another booking */
+const curBkId=()=>mode==="agree"?agree?.id:mode==="inv"?invSt?.id:bOpen;
 let icSlot=null,icStream=null,icCrop=null;
 async function icShoot(slot){
   icSlot=slot;
@@ -3738,6 +3740,7 @@ function icLive(){
 }
 function icSnapLive(){
   const v=$("#icVid"),fr=document.querySelector("#icBox .ic-frame");if(!v||!fr)return;
+  if(!v.videoWidth)return toast("相机还没准备好，等一下再按");
   const vr=v.getBoundingClientRect(),f=fr.getBoundingClientRect(),vw=v.videoWidth,vh=v.videoHeight;
   const s=Math.max(vr.width/vw,vr.height/vh),ox=vr.left+(vr.width-vw*s)/2,oy=vr.top+(vr.height-vh*s)/2;
   const sx=(f.left-ox)/s,sy=(f.top-oy)/s,sw=f.width/s,sh=f.height/s;
@@ -3799,18 +3802,18 @@ async function bformIcUpload(){
   }
 }
 async function icFinish(c){
-  const inForm=mode==="bform"&&bform,b=inForm?bformBk():bookings.find(x=>x.id===(agree?.id||bOpen)),slot=icSlot;if(!b||!slot)return icClose();
-  if(inForm){bform.raw[slot]=c;icClose();return bformIcRefresh()}
+  const inForm=mode==="bform"&&bform,b=inForm?bformBk():bookings.find(x=>x.id===curBkId()),slot=icSlot;if(!b||!slot)return icClose();
+  if(inForm){bform.raw[slot]=c;icClose();bformIcRefresh();return toast("照片已放进格子，记得按「保存 Booking」")}
   const el=$("#icBox .ic-act");if(el)el.innerHTML=`<span class="hint">${esc(t("Y").icBusy)}</span>`;
   drawWatermark(c,wmText(b));
   try{
     const blob=await new Promise(r=>c.toBlob(r,"image/jpeg",.86));const up=await assets.upload(blob);
     const ics={...(b.ics||{})},old=ics[slot];ics[slot]=up.id;
     await db.collection("bookings").doc(b.id).update({ics,updatedAt:Date.now()});b.ics=ics;if(old)assets.delete(old).catch(()=>{});
-    icClose();if(mode==="agree")renderAgreement();else renderBooking();
+    icClose();if(mode==="agree")renderAgreement();else renderBooking();toast("IC 照片已保存");
   }catch(e){icClose();toast(t("up")[e?.code]||t("eSave"))}
 }
-async function icDelete(slot){if(mode==="bform"&&bform){delete bform.ics[slot];delete bform.raw[slot];return bformIcRefresh()}const b=bookings.find(x=>x.id===(agree?.id||bOpen));if(!b)return;const ics={...(b.ics||{})},old=ics[slot];delete ics[slot];try{await db.collection("bookings").doc(b.id).update({ics,updatedAt:Date.now()});b.ics=ics;if(old)assets.delete(old).catch(()=>{});if(mode==="agree")renderAgreement();else renderBooking()}catch(e){toast(t("eSave"))}}
+async function icDelete(slot){if(mode==="bform"&&bform){delete bform.ics[slot];delete bform.raw[slot];return bformIcRefresh()}const b=bookings.find(x=>x.id===curBkId());if(!b)return;const ics={...(b.ics||{})},old=ics[slot];delete ics[slot];try{await db.collection("bookings").doc(b.id).update({ics,updatedAt:Date.now()});b.ics=ics;if(old)assets.delete(old).catch(()=>{});if(mode==="agree")renderAgreement();else renderBooking()}catch(e){toast(t("eSave"))}}
 document.addEventListener("change",e=>{if(e.target.id==="icFile"||e.target.id==="icCam"){const f=e.target.files[0];e.target.value="";if(f)icFromFile(f)}});
 
 Object.assign(L.zh.Y,{invBed:"卧室",invBath:"厕所",invEns:"主睡房有独立厕所（已计入厕所数）",invRoomsHint:"加减房间数，清单会自动按房间分区。已勾选的项目会保留。"});
@@ -3860,7 +3863,7 @@ function invPanel(b){
   if(bKind(b)==="sale")return"";const n=(b.inv||[]).filter(i=>i.on).length;
   return `<div class="panel"><h3>${esc(yt("invT"))}</h3><p style="margin:0 0 10px">${esc(n?yt("invCount")(n):yt("invHint"))}</p><button class="btn" type="button" data-y="invopen:">${esc(yt("invOpen"))}</button></div>`;
 }
-function openInv(){const b=bookings.find(x=>x.id===(agree?.id||bOpen));if(!b)return;const have=b.inv||[];
+function openInv(){const b=bookings.find(x=>x.id===curBkId());if(!b)return;const have=b.inv||[];
   const rooms={bed:1,bath:1,ens:false,...(b.invRooms||{})};
   const list=invMerge(rooms,have.map(i=>({...i})));
   invSt={id:b.id,back:mode,list,rooms,hand:{...(b.invHand||{})}};mode="inv";renderInv()}
