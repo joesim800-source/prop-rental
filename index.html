@@ -815,7 +815,7 @@ function buildMsg(l,lg,inclAddr,inclRef){
   const d=L[lg],m=d.m,out=[];
   out.push("🏠 "+(l.title||d.untitled));
   if(inclRef&&l.ref)out.push(`🔖 ${m.ref}: ${l.ref}`);
-  if(l.area)out.push("📍 "+l.area);
+  if(l.area){out.push("📍 "+l.area);out.push("🗺️ Google Map: https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(l.area))}
   out.push(...msgPriceLines(l,lg));
   out.push("");
   const add=(k,v)=>{if(has(v))out.push(`• ${k}: ${v}`)};
@@ -825,7 +825,7 @@ function buildMsg(l,lg,inclAddr,inclRef){
   add(m.size,has(l.size)?l.size+" sqft":"");add(m.furnishing,furnLabel(l.furnishing,lg));add(m.parking,l.parking);
   add(m.deposit,l.deposit);add(m.avail,fmtDate(l.availableFrom,lg));
   if(l.description){out.push("");out.push(l.description)}
-  out.push("");out.push(m.interested);
+  out.push("");out.push(m.interested);if(agentPrefs.agWa)out.push("💬 WhatsApp: "+waPhone(agentPrefs.agWa));
   return out.join("\n").replace(/\n{3,}/g,"\n\n");
 }
 function openShare(preset){share={lang,ch:"wa",fmt:"text",inclPhotos:true,inclRef:false,text:null,edited:false,saved:{},custName:"",custPhone:"",followOn:true,followAt:localDT(defFollow()),leadId:null,inclVid:true,...(preset||{})};mode="share";renderShare()}
@@ -1252,6 +1252,31 @@ Text:
 ${String(text).slice(0,4000)}
 """`;
   try{const r=await aiJSON(prompt);return r&&typeof r==="object"&&!Array.isArray(r)?r:null}catch(e){if(e?.code==="not_granted"||e?.code==="sampling_disabled")sampleFn=null;return null}
+}
+function listingPasteBox(){return `<div class="full pastebox"><label class="f">${esc(t("lstPasteT"))}<textarea id="pt_lst" rows="5" placeholder="${esc(t("lstPastePh"))}"></textarea></label><div class="actions" style="margin-top:8px;align-items:center"><button class="btn mini primary" type="button" data-paste="lst">${esc(t("pasteBtn"))}</button><span class="hint" id="ps_lst" style="margin:0"></span></div></div>`}
+function parseListingText(text){
+  const all=String(text||"").split(/\n/).map(x=>x.trim()).filter(Boolean),isB=x=>/^[•\-\*·]/.test(x),out={};
+  const bullets=all.filter(isB).map(x=>x.replace(/^[•\-\*·]\s*/,""));
+  const plain=all.filter(x=>!isB(x)&&!/^(google map|ref|available|actual picture|interested|contact|try fill|fill this|please fill)/i.test(x)&&!/https?:\/\//.test(x));
+  if(plain[0]){out.title=plain[0];out.area=plain[0]}
+  let m=text.match(/Ref\s*[:：]\s*([A-Za-z0-9\-\/]+)/i);if(m)out.ref=m[1];
+  m=text.match(/RM\s*([\d,]+(?:\.\d+)?)/i);if(m)out.rent=m[1].replace(/,/g,"");
+  for(const b of bullets){
+    if((m=b.match(/(\d+)\s*\+\s*(\d+)\s*bed/i)))out.bedrooms=m[1]+"+"+m[2];else if((m=b.match(/(\d+)\s*bed/i)))out.bedrooms=m[1];
+    if((m=b.match(/(\d+)\s*bath/i)))out.bathrooms=m[1];
+    if((m=b.match(/(\d+)\s*car/i)))out.parking=m[1];
+    if((m=b.match(/(?:BU|built[- ]?up)[^\d]*([\d,]+)/i))||(m=b.match(/([\d,]+)\s*sq\s*ft/i)))out.size=m[1].replace(/,/g,"");
+    if(/partial/i.test(b))out.furnishing="partial";else if(/fully|full/i.test(b))out.furnishing="full";else if(/unfurn|non[- ]?furn|bare/i.test(b))out.furnishing="none";
+  }
+  m=text.match(/https?:\/\/\S*(goo\.gl|google\.[a-z.]+\/maps|maps\.app)\S*/i);if(m)out.mapUrl=m[0];
+  return out;
+}
+function fillListing(btn){
+  const st=$("#ps_lst"),text=($("#pt_lst")?.value||"").trim();
+  if(!text){if(st)st.textContent=t("pasteEmpty");return}
+  const r=parseListingText(text);let n=0;
+  for(const k of ["title","area","rent","ref","bedrooms","bathrooms","parking","size","furnishing"]){const el=document.getElementById(k),v=r[k];if(el&&v){el.value=v;n++}}
+  if(st)st.textContent=n?t("pasted")(n):t("pasteNone");
 }
 async function autoFill(kind,btn){
   const ta=$("#pt_"+kind),st=$("#ps_"+kind),text=(ta?.value||"").trim();
@@ -1741,7 +1766,7 @@ function renderForm(){
   const numSel=id=>{const cur=String(val(id));const opts=["1","2","3","4","5","6+"];return `<select id="${id}"><option value="">${t("choose")}</option>${opts.map(o=>`<option ${cur===o?"selected":""}>${o}</option>`).join("")}${cur&&!opts.includes(cur)?`<option selected>${esc(cur)}</option>`:""}</select>`};
   const inp=(id,attrs="")=>`<input id="${id}" value="${esc(val(id))}" ${attrs}>`;
   $("#sheet").innerHTML=`<div class="sheet-bar"><div class="wrap"><button class="btn ghost" type="button" data-act="cancel-form">${t("cancel")}</button><h2>${form.editId?t("editT"):t("addT")}</h2></div></div>
-  <form id="lf" novalidate>
+  <form id="lf" novalidate>${listingPasteBox()}
   <div class="wrap sheet-main">
     <div class="panel"><h3>${t("photos")}</h3><div class="thumbs" id="thumbs"></div>
       <p class="hint">${assets?t("photoHint"):t("photoNoPerm")}</p><p class="err" id="photoErr"></p>
@@ -1874,6 +1899,12 @@ Object.assign(L.en.b,{needRent:"Enter the monthly rent in the tenancy details fi
 Object.assign(L.zh.b,{commAmt:"佣金金额（留空则按租金 × 月数）"});
 Object.assign(L.ms.b,{commAmt:"Jumlah komisen (kosongkan untuk kira sewa × bulan)"});
 Object.assign(L.en.b,{commAmt:"Commission amount (leave blank to use rent × months)"});
+Object.assign(L.zh.b,{agWa:"我的 WhatsApp（分享讯息用，例如 0123456789）"});
+Object.assign(L.ms.b,{agWa:"WhatsApp saya (untuk mesej kongsi, cth 0123456789)"});
+Object.assign(L.en.b,{agWa:"My WhatsApp (for share messages, e.g. 0123456789)"});
+Object.assign(L.zh,{lstPasteT:"粘贴房源资料，自动填写",lstPastePh:"把房源资料整段贴在这里，例如：\nElevia Residences, Taman Tasik Prima, Puchong\n• 3+1 Bedroom\n• 2 Bathroom\n• 2 Car Park\n• BU 1218 sqft\n• Partially F\n• RM1650\nRef: P3405"});
+Object.assign(L.ms,{lstPasteT:"Tampal maklumat rumah, isi automatik",lstPastePh:"Tampal maklumat rumah di sini, contoh seperti di atas"});
+Object.assign(L.en,{lstPasteT:"Paste listing details, auto-fill",lstPastePh:"Paste the whole listing here, e.g.:\nElevia Residences, Taman Tasik Prima, Puchong\n• 3+1 Bedroom\n• 2 Bathroom\n• 2 Car Park\n• BU 1218 sqft\n• Partially F\n• RM1650\nRef: P3405"});
 const bt=k=>t("b")[k];
 const num=v=>has(v)?Number(v)||0:0;
 const bTotals=b=>{const adv=has(b.advance)?num(b.advance):num(b.bookingFee);const earn=num(b.bookingFee);const sub=adv+num(b.secDep)+num(b.utilDep)+num(b.accDep);const balance=r2(sub-earn);const fees=num(b.fees)+num(b.disb);return{adv,earn,sub,balance,fees,grand:r2(balance+fees),total:balance}};
@@ -1932,7 +1963,7 @@ function bookingPanel(l){
 }
 /* agent settings remembered between bookings */
 let agentPrefs={};
-const AG=["agBank","agAcct","agName","agRen","feeM","sst","execDays"];
+const AG=["agBank","agAcct","agName","agRen","agWa","feeM","sst","execDays"];
 /* form */
 const BF=["no","date","status","start","termY","optY","rent","earnM","bookingFee","earnBy","earnDate","keysDate","secM","secDep","utilM","utilDep","advM","advance","fees","disb","accDep","payMethod",
   "execDays","interest","feeM","sst","feeAmt","agBank","agAcct","agName","agRen",
@@ -2526,7 +2557,7 @@ function renderSettings(){
     ${sec("tpl",S.tpl,`<p class="hint" style="margin:0 0 12px">${esc(S.tplHint)} {agent} {url} {deal}</p><div class="fields">${tpls}</div>`)}
     ${sec("ai",S.ai,`<div id="aiBox">${aiPanel()}</div>`)}
     ${sec("inv",yt("invDef"),`<p class="hint" style="margin:0 0 8px">${esc(yt("invDefHint"))}</p><textarea id="invDefTa" rows="14" ${dis}>${esc(invZonesText())}</textarea>`)}
-    ${sec("agent",S.agent,`<div class="fields">${ag("agName")}${ag("agRen",'placeholder="PEA / REN"')}${ag("agBank",'placeholder="Maybank"')}${ag("agAcct",'inputmode="numeric"')}
+    ${sec("agent",S.agent,`<div class="fields">${ag("agName")}${ag("agRen",'placeholder="PEA / REN"')}${ag("agWa",'inputmode="tel" placeholder="0123456789"')}${ag("agBank",'placeholder="Maybank"')}${ag("agAcct",'inputmode="numeric"')}
       ${ag("feeM",'inputmode="decimal"')}${ag("sst",'inputmode="decimal"')}${ag("execDays",'inputmode="numeric"')}<p class="hint full" style="margin:0">${esc(S.agentHint)}</p></div>`)}
     ${on("weather")?sec("weather",S.wT,weatherPanel()):""}
     ${canWrite?sec("covers",S.coversT,`<button class="btn" type="button" data-act="covers">${esc(S.coversB)} ›</button>`):""}
@@ -3967,7 +3998,7 @@ document.addEventListener("click",e=>{
   if(["ch-send","ch-open","copy-msg","make-pdf"].includes(d.act)&&share)recordLead();
   if(d.cvup){cvUpKey=d.cvup;return $("#cvFile").click()}
   if(d.cvreset){const it=cvItem(d.cvreset);if(it.img&&assets)assets.delete(it.img).catch(()=>{});delete it.img;saveCovers();return renderCovers()}
-  if(d.paste)return autoFill(d.paste,el);
+  if(d.paste==="lst")return fillListing(el);if(d.paste)return autoFill(d.paste,el);
   if(d.scopy)return copyText($("#smp_"+d.scopy).textContent,$("#smp_"+d.scopy));
   if(d.vopen)return openViewing(d.vopen);
   if(d.vsend){const [id,i]=d.vsend.split(":");if(canWrite)vUpdate(id,{["r"+(+i+1)+"Sent"]:new Date().toISOString()});return}
