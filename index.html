@@ -2932,14 +2932,15 @@ function videoFormPanel(){
   if(!on("video"))return"";
   const X=t("X"),vs=form.videos||[];
   return `<div class="panel"><h3>${esc(X.vT)}</h3><div class="vlist">${vs.map((v,i)=>`<div class="vitem"><span class="vic">${v.type==="file"?"🎬":"🔗"}</span><span class="vname">${esc(v.type==="file"?v.name||"video":v.url)}${v.size?` <small class="hint">${(v.size/1048576).toFixed(1)} MB</small>`:""}</span><button type="button" class="btn mini ghost" data-vid="rm:${i}" aria-label="✕">✕</button></div>`).join("")}${form.vUploading?`<div class="vitem hint">${esc(X.vUploading)}</div>`:""}</div>
-    <div class="actions" style="margin-top:10px">${assets?`<button class="btn mini" type="button" data-vid="pick:">⬆ ${esc(X.vUp)}</button>`:""}</div>
+    <div class="actions" style="margin-top:10px">${assets?`<button class="btn mini" type="button" data-vid="pick:">⬆ ${esc(X.vUp)}</button><button class="btn mini" type="button" data-vid="frames:">🎞 ${esc(X.vFrames)}</button>`:""}</div>
     <div class="pg-in"><input id="v_link" type="url" inputmode="url" placeholder="${esc(X.vLinkPh)}"><button class="btn mini" type="button" data-vid="link:">${esc(X.vAdd)}</button></div>
-    <p class="hint">${esc(X.vLink)} · 20MB</p><p class="err" id="vErr"></p><input type="file" id="vFile" accept="video/*" hidden></div>`;
+    <p class="hint">${esc(X.vLink)} · 20MB</p><p class="err" id="vErr"></p><input type="file" id="vFile" accept="video/*" hidden><input type="file" id="vFrame" accept="video/*" hidden></div>`;
 }
 function rerenderVideos(){const p=$("#vidPanel");if(p)p.innerHTML=videoFormPanel()}
 async function vidAct(spec){
   const [a,i]=spec.split(":");
   if(a==="pick")return $("#vFile")?.click();
+  if(a==="frames")return $("#vFrame")?.click();
   if(a==="rm"){const v=form.videos.splice(+i,1)[0];if(v?.type==="file"){if(v.fresh)assets?.delete(v.id).catch(()=>{});else form.removedV.push(v.id)}return rerenderVideos()}
   if(a==="link"){const u=($("#v_link")?.value||"").trim();if(!/^https?:\/\//i.test(u))return;form.videos.push({type:"link",url:u});rerenderVideos();if(/youtu/i.test(u))ytFill(u);return}
 }
@@ -3005,6 +3006,7 @@ document.addEventListener("change",e=>{
   if(d.adf){const [id,k]=d.adf.split(":"),a=(coverCfg.ads||[]).find(z=>z.id===id);if(!a)return;a[k]=k==="on"?x.checked:x.value.trim();return saveCovers()}
   if(d.cvlink){cvItem(d.cvlink).link=x.value.trim();return saveCovers()}
   if(x.id==="vFile"){vidUpload(x.files[0]);x.value="";return}
+  if(x.id==="vFrame"){extractFrames(x.files[0]);x.value="";return}
   if(x.id==="inclVid"&&share){share.inclVid=x.checked;share.edited=false;return renderShare()}
   if(x.id==="status"&&mode==="form"){const w=$("#otherWrap");if(w)w.hidden=x.value!=="otherRented"}
 });
@@ -3828,6 +3830,32 @@ document.addEventListener("click",async e=>{
   const done=await waSharePhotos(l,share.text);
   if(!done){window.open(a.href,"_blank","noopener");toast(sot("shareTip"))}
 });
+/* take frames from a video file on this device and add them as listing photos */
+async function extractFrames(f,n=6){
+  if(!f||!assets||!form)return;
+  const err=$("#vErr");if(err)err.textContent="";
+  const url=URL.createObjectURL(f);const v=document.createElement("video");
+  v.muted=true;v.playsInline=true;v.preload="auto";v.src=url;
+  try{
+    await new Promise((res,rej)=>{v.onloadedmetadata=res;v.onerror=()=>rej(new Error("read"))});
+    const dur=v.duration;if(!isFinite(dur)||dur<=0)throw new Error("read");
+    const vw=v.videoWidth||1280,vh=v.videoHeight||720,scale=Math.min(1,1280/vw);
+    const c=document.createElement("canvas");c.width=Math.round(vw*scale);c.height=Math.round(vh*scale);
+    const g=c.getContext("2d"),files=[];
+    for(let i=1;i<=n;i++){
+      await new Promise((res,rej)=>{v.onseeked=res;v.onerror=()=>rej(new Error("read"));v.currentTime=dur*i/(n+1)});
+      g.drawImage(v,0,0,c.width,c.height);
+      const b=await new Promise(res=>c.toBlob(res,"image/jpeg",0.88));
+      if(b)files.push(new File([b],`frame-${i}.jpg`,{type:"image/jpeg"}));
+    }
+    if(!files.length)throw new Error("read");
+    uploadFiles(files);
+  }catch(e){const el=$("#vErr");if(el)el.textContent=xt("vFrameErr")}
+  finally{URL.revokeObjectURL(url)}
+}
+Object.assign(L.zh.X,{vFrames:"从视频抽 6 张画面当照片",vFrameErr:"无法读取这个视频，请换一个 MP4 或 MOV 文件"});
+Object.assign(L.ms.X,{vFrames:"Ambil 6 gambar dari video",vFrameErr:"Video tidak dapat dibaca, cuba fail MP4 atau MOV lain"});
+Object.assign(L.en.X,{vFrames:"Take 6 frames from video as photos",vFrameErr:"Can't read this video. Try another MP4 or MOV file"});
 function wrapLines(ctx,text,maxW){const out=[];let line="";const NS="，。、！？：；）」』”’,.!?:;)%";for(const ch of String(text)){const tst=line+ch;if(ctx.measureText(tst).width>maxW&&line&&!NS.includes(ch)){out.push(line);line=ch.trim()?ch:""}else line=tst}if(line)out.push(line);return out}
 const imgCfg=()=>{try{return JSON.parse(localStorage.getItem("rlb-img")||"{}")||{}}catch(_){return{}}};
 const hashStr=x=>{let h=0;for(const ch of String(x||""))h=(h*31+ch.charCodeAt(0))|0;return Math.abs(h)};
