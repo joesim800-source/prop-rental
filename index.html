@@ -1999,6 +1999,41 @@ function payBillHTML(b){
   const agentCard=card("转给代理 Pay to Agent",ag,agLines);
   return `<div style="max-width:380px;margin:8px auto 0">${top}<p style="margin:14px 0 0;font-size:13px;font-weight:600;font-family:var(--font-sans);color:var(--text-primary)">转账安排 Transfer</p>${ownerCard}${agentCard}</div>`;
 }
+/* plain-text version of the payment bill, for sending on WhatsApp */
+function billText(b){
+  if(b.kind==="sale"||(!num(b.rent)&&!has(b.bookingFee)))return"";
+  const c=bTotals(b),rent=num(b.rent),months=has(b.feeM)?Number(b.feeM):1,sstR=has(b.sst)?Number(b.sst):8;
+  const hasComm=has(b.commAmt),comm=r2(hasComm?num(b.commAmt):rent*months),sst=b.sstOn?r2(comm*sstR/100):0,stamp=num(b.fees),ag=r2(comm+sst+stamp);
+  const ownerPay=r2(c.balance-ag),L_=b.landlord||{};
+  return [
+    "📄 收款单 Payment Summary",
+    b.listingTitle?"🏠 "+b.listingTitle:"",
+    "",
+    "签约前应付 Before Signing",
+    `• 预付租金 Advance Rental: ${money(c.adv)}`,
+    `• 押金 Security Deposit: ${money(num(b.secDep))}`,
+    `• 水电押金 Utility Deposit: ${money(num(b.utilDep))}`,
+    `• 门禁 / 停车卡 Access & Car Park: ${money(num(b.accDep))}`,
+    `小计 Subtotal: ${money(c.sub)}`,
+    `减：Booking 订金（已付给屋主）: − ${money(c.earn)}`,
+    `签约前应付 Total: ${money(c.balance)}`,
+    "",
+    "转账安排 Transfer",
+    `转给屋主 Pay to Owner: ${money(ownerPay)}`,
+    `银行 Bank: ${L_.bank||"—"}`,
+    `户口 Account: ${L_.acct||"—"}`,
+    "",
+    `转给代理 Pay to Agent: ${money(ag)}`,
+    `佣金 Commission${hasComm?"":` （${months} 个月）`} ${money(comm)}${sst?` + SST（${sstR}%）${money(sst)}`:""} + 印花税 Stamp Fee ${money(stamp)}`,
+    `银行 Bank / 户口 Account: ${[b.agBank,b.agAcct].filter(Boolean).join(" · ")||"—"}`
+  ].join("\n").replace(/\n{3,}/g,"\n\n");
+}
+/* WhatsApp button that opens a chat with the tenant and the bill text already filled in */
+function billShareBtn(b){
+  const txt=billText(b);if(!txt)return"";
+  const href=(waPhone(b.tenant?.phone)||"https://wa.me/")+"?text="+encodeURIComponent(txt);
+  return `<div class="actions" style="margin:8px 0 0"><a class="btn primary" href="${esc(href)}" target="_blank" rel="noopener">📤 WhatsApp 发收款单</a></div>`;
+}
 function calcHTML0(b){
   if(b.earnBy==="owner")return calcSplitHTML(b);
   const c=bTotals(b),mo=k=>has(b[k])?` <small>(${esc(b[k])} ${bt("mUnit")})</small>`:"",row=(lab,v,cls="")=>`<span class="${cls}">${lab}</span><span class="v ${cls}">${v}</span>`;
@@ -2208,7 +2243,7 @@ function renderBooking(){
     ${on("agreement")&&bKind(b)!=="sale"?`<div class="panel share-cta"><p><b style="color:var(--ink)">${bt("agT")}</b>${b.agreement?` · <span class="pill b-signed">${bt("agHas")}</span>`:""}<br>${esc(bt("agP"))}</p><button class="btn primary" type="button" data-act="open-agree">${b.agreement||b.agVer?bt("agOpen"):bt("agBtn")}</button></div>`:""}
     ${icPanel(b)}${invPanel(b)}
     <div class="panel" ${bKind(b)==="sale"?"hidden":""}><h3>${bt("tenancy")}</h3><dl class="facts">${f(bt("start"),esc(fmtDate(b.start)))}${f(bt("termL").replace(/[（(].*$/,""),esc(termStr(b)))}${f(bt("end"),esc(fmtDate(b.end)))}${f(t("rent"),m(b.rent))}${f(bt("date"),esc(fmtDate(b.date)))}</dl></div>
-    <div class="panel" ${bKind(b)==="sale"?"hidden":""}><h3>${bt("calcT")}</h3>${calcHTML(b)}${payBillHTML(b)}<dl class="facts" style="margin-top:12px">${f(bt("fees"),m(b.fees))}${f(bt("disb"),m(b.disb))}${f(bt("payMethod"),esc(b.payMethod))}</dl></div>
+    <div class="panel" ${bKind(b)==="sale"?"hidden":""}><h3>${bt("calcT")}</h3>${calcHTML(b)}${payBillHTML(b)}${billShareBtn(b)}<dl class="facts" style="margin-top:12px">${f(bt("fees"),m(b.fees))}${f(bt("disb"),m(b.disb))}${f(bt("payMethod"),esc(b.payMethod))}</dl></div>
     <div class="panel" ${bKind(b)==="sale"?"hidden":""}><h3>${bt("execT")}</h3><dl class="facts">${f(bt("execDays"),esc(b.execDays))}${f(bt("interest"),esc(b.interest))}${f(bt("feeM"),esc(b.feeM))}${f(bt("sst"),esc(b.sst))}${f(bt("feeAmt"),m(b.feeAmt))}${f(bt("agBank"),esc(b.agBank))}${f(bt("agAcct"),esc(b.agAcct))}${f(bt("agName"),esc(b.agName))}${f(bt("agRen"),esc(b.agRen))}</dl></div>
     <div class="panel private"><h3>${esc(partLabel("l",bKind(b)))} <span class="lock-tag">${LOCK}${t("internalOnly")}</span></h3><dl class="facts">
       ${isCo(L_)?f(ptt("coName"),esc(L_.company))+f(ptt("coReg"),esc(L_.reg))+f(ptt("desig"),esc(L_.desig)):""}${f(isCo(L_)?ptt("pic"):bt("name"),esc(L_.name))}${f(bt("ic"),esc(L_.ic))}${f(bt("phone"),ph(L_.phone))}${f(bt("email"),esc(L_.email))}${f(bt("bank"),esc(L_.bank))}${f(bt("acct"),esc(L_.acct))}${f(bt("l_wName"),esc(L_.wName))}${f(bt("l_wIc"),esc(L_.wIc))}</dl>${L_.address?`<p class="desc" style="margin-top:10px">${esc(L_.address)}</p>`:""}</div>
