@@ -1884,13 +1884,11 @@ async function uploadFiles(files){
     if(cur===form){form.uploading--;renderThumbs()}
   }
 }
-/* automatic referral number for new listings: condo initials + next number, e.g. "DV 001" */
+/* automatic referral number for new listings: J + next number, e.g. "J001" */
 function autoRef(condo){
-  const words=String(condo||"").replace(/[^A-Za-z0-9 ]/g," ").split(/\s+/).filter(Boolean);
-  const code=(words.map(w=>w[0]).join("").toUpperCase()||"LST").slice(0,3);
   let max=0;
-  for(const x of listings){const r=String(x.ref||"").trim();const mm=r.match(/(\d+)$/);if(mm&&r.slice(0,-mm[1].length).trim()===code)max=Math.max(max,Number(mm[1]))}
-  return `${code} ${String(max+1).padStart(3,"0")}`;
+  for(const x of listings){const mm=String(x.ref||"").trim().match(/^J(\d+)$/i);if(mm)max=Math.max(max,Number(mm[1]))}
+  return "J"+String(max+1).padStart(3,"0");
 }
 async function saveForm(e){
   e.preventDefault();
