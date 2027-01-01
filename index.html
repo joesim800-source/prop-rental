@@ -2566,13 +2566,14 @@ function payPanel(b){
   const stCls=b.balPaid?"pay-ok":days!==null&&days<0?"pay-late":days!==null&&days<=7?"pay-due":"pay-wait";
   const row=(lab,v,cls="")=>`<span class="${cls}">${lab}</span><span class="v ${cls}">${v}</span>`;
   const tw=waPhone(b.tenant?.phone),lw=waPhone(b.landlord?.phone),tm=payMsg(b,"t",lg),lm=payMsg(b,"l",lg);
+  window.__billData=b;
   return `<div class="panel pay-panel"><h3>${esc(P.T)} <span class="pill ${stCls}">${esc(b.balPaid?P.paid:P.unpaid)}${!b.balPaid&&days!==null?" · "+esc(P.left(days)):""}</span></h3>
    <div class="calc" style="margin-top:0">${row(esc(P.total),money(c.total),"b")}${row(`${esc(P.earn)}<br><small>${esc(P.by[c.ow?"owner":"agent"])}${b.earnDate?" · "+esc(fmtDate(b.earnDate)):""}</small>`,"− "+money(c.earn))}${row(esc(P.bal),money(c.bal),"hl")}${row(esc(P.keys),`<span class="num">${esc(c.keys?fmtDate(c.keys):"—")}</span>`)}</div>
    ${canWrite?`<div class="actions" style="margin-top:12px"><button class="btn mini" type="button" data-pay="paid:${b.balPaid?"0":"1"}">${b.balPaid?"↺ "+esc(P.unmark):"✓ "+esc(P.markPaid)}</button></div>`:""}
    <div class="optrow" style="margin-top:14px"><span class="lbl">${esc(P.msgLang)}</span><div class="langs" role="group">${langButtons(lg,"data-plang")}</div></div>
    <div class="pay-msgs">
-    <div><b>${esc(P.toT)}</b><div class="vmsg" id="pmT">${esc(tm)}</div><div class="actions" style="margin-top:8px">${tw?`<a class="btn mini" href="${tw}?text=${encodeURIComponent(tm)}" target="_blank" rel="noopener">${esc(P.waT)}</a>`:""}<button class="btn mini" type="button" data-pay="copy:t">${esc(P.copyT)}</button></div></div>
-    <div><b>${esc(P.toL)}</b><div class="vmsg" id="pmL">${esc(lm)}</div><div class="actions" style="margin-top:8px">${lw?`<a class="btn mini" href="${lw}?text=${encodeURIComponent(lm)}" target="_blank" rel="noopener">${esc(P.waL)}</a>`:""}<button class="btn mini" type="button" data-pay="copy:l">${esc(P.copyL)}</button></div></div>
+    <div><b>${esc(P.toT)}</b><div class="vmsg" id="pmT">${esc(tm)}</div><div class="actions" style="margin-top:8px"><button class="btn mini" type="button" data-billimg="1">${esc(P.waT)}</button><button class="btn mini" type="button" data-pay="copy:t">${esc(P.copyT)}</button></div></div>
+    <div><b>${esc(P.toL)}</b><div class="vmsg" id="pmL">${esc(lm)}</div><div class="actions" style="margin-top:8px"><button class="btn mini" type="button" data-billimg="1">${esc(P.waL)}</button><button class="btn mini" type="button" data-pay="copy:l">${esc(P.copyL)}</button></div></div>
    </div><p class="hint">${esc(P.hint)}</p></div>`;
 }
 function payAct(spec){
