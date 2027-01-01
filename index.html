@@ -829,15 +829,16 @@ function buildMsg(l,lg,inclAddr,inclRef,inclVid){
   for(const [,v] of saleMsgFacts(l,lg))add(v);
   for(const line of msgPriceLines(l,lg))out.push("• "+line.replace(/^\S+\s+/,"").replace(/^[^:：]+[:：]\s*/,""));
   if(inclRef&&l.ref)out.push(`• Ref: ${l.ref}`);
-  const mapQ=[l.condo,l.area].filter(Boolean).join(", ");
+  const dt=l.availableFrom?String(l.availableFrom).split("-").reverse().map((x,i)=>i<2?Number(x):x).join("/"):"";
+  if(l.status==="otherRented")out.push("• "+(dt?`${m.tenUntil}: ${dt}`:m.tenanted));
+  else if(dt)out.push(`• ${m.vacant}: ${dt}`);
+  const mapQ=[l.condo,l.area].filter(Boolean).filter((v,i,a)=>a.findIndex(x=>x.trim().toLowerCase()===v.trim().toLowerCase())===i).join(", ");
   out.push("");
   const vl=inclVid?vidLines(l,lg):"";
   if(vl){out.push(vl.trim());out.push("")}
-  if(mapQ)out.push("🗺️ Google Map: https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(mapQ));
+  if(mapQ)out.push("🗺️ Google Map: https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(mapQ).replace(/%20/g,"+").replace(/%2C/g,","));
   out.push("");
-  if(l.availableFrom){const [yy,mm,dd]=String(l.availableFrom).split("-");const dt=`${Number(dd)}/${Number(mm)}/${yy}`;out.push(l.status==="otherRented"?`${m.tenanted} (${dt})`:`${m.availFrom} ${dt}`)}
-  else if(l.status==="otherRented")out.push(m.tenanted);
-  out.push("");out.push(m.interested);
+  out.push("");out.push(m.cta);
   const ags=[["agName","agWa","agRen"],["ag2Name","ag2Wa","ag2Ren"],["ag3Name","ag3Wa","ag3Ren"]].map(([n,w,r])=>({n:agentPrefs[n],w:agentPrefs[w],r:agentPrefs[r]})).filter(x=>x.n||x.w);
   for(const a of ags){
     out.push("");
@@ -2004,6 +2005,9 @@ Object.assign(L.en,{avail:"Vacant date"});
 Object.assign(L.zh,{descPh:"设施、附近交通、限制（例：不可养宠物）等。只有你看得到，不会发给顾客。🔒"});
 Object.assign(L.ms,{descPh:"Kemudahan, pengangkutan berdekatan, syarat (cth: tiada haiwan). Hanya anda yang nampak, tidak dihantar kepada pelanggan. 🔒"});
 Object.assign(L.en,{descPh:"Facilities, transport nearby, restrictions (e.g. no pets). Only you can see this; it is not sent to customers. 🔒"});
+Object.assign(L.zh.m,{vacant:"空置日期",tenUntil:"租约至",cta:"欢迎预约看房"});
+Object.assign(L.ms.m,{vacant:"Kosong",tenUntil:"Disewa hingga",cta:"WhatsApp untuk lawatan"});
+Object.assign(L.en.m,{vacant:"Vacant",tenUntil:"Tenanted until",cta:"WhatsApp to view"});
 const bt=k=>t("b")[k];
 const num=v=>has(v)?Number(v)||0:0;
 const bTotals=b=>{const adv=has(b.advance)?num(b.advance):num(b.bookingFee);const earn=num(b.bookingFee);const sub=adv+num(b.secDep)+num(b.utilDep)+num(b.accDep);const balance=r2(sub-earn);const fees=num(b.fees)+num(b.disb);return{adv,earn,sub,balance,fees,grand:r2(balance+fees),total:balance}};
