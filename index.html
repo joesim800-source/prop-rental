@@ -826,6 +826,7 @@ function buildMsg(l,lg,inclAddr,inclRef,inclVid){
   if(has(l.furnishing))add(furnLabel(l.furnishing,lg));
   for(const [,v] of saleMsgFacts(l,lg))add(v);
   for(const line of msgPriceLines(l,lg))out.push("• "+line.replace(/^\S+\s+/,"").replace(/^[^:：]+[:：]\s*/,""));
+  if(inclRef&&l.ref)out.push(`🔖 ${m.ref}: ${l.ref}`);
   if(l.description){out.push("");out.push(l.description)}
   const mapQ=[l.condo,l.area].filter(Boolean).join(", ");
   out.push("");
@@ -835,7 +836,6 @@ function buildMsg(l,lg,inclAddr,inclRef,inclVid){
   out.push("");
   if(l.availableFrom){const [yy,mm,dd]=String(l.availableFrom).split("-");const dt=`${Number(dd)}/${Number(mm)}/${yy}`;out.push(l.status==="otherRented"?`${m.tenanted} (${dt})`:`${m.availFrom} ${dt}`)}
   else if(l.status==="otherRented")out.push(m.tenanted);
-  if(inclRef&&l.ref)out.push(`🔖 ${m.ref}: ${l.ref}`);
   out.push("");out.push(m.interested);
   const ags=[["agName","agWa","agRen"],["ag2Name","ag2Wa","ag2Ren"],["ag3Name","ag3Wa","ag3Ren"]].map(([n,w,r])=>({n:agentPrefs[n],w:agentPrefs[w],r:agentPrefs[r]})).filter(x=>x.n||x.w);
   for(const a of ags){
