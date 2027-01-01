@@ -839,7 +839,7 @@ function buildMsg(l,lg,inclAddr,inclRef,inclVid){
 function openShare(preset){share={lang,ch:"wa",fmt:"text",inclPhotos:true,inclRef:false,text:null,edited:false,saved:{},custName:"",custPhone:"",followOn:true,followAt:localDT(defFollow()),leadId:null,inclVid:true,...(preset||{})};mode="share";renderShare()}
 function renderShare(){
   const l=listings.find(x=>x.id===openId);if(!l){closeSheet();return}
-  if(!share.edited)share.text=buildMsg(l,share.lang,false,share.inclRef,share.inclVid!==false);
+  if(!share.edited)share.text=buildMsg(l,share.lang,false,share.inclRef,true);
   const ph=l.photos||[];
   $("#sheet").innerHTML=`<div class="sheet-bar"><div class="wrap"><button class="btn ghost" type="button" data-act="back-detail">‹ ${t("back")}</button><h2>${t("shareT")}</h2></div></div>
   <div class="wrap sheet-main">
@@ -2964,7 +2964,7 @@ function shareVideoPanel(l){
   const vs=l.videos||[];if(!vs.length||!on("video"))return"";const X=t("X");
   const files=vs.map((v,i)=>[v,i]).filter(([v])=>v.type==="file"),links=vs.filter(v=>v.type==="link");
   return `<div class="panel"><h3>${esc(X.vT)} · ${vs.length}</h3>
-   ${links.length?`<label class="check"><input type="checkbox" id="inclVid" ${share.inclVid!==false?"checked":""}>${esc(X.vIncl)}</label>`:""}
+   ${links.length?`<p class="hint" style="margin:0 0 8px">🎬 ${esc(X.vAuto)}</p>`:""}
    ${files.length?`<div class="vgrid" style="margin-top:10px">${files.map(([v,i])=>`<div class="sp"><video controls preload="metadata" playsinline src="${img(v.id)}"></video>${downloads?`<button class="btn mini" type="button" data-vid="save:${i}">${esc(X.vSave)}</button>`:""}</div>`).join("")}</div>`:""}
    <p class="hint">${esc(X.vHint)}</p></div>`;
 }
@@ -3859,6 +3859,9 @@ async function extractFrames(f,n=6){
 Object.assign(L.zh.X,{vFrames:"从视频抽 6 张画面当照片",vFrameErr:"无法读取这个视频，请换一个 MP4 或 MOV 文件"});
 Object.assign(L.ms.X,{vFrames:"Ambil 6 gambar dari video",vFrameErr:"Video tidak dapat dibaca, cuba fail MP4 atau MOV lain"});
 Object.assign(L.en.X,{vFrames:"Take 6 frames from video as photos",vFrameErr:"Can't read this video. Try another MP4 or MOV file"});
+Object.assign(L.zh.X,{vAuto:"视频链接会自动加入讯息"});
+Object.assign(L.ms.X,{vAuto:"Pautan video akan dimasukkan ke mesej secara automatik"});
+Object.assign(L.en.X,{vAuto:"Video links are added to the message automatically"});
 function wrapLines(ctx,text,maxW){const out=[];let line="";const NS="，。、！？：；）」』”’,.!?:;)%";for(const ch of String(text)){const tst=line+ch;if(ctx.measureText(tst).width>maxW&&line&&!NS.includes(ch)){out.push(line);line=ch.trim()?ch:""}else line=tst}if(line)out.push(line);return out}
 const imgCfg=()=>{try{return JSON.parse(localStorage.getItem("rlb-img")||"{}")||{}}catch(_){return{}}};
 const hashStr=x=>{let h=0;for(const ch of String(x||""))h=(h*31+ch.charCodeAt(0))|0;return Math.abs(h)};
