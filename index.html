@@ -2000,41 +2000,82 @@ function payBillHTML(b){
   const agentCard=card("Pay to Agent",ag,agLines);
   return `<div style="max-width:380px;margin:8px auto 0">${top}<p style="margin:14px 0 0;font-size:13px;font-weight:600;font-family:var(--font-sans);color:var(--text-primary)">Transfer</p>${ownerCard}${agentCard}</div>`;
 }
-/* plain-text version of the payment bill, for sending on WhatsApp */
-function billText(b){
-  if(b.kind==="sale"||(!num(b.rent)&&!has(b.bookingFee)))return"";
+/* payment bill as a PNG image (drawn on canvas), shared through the phone's share sheet (WhatsApp) */
+function billModel(b){
+  if(b.kind==="sale"||(!num(b.rent)&&!has(b.bookingFee)))return null;
   const c=bTotals(b),rent=num(b.rent),months=has(b.feeM)?Number(b.feeM):1,sstR=has(b.sst)?Number(b.sst):8;
   const hasComm=has(b.commAmt),comm=r2(hasComm?num(b.commAmt):rent*months),sst=b.sstOn?r2(comm*sstR/100):0,stamp=num(b.fees),ag=r2(comm+sst+stamp);
   const ownerPay=r2(c.balance-ag),L_=b.landlord||{};
-  return [
-    "📄 Payment Summary",
-    b.listingTitle?"🏠 "+b.listingTitle:"",
-    "",
-    "Before Signing",
-    `• Advance Rental: ${money(c.adv)}`,
-    `• Security Deposit: ${money(num(b.secDep))}`,
-    `• Utility Deposit: ${money(num(b.utilDep))}`,
-    `• Access Card & Car Park: ${money(num(b.accDep))}`,
-    `Subtotal: ${money(c.sub)}`,
-    `Less: Booking deposit (paid to owner): − ${money(c.earn)}`,
-    `Total before signing: ${money(c.balance)}`,
-    "",
-    "Transfer",
-    `Pay to Owner: ${money(ownerPay)}`,
-    `Bank: ${L_.bank||"—"}`,
-    `Account: ${L_.acct||"—"}`,
-    "",
-    `Pay to Agent: ${money(ag)}`,
-    `Commission${hasComm?"":` (${months} month${months>1?"s":""})`} ${money(comm)}${sst?` + SST (${sstR}%) ${money(sst)}`:""} + Stamp Fee ${money(stamp)}`,
-    `Bank / Account: ${[b.agBank,b.agAcct].filter(Boolean).join(" · ")||"—"}`
-  ].join("\n").replace(/\n{3,}/g,"\n\n");
+  return {
+    rows:[["Advance Rental",money(c.adv)],["Security Deposit",money(num(b.secDep))],["Utility Deposit",money(num(b.utilDep))],["Access Card & Car Park",money(num(b.accDep))]],
+    subtotal:money(c.sub),less:["Less: Booking deposit (paid to owner)","− "+money(c.earn)],total:money(c.balance),
+    owner:{amt:money(ownerPay),lines:[`Bank: ${L_.bank||"Auto-filled from owner details"}`,`Account: ${L_.acct||"Auto-filled from owner details"}`]},
+    agent:{amt:money(ag),lines:[`Commission${hasComm?"":` (${months} month${months>1?"s":""})`} ${money(comm)}`+(sst?` + SST (${sstR}%) ${money(sst)}`:"")+` + Stamp Fee ${money(stamp)}`,`Bank / Account: ${b.agBank||"Per agent details in back office"}${b.agAcct?" · "+b.agAcct:""}`]}
+  };
 }
-/* WhatsApp button that opens a chat with the tenant and the bill text already filled in */
+/* draws the bill on a canvas (draw=false only measures and returns the height) */
+function billLayout(ctx,m,draw){
+  const PX=16,IN=16,CW=400-2*PX,INNER=CW-2*IN,rowH=24;
+  const F=(w,s)=>`${w} ${s}px Arial, Helvetica, sans-serif`;
+  const txt=(s,x,y,font,color,align)=>{if(!draw)return;ctx.font=font;ctx.fillStyle=color;ctx.textAlign=align||"left";ctx.fillText(s,x,y)};
+  const rr=(x,y,w,h,r)=>{ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()};
+  const box=(y,h,fill,stroke)=>{if(!draw)return;ctx.fillStyle=fill;rr(PX,y,CW,h,16);ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=1;rr(PX+.5,y+.5,CW-1,h-1,16);ctx.stroke()}};
+  const hline=(y)=>{if(!draw)return;ctx.strokeStyle="#E5E5E0";ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(PX+IN,y+.5);ctx.lineTo(PX+CW-IN,y+.5);ctx.stroke()};
+  const wrap=(s,font,maxW)=>{ctx.font=font;const out=[];let cur="";for(const w of s.split(" ")){const t=cur?cur+" "+w:w;if(ctx.measureText(t).width>maxW&&cur){out.push(cur);cur=w}else cur=t}if(cur)out.push(cur);return out};
+  // top white card
+  const topH=IN+20+8+m.rows.length*rowH+8+rowH+rowH+8+rowH+IN;
+  let y=PX;box(y,topH,"#FFFFFF","#E5E5E0");
+  txt("Before Signing",PX+IN,y+IN+14,F("bold",14),"#1f1f1f");
+  let ty=y+IN+28;
+  for(const [a,v] of m.rows){txt(a,PX+IN,ty+16,F("normal",13),"#1f1f1f");txt(v,PX+CW-IN,ty+16,F("normal",13),"#1f1f1f","right");ty+=rowH}
+  ty+=8;hline(ty);
+  txt("Subtotal",PX+IN,ty+16,F("bold",13),"#1f1f1f");txt(m.subtotal,PX+CW-IN,ty+16,F("bold",13),"#1f1f1f","right");ty+=rowH;
+  txt(m.less[0],PX+IN,ty+16,F("normal",13),"#1f1f1f");txt(m.less[1],PX+CW-IN,ty+16,F("normal",13),"#1f1f1f","right");ty+=rowH;
+  ty+=8;hline(ty);
+  txt("Total before signing",PX+IN,ty+16,F("bold",13),"#1f1f1f");txt(m.total,PX+CW-IN,ty+16,F("bold",13),"#1f1f1f","right");
+  y+=topH+14;
+  txt("Transfer",PX,y+12,F("bold",13),"#1f1f1f");
+  y+=24;
+  // yellow cards
+  const card=(title,amt,lines)=>{
+    const wrapped=lines.flatMap(l=>wrap(l,F("normal",12),INNER));
+    const h=IN+22+wrapped.length*17+IN-4;
+    box(y,h,"#FAC775");
+    txt(title,PX+IN,y+IN+12,F("normal",14),"#412402");
+    txt(amt,PX+CW-IN,y+IN+20,F("bold",22),"#412402","right");
+    wrapped.forEach((l,i)=>txt(l,PX+IN,y+IN+38+i*17,F("normal",12),"#412402"));
+    y+=h+12;
+  };
+  card("Pay to Owner",m.owner.amt,m.owner.lines);
+  card("Pay to Agent",m.agent.amt,m.agent.lines);
+  return y+PX-12;
+}
+async function billImageBlob(b){
+  const m=billModel(b);if(!m)return null;
+  const S=2,H=billLayout(document.createElement("canvas").getContext("2d"),m,false);
+  const cv=document.createElement("canvas");cv.width=400*S;cv.height=H*S;
+  const ctx=cv.getContext("2d");ctx.scale(S,S);ctx.fillStyle="#F5F5F0";ctx.fillRect(0,0,400,H);
+  billLayout(ctx,m,true);
+  return await new Promise((res,rej)=>cv.toBlob(x=>x?res(x):rej(new Error("png")),"image/png"));
+}
+async function shareBillImage(b){
+  const blob=await billImageBlob(b);if(!blob)return;
+  const file=new File([blob],"payment-summary.png",{type:"image/png"});
+  if(navigator.canShare&&navigator.canShare({files:[file]})){
+    try{await navigator.share({files:[file],title:"Payment Summary"});return}catch(e){if(e.name==="AbortError")return}
+  }
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="payment-summary.png";document.body.appendChild(a);a.click();a.remove();
+}
+/* button under the bill: creates the image and opens the share sheet (choose WhatsApp) */
 function billShareBtn(b){
-  const txt=billText(b);if(!txt)return"";
-  const href=(waPhone(b.tenant?.phone)||"https://wa.me/")+"?text="+encodeURIComponent(txt);
-  return `<div class="actions" style="margin:8px 0 0"><a class="btn primary" href="${esc(href)}" target="_blank" rel="noopener">📤 Send bill on WhatsApp</a></div>`;
+  if(!billModel(b))return"";
+  window.__billData=b;
+  return `<div class="actions" style="margin:8px 0 0"><button class="btn primary" type="button" data-billimg="1">📤 Send bill on WhatsApp</button></div>`;
 }
+document.addEventListener("click",e=>{
+  const el=e.target.closest&&e.target.closest("[data-billimg]");if(!el||!window.__billData)return;
+  e.preventDefault();shareBillImage(window.__billData).catch(()=>{});
+});
 function calcHTML0(b){
   if(b.earnBy==="owner")return calcSplitHTML(b);
   const c=bTotals(b),mo=k=>has(b[k])?` <small>(${esc(b[k])} ${bt("mUnit")})</small>`:"",row=(lab,v,cls="")=>`<span class="${cls}">${lab}</span><span class="v ${cls}">${v}</span>`;
