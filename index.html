@@ -1962,7 +1962,7 @@ const bt=k=>t("b")[k];
 const num=v=>has(v)?Number(v)||0:0;
 const bTotals=b=>{const adv=has(b.advance)?num(b.advance):num(b.bookingFee);const earn=num(b.bookingFee);const sub=adv+num(b.secDep)+num(b.utilDep)+num(b.accDep);const balance=r2(sub-earn);const fees=num(b.fees)+num(b.disb);return{adv,earn,sub,balance,fees,grand:r2(balance+fees),total:balance}};
 function calcHTML(b){
-  return calcHTML0(b)+`<p class="calc-note">${esc(yt("limit"))}</p>`;
+  return calcHTML0(b)+`<p class="calc-note">${esc(BILL_NOTE)}</p>`;
 }
 function calcSplitHTML(b){
   const c=bTotals(b),rent=num(b.rent),months=has(b.feeM)?Number(b.feeM):1,sstR=has(b.sst)?Number(b.sst):8;
@@ -1979,6 +1979,7 @@ function calcSplitHTML(b){
     ${row(bt("tenantTotal"),money(r2(c.earn+c.balance)),"b")}</div>`;
 }
 /* payment bills to send to the customer: one for the owner transfer, one for the agent transfer */
+const BILL_NOTE="⚠️ Reminder: Please settle the balance above on or before the key handover date. Check your bank's online transfer limit (transaction limit) first, so the transfer does not fail on the day.";
 function payBillHTML(b){
   if(b.kind==="sale"||(!num(b.rent)&&!has(b.bookingFee)))return"";
   const c=bTotals(b),rent=num(b.rent),months=has(b.feeM)?Number(b.feeM):1,sstR=has(b.sst)?Number(b.sst):8;
@@ -2182,7 +2183,7 @@ document.addEventListener("input",e=>{
 function updateBSum(){
   const b={};for(const k of ["earnM","bookingFee","advM","advance","secM","secDep","utilM","utilDep","accDep","fees","disb","rent","earnBy","feeM","sst","commAmt"])b[k]=$("#b_"+k)?.value??"";b.sstOn=!!$("#b_sstOn")?.checked;
   b.agBank=$("#b_agBank")?.value||"";b.agAcct=$("#b_agAcct")?.value||"";b.landlord={bank:$("#b_l_bank")?.value||"",acct:$("#b_l_acct")?.value||""};b.tenant={phone:$("#b_t_phone")?.value||""};
-  if($("#bsum"))$("#bsum").innerHTML=(payBillHTML(b)||calcHTML(b))+(payBillHTML(b)?`<p class="calc-note">${esc(yt("limit"))}</p>${billShareBtn(b)}`:"");
+  if($("#bsum"))$("#bsum").innerHTML=(payBillHTML(b)||calcHTML(b))+(payBillHTML(b)?`<p class="calc-note">${esc(BILL_NOTE)}</p>${billShareBtn(b)}`:"");
 }
 async function saveBooking(e){
   e.preventDefault();
