@@ -476,6 +476,51 @@ html,body{touch-action:pan-x pan-y}
 .so-phi b{position:absolute;top:3px;left:3px;background:var(--accent);color:var(--accent-ink);border-radius:9px;min-width:18px;height:18px;font-size:11px;line-height:18px;text-align:center}
 .so-review{color:var(--warn);background:var(--warn-soft)}.so-ready,.so-scheduled{color:var(--accent);background:var(--accent-soft)}.so-posted{color:var(--ok);background:var(--ok-soft)}
 </style>
+<style id="ui-dash">
+/* dashboard look: deep green header + stats, icon navigation, soft cards */
+body::before{background:#1B604E}
+header.top{background:linear-gradient(145deg,#1E6B57,#19604E);border-bottom:0;color:#fff}
+header.top .wrap{padding-block:14px 10px;gap:10px}
+header.top .brand h1,header.top .brand small{display:none}
+header.top .brand-mark{width:44px;height:44px;border-radius:14px;box-shadow:0 0 0 1px rgba(126,224,191,.4)}
+header.top .langs{position:relative;border:0;background:transparent;padding:0}
+header.top .langbtn,header.top #addBtn,header.top #gearBtn{height:42px;min-height:42px;border-radius:21px;border:0;background:rgba(255,255,255,.13);color:#fff}
+header.top .langs .langbtn{display:flex;align-items:center;gap:7px;padding:0 13px}
+header.top #addBtn{background:#fff;color:#1E6B57;padding:0 15px}
+header.top #gearBtn{width:42px}
+.langmenu{position:absolute;right:0;top:50px;z-index:40;width:200px;background:var(--surface);color:var(--ink);border-radius:16px;padding:6px;box-shadow:0 14px 36px rgba(4,21,15,.28)}
+header.top .langs .langmenu button{width:100%;display:flex;align-items:center;gap:12px;padding:11px 12px;border-radius:11px;font-size:15px;color:var(--ink);background:transparent;box-shadow:none}
+header.top .langs .langmenu span{display:inline}
+header.top .langs .langmenu button[aria-pressed="true"]{background:var(--accent-soft);font-weight:700}
+#hero .hero-band{margin:0 -16px;padding:4px 22px 60px;background:linear-gradient(160deg,#19604E,#0B2E25);color:#fff;border-radius:0 0 34px 34px}
+#hero .hero-date{font-size:12px;opacity:.72;letter-spacing:.06em}
+#hero .hero-big{font-size:34px;font-weight:700;line-height:1.25}#hero .hero-big small{font-size:13px;font-weight:400;opacity:.78;margin-left:8px}
+#hero .hero-stats{position:relative;margin:-42px 2px 0;display:grid;grid-template-columns:repeat(3,1fr);background:var(--surface);border-radius:22px;box-shadow:0 12px 30px rgba(15,50,40,.14);padding:12px 0}
+#hero .hero-stats button{border:0;background:transparent;color:var(--muted);font-size:12px;padding:2px 4px;border-left:1px solid var(--line)}
+#hero .hero-stats button:first-child{border-left:0}
+#hero .hero-stats b{display:block;font-size:23px;color:var(--accent);line-height:1.3}
+.tools{gap:14px}
+.tabs{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:2px;flex-wrap:nowrap;padding:0}
+.tabs button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:6px;border:0;background:transparent;padding:0;border-radius:0;font-size:12px;line-height:1.25;color:var(--ink);text-align:center;min-width:0}
+.tabs button[aria-selected="true"]{background:transparent;color:var(--accent);font-weight:700;border:0}
+.tabs .ti{display:grid;place-items:center;width:46px;height:46px;border-radius:16px;background:var(--surface);color:var(--accent);box-shadow:0 3px 10px rgba(15,50,40,.09)}
+.tabs button[aria-selected="true"] .ti{background:var(--accent);color:var(--accent-ink)}
+.tabs button .tn{position:absolute;top:-5px;right:calc(50% - 28px);min-width:18px;height:18px;border-radius:9px;padding:0 5px;background:var(--ink);color:var(--bg);font-size:11px;font-weight:700;line-height:18px}
+.tabs button .tn.due{background:var(--warn);color:#fff}
+.search input{border:0;border-radius:16px;padding-block:13px;box-shadow:0 3px 14px rgba(15,50,40,.08)}
+.chip,.typef{border:0;box-shadow:0 2px 8px rgba(15,50,40,.07)}
+.grid .card,.brow{border:0;border-radius:20px;box-shadow:0 3px 14px rgba(15,50,40,.08)}
+:lang(ms) .tabs button{font-size:10px;letter-spacing:-.01em}
+@media (max-width:380px){.tabs .ti{width:42px;height:42px}.tabs button{font-size:11px}}
+@media (max-width:620px){
+ .grid{grid-template-columns:minmax(0,1fr);gap:12px}
+ .grid .card{flex-direction:row;align-items:center;gap:12px;padding:10px}
+ .grid .card .cover{width:112px;height:112px;flex:none;border-radius:14px;aspect-ratio:auto}
+ .grid .card .cover .dtag,.grid .card .cover .count{display:none}
+ .grid .card .cover .pill{left:5px;top:5px;font-size:10px;padding:2px 7px;gap:4px;max-width:102px;overflow:hidden}
+ .grid .card .card-body{flex:1;padding:0;gap:2px}
+}
+</style>
 
 <header class="top"><div class="wrap">
   <div class="brand">
@@ -488,9 +533,10 @@ html,body{touch-action:pan-x pan-y}
 </div></header>
 
 <main class="wrap">
-  <div id="cover"></div>
+  <div id="hero"></div>
   <div class="tools">
     <div class="tabs" id="tabs" role="tablist"></div>
+    <div id="cover"></div>
     <label class="search"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
       <input id="q" type="search"></label>
     <div class="chips" id="chips" role="group"></div>
@@ -706,7 +752,7 @@ function renderChrome(){
   const ph=tab==="bookings"?t("b").bsearch:tab==="viewings"?vt("tab")+"…":tab==="leads"?ldt("tab")+"…":tab==="reqs"?xt("rqTab")+"…":tab==="cobroke"?xt("cbTab")+"…":tab==="social"?sot("tab")+"…":t("search");$("#q").placeholder=ph;
   $("#dealF").setAttribute("aria-label",t("deal"));$("#dealF").innerHTML=`<option value="">${esc(t("dealAll"))}</option>`+["rent","sale"].map(k=>`<option value="${k}" ${dealF===k?"selected":""}>${esc(t("dealOpts")[k])}</option>`).join("");
   $("#typeF").setAttribute("aria-label",t("cat"));$("#typeF").innerHTML=`<option value="">${esc(t("allTypes"))}</option>`+TYPE_GROUPS.map(([g])=>`<option value="${g}" ${typeF===g?"selected":""}>${esc(t("tg")[g])}</option>`).join("");$("#q").setAttribute("aria-label",ph);
-  $("#langs").innerHTML=langButtons(lang,"data-lang");$("#langs").hidden=!on("langs");
+  $("#langs").innerHTML=headerLangs();$("#langs").hidden=!on("langs");
   const gb=$("#gearBtn");gb.innerHTML=GEAR;gb.setAttribute("aria-label",t("S").T);gb.title=t("S").T;gb.hidden=!db;
   $("#notice").innerHTML=db&&canWrite&&!assets?`<div class="notice">${esc(t("editorsPhotos"))}</div>`:"";
 }
@@ -723,12 +769,31 @@ function filtered(){
   const s=q.trim().toLowerCase();
   return listings.filter(l=>(filter==="all"||l.status===filter)&&(!typeF||catOf(l.type)===typeF)&&(!dealF||dealOf(l)===dealF||dealOf(l)==="both")&&(!s||[l.ref,l.title,l.unitNo,l.address,l.area,l.owner?.name,l.owner?.phone,typeLabel(l.type,lang,l.typeOther)].join(" ").toLowerCase().includes(s)));
 }
+/* ---------- home hero, navigation icons, one-button language menu ---------- */
+const TAB_PATHS={listings:'<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/>',leads:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4.5-6 8-6s7 2 8 6"/>',reqs:'<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 9h6M9 13h6M9 17h3"/>',viewings:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',bookings:'<circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/>',cobroke:'<circle cx="8" cy="9" r="3"/><circle cx="17" cy="10" r="2.5"/><path d="M2 20c.5-4 3-5 6-5s5.5 1 6 5M15 15c4 0 6 1.5 6.5 5"/>',social:'<path d="M4 10v4h3l8 5V5l-8 5z"/><path d="M19 9a4 4 0 010 6"/>'};
+const tabIcon=k=>`<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${TAB_PATHS[k]||TAB_PATHS.listings}</svg>`;
+const HERO_T={zh:{unit:"套房源在管理中",avail:"可租 / 可售",deals:"进行中交易",view:"今天看房"},ms:{unit:"hartanah diuruskan",avail:"Kosong",deals:"Urusan aktif",view:"Lawatan hari ini"},en:{unit:"listings managed",avail:"Available",deals:"Active deals",view:"Viewings today"}};
+function renderHero(){
+  const el=$("#hero");if(!el)return;if(tab!=="listings"){el.innerHTML="";return}
+  const H=HERO_T[lang]||HERO_T.en,today=todayIso();
+  const stats=[["listings",listings.filter(l=>/^avail/.test(l.status||"available")).length,H.avail],["bookings",bookings.filter(b=>b.status!=="cancelled"&&!b.keysDone).length,H.deals]];
+  if(on("viewings"))stats.push(["viewings",viewings.filter(v=>v.date===today&&(v.status||"scheduled")==="scheduled").length,H.view]);
+  el.innerHTML=`<div class="hero-band"><div class="hero-date">${esc(fmtDate(today))}</div><div class="hero-big">${listings.length}<small>${esc(H.unit)}</small></div></div><div class="hero-stats" style="grid-template-columns:repeat(${stats.length},1fr)">${stats.map(([k,n,lab])=>`<button type="button" data-tab="${k}"><b>${n}</b>${esc(lab)}</button>`).join("")}</div>`;
+}
+function headerLangs(){
+  const names={zh:"中文",ms:"Bahasa Melayu",en:"English"},d=document.createElement("div");d.innerHTML=langButtons(lang,"data-lang");
+  const btns=[...d.querySelectorAll("button")],cur=btns.find(x=>x.dataset.lang===lang)||btns[0],flag=cur?.querySelector(".flag")?.outerHTML||"";
+  const items=btns.map(x=>`<button type="button" data-lang="${x.dataset.lang}" aria-pressed="${x.dataset.lang===lang}">${x.querySelector(".flag")?.outerHTML||""}<span>${names[x.dataset.lang]||x.dataset.lang}</span></button>`).join("");
+  return `<button type="button" class="langbtn" aria-haspopup="true" aria-label="${names[lang]}">${flag}<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg></button><div class="langmenu" hidden>${items}</div>`;
+}
+document.addEventListener("click",e=>{const menu=document.querySelector("header.top .langmenu");if(!menu)return;menu.hidden=e.target.closest("header.top .langbtn")?!menu.hidden:true});
 function renderList(){
   $("#renew").innerHTML=banners();
   const tb=t("b");
   const TABS=[["listings",tb.tabL,listings.length,0],["leads",ldt("tab"),leads.length,leads.filter(ldDue).length,"leads"],["reqs",xt("rqTab"),reqs.filter(r=>r.status!=="closed").length,0,"reqs"],["viewings",vt("tab"),viewings.filter(vUpcoming).length,0,"viewings"],["bookings",tb.tabB,bookings.length,0,"bookings"],["cobroke",xt("cbTab"),cobroke.length,cobroke.filter(cbDue).length,"cobroke"]].filter(x=>!x[4]||on(x[4]));
   if(!TABS.some(x=>x[0]===tab))tab="listings";
-  $("#tabs").innerHTML=TABS.map(([k,lab,n,d])=>`<button type="button" role="tab" data-tab="${k}" aria-selected="${tab===k}">${esc(lab)}${d?`<span class="tdot">${d}</span>`:`<b>${n}</b>`}</button>`).join("");
+  $("#tabs").innerHTML=TABS.map(([k,lab,n,d])=>`<button type="button" role="tab" data-tab="${k}" aria-selected="${tab===k}"><span class="ti">${tabIcon(k)}</span><span>${esc(lab)}</span>${d?`<span class="tn due">${d}</span>`:n?`<span class="tn">${n}</span>`:""}</button>`).join("");
+  renderHero();
   $("#chips").hidden=$("#typeWrap").hidden=tab!=="listings";
   if(tab==="bookings")return renderBookings();
   if(tab==="viewings")return renderViewings();
