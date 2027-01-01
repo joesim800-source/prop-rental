@@ -848,16 +848,6 @@ function buildMsg(l,lg,inclAddr,inclRef,inclVid){
   return out.join("\n").replace(/\n{3,}/g,"\n\n");
 }
 function openShare(preset){share={lang,ch:"wa",fmt:"text",inclPhotos:true,inclRef:true,text:null,edited:false,saved:{},custName:"",custPhone:"",followOn:true,followAt:localDT(defFollow()),leadId:null,inclVid:true,...(preset||{})};mode="share";renderShare()}
-/* private note in the share screen: only for you, stored separately, never part of the customer message or PDF */
-function shareNotePanel(l){
-  return `<div class="panel private"><h3>${esc(t("shNote"))} <span class="lock-tag">${LOCK}${esc(t("shNoteHint"))}</span></h3><textarea id="shNote" rows="2" style="width:100%" ${canWrite?"":"disabled"} placeholder="${esc(t("shNotePh"))}">${esc(l.internalNote||"")}</textarea></div>`;
-}
-document.addEventListener("change",e=>{
-  if(!e.target||e.target.id!=="shNote")return;
-  const l=listings.find(x=>x.id===openId);if(!l||!db)return;
-  const v=e.target.value;
-  db.collection("listings").doc(l.id).update({internalNote:v,updatedAt:Date.now()}).then(()=>{l.internalNote=v}).catch(()=>toast(t("eSave")));
-});
 function renderShare(){
   const l=listings.find(x=>x.id===openId);if(!l){closeSheet();return}
   if(!share.edited)share.text=buildMsg(l,share.lang,false,share.inclRef,true);
@@ -866,7 +856,6 @@ function renderShare(){
   <div class="wrap sheet-main">
     <div class="safe">${ICON_SHIELD}<span>${esc(t("safe"))}</span></div>
     ${shareLeadPanel()}
-    ${shareNotePanel(l)}
     <div class="panel" style="display:flex;flex-direction:column;gap:14px"><div class="optrow">
       <span class="lbl">${t("fmt")}</span><div class="langs" role="group" aria-label="${t("fmt")}"><button type="button" data-fmt="text" aria-pressed="${share.fmt==="text"}">${t("fmtText")}</button><button type="button" data-fmt="pdf" aria-pressed="${share.fmt==="pdf"}">${t("fmtPdf")}</button></div></div>
       <div class="optrow">
@@ -1841,6 +1830,7 @@ function renderForm(){
       <label class="f">${t("status")}<select id="status">${Object.entries(t("st")).map(([k,lb])=>`<option value="${k}" ${val("status")===k?"selected":""}>${esc(lb)}</option>`).join("")}</select></label>
       <label class="f" id="otherWrap" ${val("status")==="otherRented"?"":"hidden"}>${esc(t("S").otherEvery)}<input id="otherEvery" type="number" inputmode="numeric" min="1" value="${esc(val("otherEvery")||rem("otherEvery"))}"></label>
       <label class="f full">${t("desc")}<textarea id="description" placeholder="${esc(t("descPh"))}">${esc(val("description"))}</textarea></label>
+      <label class="f full">${esc(t("shNote"))} <span class="lock-tag">${LOCK}${esc(t("shNoteHint"))}</span><textarea id="internalNote" rows="2" placeholder="${esc(t("shNotePh"))}">${esc(val("internalNote"))}</textarea></label>
     </div></div>
     <div class="panel private"><h3>${t("ownerInfo")} <span class="lock-tag">${LOCK}${t("internalOnly")}</span></h3>
       <p class="hint" style="margin:-4px 0 12px">${t("privateNote")}</p>
@@ -1913,7 +1903,7 @@ async function saveForm(e){
   if(dl!=="rent"&&g("price")===""){err.textContent=t("ePrice");$("#price").focus();return}
   if(!g("oname")){err.textContent=t("eOwner");$("#oname").focus();return}
   const now=Date.now();
-  const data={deal:dl,price:n("price"),tenure:g("tenure"),leaseYrs:g("leaseYrs"),titleType:g("titleType"),landStatus:g("landStatus"),ownerMin:n("ownerMin"),loanBal:n("loanBal"),ref:g("ref")||(form.editId?"":autoRef(g("condo"))),title:g("title"),condo:g("condo"),unitNo:g("unitNo"),address:g("address"),area:g("area"),facing:g("facing"),internalNote:form.base?.internalNote||"",floorLevel:g("floorLevel"),type:g("type"),typeOther:g("type")==="other"?g("typeOther"):"",rent:n("rent"),deposit:g("deposit"),
+  const data={deal:dl,price:n("price"),tenure:g("tenure"),leaseYrs:g("leaseYrs"),titleType:g("titleType"),landStatus:g("landStatus"),ownerMin:n("ownerMin"),loanBal:n("loanBal"),ref:g("ref")||(form.editId?"":autoRef(g("condo"))),title:g("title"),condo:g("condo"),unitNo:g("unitNo"),address:g("address"),area:g("area"),facing:g("facing"),internalNote:g("internalNote"),floorLevel:g("floorLevel"),type:g("type"),typeOther:g("type")==="other"?g("typeOther"):"",rent:n("rent"),deposit:g("deposit"),
     bedrooms:g("bedrooms"),bathrooms:g("bathrooms"),size:n("size"),furnishing:g("furnishing"),parking:g("parking"),
     availableFrom:g("availableFrom"),status:g("status")||"available",description:g("description"),
     owner:{type:g("otype")||"ind",company:g("otype")==="company"?g("ocomp"):"",reg:g("otype")==="company"?g("oreg"):"",desig:g("otype")==="company"?g("odesig"):"",name:g("oname"),phone:g("ophone"),email:g("oemail"),ic:g("oic"),address:g("oaddr")},remarks:g("remarks"),
