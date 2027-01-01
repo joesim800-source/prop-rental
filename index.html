@@ -756,6 +756,7 @@ function renderList(){
         ${l.ref?`<div class="refno"># ${esc(l.ref)}</div>`:""}<h3>${esc(l.title||t("untitled"))}</h3>
         <div class="meta">${l.area?`<span>${esc(l.area)}</span>`:""}${has(l.bedrooms)?`<span>${esc(l.bedrooms)} ${t("rooms")}</span>`:""}${has(l.bathrooms)?`<span>${esc(l.bathrooms)} ${t("baths")}</span>`:""}${has(l.size)?`<span class="num">${esc(l.size)} sqft</span>`:""}</div>
         <div class="owner-line">${LOCK}${t("owner")} <b>${esc(l.owner?.name||"—")}</b>${l.owner?.phone?` · <span class="num">${esc(l.owner.phone)}</span>`:""}</div>
+        <span role="button" tabindex="0" data-fwd="${esc(l.id)}" style="display:inline-flex;align-items:center;gap:6px;margin-top:10px;padding:7px 14px;border:1px solid var(--line);border-radius:999px;font-size:14px;color:var(--accent)">📤 ${esc(t("fwdBtn"))}</span>
       </div></button>`}).join("")}</div>`;
 }
 
@@ -1909,6 +1910,9 @@ Object.assign(L.en,{lstPasteT:"Paste listing details, auto-fill",lstPastePh:"Pas
 Object.assign(L.zh,{condoName:"Condo / 项目名字（生成 Google Map 用）",condoPh:"例：Elevia Residences"});
 Object.assign(L.ms,{condoName:"Nama kondo / projek (untuk Google Map)",condoPh:"cth: Elevia Residences"});
 Object.assign(L.en,{condoName:"Condo / project name (used for Google Map)",condoPh:"e.g. Elevia Residences"});
+Object.assign(L.zh,{fwdBtn:"转发给顾客"});
+Object.assign(L.ms,{fwdBtn:"Hantar kepada pelanggan"});
+Object.assign(L.en,{fwdBtn:"Forward to customer"});
 const bt=k=>t("b")[k];
 const num=v=>has(v)?Number(v)||0:0;
 const bTotals=b=>{const adv=has(b.advance)?num(b.advance):num(b.bookingFee);const earn=num(b.bookingFee);const sub=adv+num(b.secDep)+num(b.utilDep)+num(b.accDep);const balance=r2(sub-earn);const fees=num(b.fees)+num(b.disb);return{adv,earn,sub,balance,fees,grand:r2(balance+fees),total:balance}};
@@ -3986,7 +3990,7 @@ async function copyText(text,fallbackEl){
   catch(_){if(fallbackEl){if(fallbackEl.select){fallbackEl.focus();fallbackEl.select()}else{const r=document.createRange();r.selectNodeContents(fallbackEl);const s=getSelection();s.removeAllRanges();s.addRange(r)}}toast(t("selCopy"))}
 }
 document.addEventListener("click",e=>{
-  const el=e.target.closest("[data-act],[data-open],[data-f],[data-rm],[data-copy],[data-lang],[data-mlang],[data-savep],[data-tab],[data-bopen],[data-fmt],[data-ch],[data-bpdf],[data-pgsave],[data-pgclear],[data-bst],[data-renew],[data-vopen],[data-vsend],[data-vcopy],[data-vmark],[data-vstatus],[data-paste],[data-scopy],[data-cvup],[data-cvreset],[data-lead],[data-vask],[data-pay],[data-plang],[data-tpldef],[data-tplclr],[data-orent],[data-cb],[data-rq],[data-vid],[data-ad]");if(!el)return;
+  const el=e.target.closest("[data-fwd],[data-act],[data-open],[data-f],[data-rm],[data-copy],[data-lang],[data-mlang],[data-savep],[data-tab],[data-bopen],[data-fmt],[data-ch],[data-bpdf],[data-pgsave],[data-pgclear],[data-bst],[data-renew],[data-vopen],[data-vsend],[data-vcopy],[data-vmark],[data-vstatus],[data-paste],[data-scopy],[data-cvup],[data-cvreset],[data-lead],[data-vask],[data-pay],[data-plang],[data-tpldef],[data-tplclr],[data-orent],[data-cb],[data-rq],[data-vid],[data-ad]");if(!el)return;
   const d=el.dataset;
   if(d.orent)return oAct(d.orent);
   if(d.cb)return cbAct(d.cb);
@@ -4020,6 +4024,7 @@ document.addEventListener("click",e=>{
   if(d.bopen)return openBooking(d.bopen,mode==="detail"?openId:null);
   if(d.lang)return setLang(d.lang);
   if(d.mlang){share.lang=d.mlang;share.edited=false;return renderShare()}
+  if(d.fwd){e.stopPropagation();openId=d.fwd;return openShare()}
   if(d.open)return openDetail(d.open);
   if(d.f){filter=d.f;return renderList()}
   if(d.savep!==undefined)return savePhoto(+d.savep);
