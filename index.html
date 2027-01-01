@@ -826,9 +826,9 @@ function buildMsg(l,lg,inclAddr,inclRef){
   if(has(l.bedrooms)||has(l.bathrooms))add(m.rb,`${has(l.bedrooms)?l.bedrooms:"—"} / ${has(l.bathrooms)?l.bathrooms:"—"}`);
   add(m.size,has(l.size)?l.size+" sqft":"");add(m.furnishing,furnLabel(l.furnishing,lg));add(m.parking,l.parking);
   add(m.deposit,l.deposit);
+  out.push(...msgPriceLines(l,lg));
   if(l.description){out.push("");out.push(l.description)}
   out.push("");add(m.avail,fmtDate(l.availableFrom,lg));
-  out.push(...msgPriceLines(l,lg));
   out.push("");out.push(m.interested);
   const ags=[["agName","agWa","agRen"],["ag2Name","ag2Wa","ag2Ren"],["ag3Name","ag3Wa","ag3Ren"]].map(([n,w,r])=>({n:agentPrefs[n],w:agentPrefs[w],r:agentPrefs[r]})).filter(x=>x.n||x.w);
   for(const a of ags){out.push("");const hd=[a.n,a.r?"REN "+a.r:""].filter(Boolean).join(" · ");if(hd)out.push("👤 "+hd);if(a.w){out.push("📱 "+a.w);out.push("💬 WhatsApp: "+waPhone(a.w))}}
