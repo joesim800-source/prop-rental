@@ -2128,7 +2128,8 @@ Object.assign(L.zh.b,{agHold:"户口名字 Account holder",ag2Hold:"户口名字
 Object.assign(L.ms.b,{agHold:"Nama pemegang akaun",ag2Hold:"Nama pemegang akaun",ag3Hold:"Nama pemegang akaun",l_holder:"Nama pemegang akaun"});
 Object.assign(L.en.b,{agHold:"Account holder name",ag2Hold:"Account holder name",ag3Hold:"Account holder name",l_holder:"Account holder name"});
 const agHolder=b=>{if(b.payAcct==="co")return "";const p=b.payAcct==="2"?"ag2":b.payAcct==="3"?"ag3":"ag";return b.agHold||agentPrefs[p+"Hold"]||b.agName||agentPrefs[p+"Name"]||""};
-const ownerHolder=L_=>L_.holder||(isCo(L_)?L_.company:L_.name)||"";
+/* the name at the top of the form may be a nickname, so only the bank account-holder box counts */
+const ownerHolder=L_=>String(L_.holder||"").trim();
 function payDefaults(v){
   const P=agentPrefs;
   if(v==="co")return {payAcct:"co",agBank:P.coBank||"",agAcct:P.coAcct||"",agHold:""};
@@ -2155,7 +2156,7 @@ function billParts(b){
   /* records saved before this choice existed kept the company account in agBank */
   const coBank=b.coBank||agentPrefs.coBank||(b.payAcct?"":b.agBank),coAcct=b.coAcct||agentPrefs.coAcct||(b.payAcct?"":b.agAcct),toCo=b.payAcct==="co";
   const ownerCard=n.owner
-    ?{title:"Pay to Owner",amt:n.ownerPay,lines:[...(ownerHolder(L_)?[`Name: ${ownerHolder(L_)}`]:[]),`Bank: ${L_.bank||"Auto-filled from owner details"}`,`Account: ${L_.acct||"Auto-filled from owner details"}`]}
+    ?{title:"Pay to Owner",amt:n.ownerPay,lines:[`Name: ${ownerHolder(L_)||"Auto-filled from owner details"}`,`Bank: ${L_.bank||"Auto-filled from owner details"}`,`Account: ${L_.acct||"Auto-filled from owner details"}`]}
     :{title:"Pay to Owner (held by company)",amt:n.ownerPay,lines:[`Bank: ${coBank||"Per company client account"}`,`Account: ${coAcct||"Per company client account"}`]};
   const agentCard=n.owner
     ?{title:toCo?"Pay to Company":"Pay to Agent",amt:n.agentPay,lines:[`Commission${n.hasComm?"":` (${n.months} month${n.months>1?"s":""})`} ${money(n.comm)}`+(n.sst?` + SST (${n.sstR}%) ${money(n.sst)}`:"")+` + Stamp Fee ${money(n.stamp)}`]}
@@ -3713,7 +3714,7 @@ function taFirst(b,st){
    ["5.","(a) Term of Tenancy",has(yrsOf(b))?yrs(yrsOf(b)):B],["","(b) Renewal Term",has(b.optY)&&num(b.optY)?yrs(b.optY):"-"],
    ["6.","Commencement Date",D(b.start)],["7.","Expiry Date",D(b.end)],["8.","(a) Monthly Rental",rmWords(b.rent)],
    ["","(b) Due Date","ON OR BEFORE 7th DAY OF EACH CALENDAR MONTH"+note("p8b")],
-   ["","(c) Mode of Payment",`Name: ${L_.bank||L_.acct?ownerHolder(L_)||B:B}\nBank: ${L_.bank||B}\nAccount No.: ${L_.acct||B}`],
+   ["","(c) Mode of Payment",`Name: ${ownerHolder(L_)||B}\nBank: ${L_.bank||B}\nAccount No.: ${L_.acct||B}`],
    ["9.",`Security Deposit${has(b.secM)?` (${b.secM} Months)`:""}`,rmWords(b.secDep)+note("p9")],
    ["10.",`Utilities Deposit${has(b.utilM)?` (${b.utilM} Month)`:""}`,rmWords(b.utilDep)+note("p10")],
    ["11.","Parking Lot",i.parking||"-"],["12.","Advance Rental",rmWords(bTotals(b).adv)+(b.start?"\n"+taPeriod(b.start):"")],
