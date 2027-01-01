@@ -816,7 +816,9 @@ function buildMsg(l,lg,inclAddr,inclRef){
   const d=L[lg],m=d.m,out=[];
   out.push("🏠 "+(l.title||d.untitled));
   if(inclRef&&l.ref)out.push(`🔖 ${m.ref}: ${l.ref}`);
-  if(l.area){out.push("📍 "+l.area);out.push("🗺️ Google Map: https://www.google.com/maps/search/?api=1&query="+encodeURIComponent([l.condo,l.area].filter(Boolean).join(", ")))}
+  if(l.area)out.push("📍 "+l.area);
+  const mapQ=[l.condo,l.area].filter(Boolean).join(", ");
+  if(mapQ)out.push("🗺️ Google Map: https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(mapQ));
   out.push(...msgPriceLines(l,lg));
   out.push("");
   const add=(k,v)=>{if(has(v))out.push(`• ${k}: ${v}`)};
@@ -1913,6 +1915,9 @@ Object.assign(L.en,{condoName:"Condo / project name (used for Google Map)",condo
 Object.assign(L.zh,{fwdBtn:"转发给顾客"});
 Object.assign(L.ms,{fwdBtn:"Hantar kepada pelanggan"});
 Object.assign(L.en,{fwdBtn:"Forward to customer"});
+Object.assign(L.zh,{ytNoKey:"请先在设置里贴 YouTube API key",ytNone:"YouTube 没有找到这条视频",ytDone:n=>`已从 YouTube 填入 ${n} 项，请检查`,ytErr:"读取 YouTube 失败，请检查 key 或网络"});
+Object.assign(L.ms,{ytNoKey:"Tampal kunci API YouTube dalam Tetapan dahulu",ytNone:"Video YouTube tidak ditemui",ytDone:n=>`${n} ruangan diisi daripada YouTube, sila semak`,ytErr:"Gagal baca YouTube, semak kunci atau rangkaian"});
+Object.assign(L.en,{ytNoKey:"Paste the YouTube API key in Settings first",ytNone:"Video not found on YouTube",ytDone:n=>`${n} fields filled from YouTube, please check`,ytErr:"Couldn't read YouTube; check the key or network"});
 const bt=k=>t("b")[k];
 const num=v=>has(v)?Number(v)||0:0;
 const bTotals=b=>{const adv=has(b.advance)?num(b.advance):num(b.bookingFee);const earn=num(b.bookingFee);const sub=adv+num(b.secDep)+num(b.utilDep)+num(b.accDep);const balance=r2(sub-earn);const fees=num(b.fees)+num(b.disb);return{adv,earn,sub,balance,fees,grand:r2(balance+fees),total:balance}};
@@ -2904,7 +2909,7 @@ async function vidAct(spec){
   const [a,i]=spec.split(":");
   if(a==="pick")return $("#vFile")?.click();
   if(a==="rm"){const v=form.videos.splice(+i,1)[0];if(v?.type==="file"){if(v.fresh)assets?.delete(v.id).catch(()=>{});else form.removedV.push(v.id)}return rerenderVideos()}
-  if(a==="link"){const u=($("#v_link")?.value||"").trim();if(!/^https?:\/\//i.test(u))return;form.videos.push({type:"link",url:u});return rerenderVideos()}
+  if(a==="link"){const u=($("#v_link")?.value||"").trim();if(!/^https?:\/\//i.test(u))return;form.videos.push({type:"link",url:u});rerenderVideos();if(/youtu/i.test(u))ytFill(u);return}
 }
 async function vidUpload(f){
   if(!f||!assets||!form)return;const cur=form;
@@ -3678,6 +3683,9 @@ Object.assign(L.en,{SO:{ppDailyH:"Daily tip (pick 1 of 3)",ppDailyD:"Every morni
  st:{review:"To review",ready:"Ready",scheduled:"Scheduled",posted:"Posted"},cat:{listing:"Listing",tip:"Tip",news:"News / policy"},qEmpty:"No social posts yet",qEmptyP:"Tap «Social post» on a listing, or turn on daily content in Settings.",approve:"Approve",due:"Time to post",dueT:"Time to post",open:"Open",sources:"Sources (check before posting)",
  xhsTip:"When posting on RED, tick «AI-assisted»; never put a phone, WhatsApp or WeChat in the text, pictures or comments.",shareTip:"Most apps only take the photos when sharing: tap «Copy text» first, then paste it in the app.",noAi:"AI is not set up: Settings → AI connection.",added:"Added to the queue",saved:"Saved",title:"Title",body:"Text",tags:"Tags",tipsNow:"Write a tip post now",saveEd:"Save changes",swap:"Another picture",imgProv:"Photo library",imgNone:"None (brand card)",imgKey:"Photo library API key",imgHint:"Content posts get a real photo matching the topic as background, with the title on top. Pexels and Unsplash are free; sign up on their sites for a key. The key stays on this phone.",openQ:"Open social posts (to post, to review, posted)",cardHint:"Content posts have no listing photos; a brand card is used."}});
 const sot=k=>t("SO")[k];
+Object.assign(L.zh.SO,{ytKey:"YouTube API key（读取视频资料用，只存在这台设备）",ytHint:"加 YouTube 视频连接时，会自动读取视频描述，填入空着的房源资料（Condo、房间、面积、车位等）。"});
+Object.assign(L.ms.SO,{ytKey:"Kunci API YouTube (untuk baca maklumat video, disimpan pada peranti ini sahaja)",ytHint:"Apabila pautan video YouTube ditambah, deskripsi video dibaca dan ruangan kosong diisi secara automatik."});
+Object.assign(L.en.SO,{ytKey:"YouTube API key (reads video details; stored on this device only)",ytHint:"When a YouTube link is added, the video description is read and empty listing fields are filled (condo, rooms, size, parking, etc.)."});
 const LNAME={zh:"中文",ms:"Bahasa Melayu",en:"English"};
 
 /* settings section */
@@ -3871,7 +3879,25 @@ async function soCardBlob(p,skip=0){
 }
 let soCardUrl=null,soSkip=0;
 async function soPreview(p){const el=$("#soCardPrev");if(!el)return;el.innerHTML=`<span class="hint">…</span>`;try{const b=await soCardBlob(p,soSkip);if(soCardUrl)URL.revokeObjectURL(soCardUrl);soCardUrl=URL.createObjectURL(b);if($("#soCardPrev"))$("#soCardPrev").innerHTML=`<img src="${soCardUrl}" alt="">`}catch(_){el.innerHTML=""}}
-function imgPanel(){const c=imgCfg(),S=t("SO");return `<div class="fields" style="margin-top:12px"><label class="f">${esc(S.imgProv)}<select id="img_prov"><option value="">${esc(S.imgNone)}</option><option value="pexels" ${c.provider==="pexels"?"selected":""}>Pexels</option><option value="unsplash" ${c.provider==="unsplash"?"selected":""}>Unsplash</option></select></label><label class="f">${esc(S.imgKey)}<input id="img_key" type="password" autocomplete="off" value="${esc(c.key||"")}"></label><div class="full img-test-row"><button class="btn" type="button" id="img_test">${esc(IMGT[lang].btn)}</button><div id="img_test_out" class="img-test-out"></div></div><p class="hint full" style="margin:0">${esc(S.imgHint)}</p></div>${metaPanel()}`}
+function imgPanel(){const c=imgCfg(),S=t("SO");return `<div class="fields" style="margin-top:12px"><label class="f">${esc(S.imgProv)}<select id="img_prov"><option value="">${esc(S.imgNone)}</option><option value="pexels" ${c.provider==="pexels"?"selected":""}>Pexels</option><option value="unsplash" ${c.provider==="unsplash"?"selected":""}>Unsplash</option></select></label><label class="f">${esc(S.imgKey)}<input id="img_key" type="password" autocomplete="off" value="${esc(c.key||"")}"></label><div class="full img-test-row"><button class="btn" type="button" id="img_test">${esc(IMGT[lang].btn)}</button><div id="img_test_out" class="img-test-out"></div></div><p class="hint full" style="margin:0">${esc(S.imgHint)}</p></div>${ytPanel()}${metaPanel()}`}
+function ytCfg(){try{return JSON.parse(localStorage.getItem("rlb-yt")||"{}")||{}}catch(_){return{}}}
+function ytPanel(){const c=ytCfg();return `<div class="fields" style="margin-top:12px"><label class="f">${esc(t("SO").ytKey)}<input id="yt_key" type="password" autocomplete="off" value="${esc(c.key||"")}"></label><p class="hint full" style="margin:0">${esc(t("SO").ytHint)}</p></div>`}
+document.addEventListener("change",e=>{if(e.target.id!=="yt_key")return;try{localStorage.setItem("rlb-yt",JSON.stringify({key:(e.target.value||"").trim()}))}catch(_){}toast(st_("saved"))});
+// read a YouTube video's description and fill the listing fields that are still empty
+async function ytFill(url){
+  const m=String(url).match(/(?:v=|youtu\.be\/|shorts\/|embed\/)([A-Za-z0-9_-]{6,})/);
+  if(!m)return;const key=ytCfg().key;
+  if(!key){toast(t("ytNoKey"));return}
+  try{
+    const r=await fetch("https://www.googleapis.com/youtube/v3/videos?part=snippet&id="+encodeURIComponent(m[1])+"&key="+encodeURIComponent(key));
+    if(!r.ok)throw new Error("yt "+r.status);
+    const j=await r.json(),sn=j.items?.[0]?.snippet;
+    if(!sn){toast(t("ytNone"));return}
+    const f=parseListingText(sn.description||""),n0=[];let n=0;
+    for(const k of ["condo","area","rent","ref","bedrooms","bathrooms","parking","size","furnishing"]){const el=document.getElementById(k),v=f[k];if(el&&v&&!String(el.value||"").trim()){el.value=v;n++}}
+    toast(t("ytDone")(n));
+  }catch(e){toast(t("ytErr"))}
+}
 const IMGT={
  zh:{btn:"测试连接",ing:"测试中…",ok:"测试已成功",okSub:"图库连接正常，内容帖会自动配真实照片。",noKey:"请先选图库并贴上 key。",bad401:"key 不对，请重新复制 Access Key（不是 Secret key）。",bad403:"这个小时的免费次数用完了，过一会儿再试。",badNet:"连不上图库网站。Claude 版可能连不到外面的网站，请用网站版 rental.svjproperties.win 测试。",badX:"连不上，代码 "},
  ms:{btn:"Uji sambungan",ing:"Sedang menguji…",ok:"Ujian berjaya",okSub:"Sambungan galeri gambar OK; siaran kandungan akan guna gambar sebenar.",noKey:"Pilih galeri dan tampal key dahulu.",bad401:"Key salah. Salin semula Access Key (bukan Secret key).",bad403:"Had percuma untuk jam ini sudah habis; cuba lagi sebentar.",badNet:"Tidak dapat sambung ke laman galeri. Versi Claude mungkin tidak boleh capai laman luar; uji di rental.svjproperties.win.",badX:"Gagal, kod "},
