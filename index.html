@@ -817,7 +817,6 @@ function buildMsg(l,lg,inclAddr,inclRef){
   if(l.area)out.push("📍 "+l.area);
   const mapQ=[l.condo,l.area].filter(Boolean).join(", ");
   if(mapQ)out.push("🗺️ Google Map: https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(mapQ));
-  out.push(...msgPriceLines(l,lg));
   out.push("");
   const add=(k,v)=>{if(has(v))out.push(`• ${k}: ${v}`)};
   add(m.type,typeLabel(l.type,lg,l.typeOther));
@@ -826,8 +825,10 @@ function buildMsg(l,lg,inclAddr,inclRef){
   for(const [k,v] of saleMsgFacts(l,lg))add(k,v);
   if(has(l.bedrooms)||has(l.bathrooms))add(m.rb,`${has(l.bedrooms)?l.bedrooms:"—"} / ${has(l.bathrooms)?l.bathrooms:"—"}`);
   add(m.size,has(l.size)?l.size+" sqft":"");add(m.furnishing,furnLabel(l.furnishing,lg));add(m.parking,l.parking);
-  add(m.deposit,l.deposit);add(m.avail,fmtDate(l.availableFrom,lg));
+  add(m.deposit,l.deposit);
   if(l.description){out.push("");out.push(l.description)}
+  out.push("");add(m.avail,fmtDate(l.availableFrom,lg));
+  out.push(...msgPriceLines(l,lg));
   out.push("");out.push(m.interested);
   const ags=[["agName","agWa","agRen"],["ag2Name","ag2Wa","ag2Ren"],["ag3Name","ag3Wa","ag3Ren"]].map(([n,w,r])=>({n:agentPrefs[n],w:agentPrefs[w],r:agentPrefs[r]})).filter(x=>x.n||x.w);
   for(const a of ags){out.push("");const hd=[a.n,a.r?"REN "+a.r:""].filter(Boolean).join(" · ");if(hd)out.push("👤 "+hd);if(a.w){out.push("📱 "+a.w);out.push("💬 WhatsApp: "+waPhone(a.w))}}
