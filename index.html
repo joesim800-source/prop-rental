@@ -1631,7 +1631,7 @@ cl(8,`If, after accepting this offer and the Earnest Deposit, and not due to any
 cl(9,`If the transaction is aborted by the Tenant's refusal to proceed with the Tenancy Agreement for whatever reason after the Earnest Deposit is paid but before the Tenancy Agreement is signed, and not due to any dispute relating to the terms of the Tenancy Agreement, the Earnest Deposit shall be forfeited, and the Landlord agrees to pay the Agent a fee equal to 50% of the forfeited Earnest Deposit or 50% of the above agency fee, whichever is lower.`),
 cl(10,`All signatories to this document acknowledge and agree to comply with the Malaysian Anti-Corruption Commission Act 2009 (including Section 17A), the Anti-Money Laundering, Anti-Terrorism Financing and Proceeds of Unlawful Activities Act 2001 and the Personal Data Protection Act 2010, and authorise the Agent to disclose their information to third parties where necessary, including at the request of regulatory authorities.`),
 cl(11,`Each party represents and agrees that it has reviewed all aspects of this Form, fully understands its terms and conditions, has the authority to enter into this Form, and has executed it based on its own judgment, knowingly, voluntarily and without duress.`),
-cl(12,`${ow?"Save for the Earnest Deposit, which has been paid directly to the Landlord, all":"All"} payments shall be made directly to the Agent. Bank: ${B(e((b.agBank||"____________").toUpperCase()))}, ACC NO: ${B(e(b.agAcct||"____________"))} (Client Account). Please ask for a receipt for the total amount paid and highlight any discrepancy between the receipt and the amount paid.`),
+cl(12,`${ow?"Save for the Earnest Deposit, which has been paid directly to the Landlord, all":"All"} payments shall be made directly to the Agent. Bank: ${B(e(((!ow&&(b.coBank||agentPrefs.coBank))||b.agBank||"____________").toUpperCase()))}, ACC NO: ${B(e((!ow&&(b.coAcct||agentPrefs.coAcct))||b.agAcct||"____________"))} (Client Account). Please ask for a receipt for the total amount paid and highlight any discrepancy between the receipt and the amount paid.`),
 `<div style="margin-top:6px">This form is executed by the following parties:</div>`];
   const line=(k,v)=>`<tr><td style="width:120px;font-weight:700;padding:3px 0">${k}</td><td style="width:10px">:</td><td style="border-bottom:1px solid #111;font-weight:700;padding:3px 4px">${v?e(String(v).toUpperCase()):"&nbsp;"}</td></tr>`;
   const sigBox=rows=>`<table style="width:100%;border-collapse:collapse;font-size:12px">${rows}</table>`;
@@ -2112,6 +2112,21 @@ function payBillHTML(b){
   return `<div style="max-width:380px;margin:8px auto 0">${top}<p style="margin:14px 0 0;font-size:13px;font-weight:600;font-family:var(--font-sans);color:var(--text-primary)">Transfer</p>${card(p.ownerCard.title,p.ownerCard.amt,p.ownerCard.lines)}${card(p.agentCard.title,p.agentCard.amt,p.agentCard.lines)}</div>`;
 }
 /* numbers for the bill: owner holds the deposit (earnBy=owner), or the company/agency holds it (any other value) */
+const PAY_T={zh:{pick:"收款进哪个户口",co:"公司户口 Company",no:"号",fee:"佣金与签约"},ms:{pick:"Bayaran masuk ke akaun",co:"Akaun syarikat",no:"",fee:"Komisen & perjanjian"},en:{pick:"Payment goes to",co:"Company account",no:"",fee:"Commission & signing"}};
+Object.assign(L.zh.b,{coBank:"公司银行",coAcct:"公司户口号码",ag2Bank:"收款银行",ag2Acct:"收款户口号码",ag3Bank:"收款银行",ag3Acct:"收款户口号码"});
+Object.assign(L.ms.b,{coBank:"Bank syarikat",coAcct:"No. akaun syarikat",ag2Bank:"Bank penerima",ag2Acct:"No. akaun penerima",ag3Bank:"Bank penerima",ag3Acct:"No. akaun penerima"});
+Object.assign(L.en.b,{coBank:"Company bank",coAcct:"Company account no.",ag2Bank:"Collection bank",ag2Acct:"Collection account no.",ag3Bank:"Collection bank",ag3Acct:"Collection account no."});
+function payDefaults(v){
+  const P=agentPrefs;
+  if(v==="co")return {payAcct:"co",agBank:P.coBank||"",agAcct:P.coAcct||""};
+  const p=v==="2"?"ag2":v==="3"?"ag3":"ag";
+  return {payAcct:v||"1",agBank:P[p+"Bank"]||"",agAcct:P[p+"Acct"]||"",agName:P[p+"Name"]||"",agRen:P[p+"Ren"]||""};
+}
+function payChoices(cur){
+  const P=agentPrefs,T=PAY_T[lang],opts=[["co",T.co],["1",`Agent 1 ${T.no} ${P.agName||""}`],["2",`Agent 2 ${T.no} ${P.ag2Name||""}`]];
+  if(P.ag3Name||cur==="3")opts.push(["3",`Agent 3 ${T.no} ${P.ag3Name||""}`]);
+  return opts.map(([k,v])=>`<option value="${k}" ${(cur||"1")===k?"selected":""}>${esc(v)}</option>`).join("");
+}
 function billNumbers(b){
   const c=bTotals(b),rent=num(b.rent),months=has(b.feeM)?Number(b.feeM):1,sstR=has(b.sst)?Number(b.sst):8;
   const hasComm=has(b.commAmt),comm=r2(hasComm?num(b.commAmt):rent*months),sst=b.sstOn?r2(comm*sstR/100):0,stamp=num(b.fees),ag=r2(comm+sst+stamp);
@@ -2122,12 +2137,14 @@ function billParts(b){
   if(b.kind==="sale"||(!num(b.rent)&&!has(b.bookingFee)))return null;
   const n=billNumbers(b),L_=b.landlord||{};
   const agentBank=`Bank / Account: ${b.agBank||"Per agent details in back office"}${b.agAcct?" · "+b.agAcct:""}`;
+  /* records saved before this choice existed kept the company account in agBank */
+  const coBank=b.coBank||agentPrefs.coBank||(b.payAcct?"":b.agBank),coAcct=b.coAcct||agentPrefs.coAcct||(b.payAcct?"":b.agAcct),toCo=b.payAcct==="co";
   const ownerCard=n.owner
     ?{title:"Pay to Owner",amt:n.ownerPay,lines:[`Bank: ${L_.bank||"Auto-filled from owner details"}`,`Account: ${L_.acct||"Auto-filled from owner details"}`]}
-    :{title:"Pay to Owner (held by company)",amt:n.ownerPay,lines:[`Bank: ${b.agBank||"Per company client account"}`,`Account: ${b.agAcct||"Per company client account"}`]};
+    :{title:"Pay to Owner (held by company)",amt:n.ownerPay,lines:[`Bank: ${coBank||"Per company client account"}`,`Account: ${coAcct||"Per company client account"}`]};
   const agentCard=n.owner
-    ?{title:"Pay to Agent",amt:n.agentPay,lines:[`Commission${n.hasComm?"":` (${n.months} month${n.months>1?"s":""})`} ${money(n.comm)}`+(n.sst?` + SST (${n.sstR}%) ${money(n.sst)}`:"")+` + Stamp Fee ${money(n.stamp)}`,agentBank]}
-    :{title:"Pay to Agent",amt:n.agentPay,lines:["Agreement fee (stamp duty)",agentBank]};
+    ?{title:toCo?"Pay to Company":"Pay to Agent",amt:n.agentPay,lines:[`Commission${n.hasComm?"":` (${n.months} month${n.months>1?"s":""})`} ${money(n.comm)}`+(n.sst?` + SST (${n.sstR}%) ${money(n.sst)}`:"")+` + Stamp Fee ${money(n.stamp)}`,agentBank]}
+    :{title:toCo?"Pay to Company":"Pay to Agent",amt:n.agentPay,lines:["Agreement fee (stamp duty)",agentBank]};
   return {n,ownerCard,agentCard,lessLabel:n.owner?"Less: Booking deposit (paid to owner)":"Less: Booking deposit (held by company)"};
 }
 function billModel(b){
@@ -2236,9 +2253,9 @@ function bookingPanel(l){
 }
 /* agent settings remembered between bookings */
 let agentPrefs={};
-const AG=["agBank","agAcct","agName","agRen","agWa","ag2Name","ag2Wa","ag2Ren","ag3Name","ag3Wa","ag3Ren","feeM","sst","execDays"];
+const AG=["coBank","coAcct","ag2Bank","ag2Acct","ag3Bank","ag3Acct","payAcct","agBank","agAcct","agName","agRen","agWa","ag2Name","ag2Wa","ag2Ren","ag3Name","ag3Wa","ag3Ren","feeM","sst","execDays"];
 /* form */
-const BF=["no","date","status","start","termY","optY","rent","earnM","bookingFee","earnBy","earnDate","keysDate","secM","secDep","utilM","utilDep","advM","advance","fees","disb","accDep","payMethod",
+const BF=["payAcct","no","date","status","start","termY","optY","rent","earnM","bookingFee","earnBy","earnDate","keysDate","secM","secDep","utilM","utilDep","advM","advance","fees","disb","accDep","payMethod",
   "execDays","interest","feeM","sst","feeAmt","agBank","agAcct","agName","agRen",
   "l_type","l_company","l_reg","l_desig","l_name","l_ic","l_phone","l_email","l_address","l_bank","l_acct","l_wName","l_wIc",
   "t_type","t_company","t_reg","t_desig","t_name","t_ic","t_nat","t_phone","t_email","t_job","t_address","t_occ","t_emName","t_emPhone","remarks","kind","p_title","p_unit","p_addr","price","cbName","cbPhone","solo"];
@@ -2252,7 +2269,7 @@ function openBookingForm(editId,opts){
     base={no:newBookingNo(),date:isoLocal(new Date()),status:"booked",start:"",termY:"",optY:"",rent:has(l.rent)?l.rent:"",
       earnM:1,bookingFee:rent||"",secM:2,secDep:rent?rent*2:"",utilM:0.5,utilDep:rent?r2(rent*0.5):"",fees:"",disb:"",accDep:"",advM:1,advance:rent||"",t_type:"ind",payMethod:"Bank Transfer",earnBy:"agent",earnDate:isoLocal(new Date()),keysDate:"",
       execDays:has(agentPrefs.execDays)?agentPrefs.execDays:14,interest:"",feeM,sst,feeAmt:rent?r2(rent*feeM*(1+sst/100)):"",
-      agBank:agentPrefs.agBank||"",agAcct:agentPrefs.agAcct||"",agName:agentPrefs.agName||"",agRen:agentPrefs.agRen||"",
+      ...payDefaults(agentPrefs.payAcct||"1"),
       l_type:isCo(o)?"company":"ind",l_company:o.company||"",l_reg:o.reg||"",l_desig:o.desig||"",l_name:o.name||"",l_phone:o.phone||"",l_email:o.email||"",l_ic:o.ic||"",l_address:o.address||""};
     for(const k of BF)if(!(k in base))base[k]="";
     base.kind=opts?.kind||"rent";base.solo=SOLO?"1":"";
@@ -2299,6 +2316,7 @@ function renderBookingForm(){
       ${fi("execDays",bt("execDays"),'inputmode="numeric"')}${fi("interest",bt("interest"),'inputmode="decimal"')}
       ${fi("feeM",bt("feeM"),'inputmode="decimal" class="bfee"')}${fi("sst",bt("sst"),'inputmode="decimal" class="bfee"')}${mo("feeAmt",bt("feeAmt"),true)}<label class="f">${esc(bt("commAmt"))}<input id="b_commAmt" inputmode="decimal" value="${esc(bval("commAmt"))}"></label><label class="f full" style="flex-direction:row;align-items:center;gap:8px"><input type="checkbox" id="b_sstOn" ${bval("sstOn")?"checked":""}> ${esc(bt("sstOn"))}</label></div></div>
     <div class="panel" ${SALE?"hidden":""}><h3>${bt("agentT")}</h3><div class="fields">
+      <label class="f full">${esc(PAY_T[lang].pick)}<select id="b_payAcct">${payChoices(bval("payAcct"))}</select></label>
       ${fi("agBank",bt("agBank"),'placeholder="Maybank"')}${fi("agAcct",bt("agAcct"),'inputmode="numeric"')}${fi("agName",bt("agName"))}${fi("agRen",bt("agRen"),'placeholder="PEA / REN"')}
       <p class="hint full" style="margin:-4px 0 0">${bt("agRemember")}</p></div></div>
     <div class="panel private"><h3>${esc(partLabel("l",K))} <span class="lock-tag">${LOCK}${t("internalOnly")}</span></h3><div class="fields">
@@ -2326,6 +2344,7 @@ function renderBookingForm(){
   $("#bf").addEventListener("input",e=>{
     const id=e.target.id,v=k=>$("#b_"+k).value,set=(k,x)=>{$("#b_"+k).value=x===""||isNaN(x)?"":r2(x)};
     const rent=Number(v("rent"));
+    if(id==="b_payAcct"){const d=payDefaults(v("payAcct"));for(const k of ["agBank","agAcct","agName","agRen"])if(k in d&&$("#b_"+k))$("#b_"+k).value=d[k]}
     if(id==="b_rent"||id==="b_earnM")if(has(v("rent"))&&has(v("earnM")))set("bookingFee",rent*Number(v("earnM")));
     if(id==="b_rent"||id==="b_advM")if(has(v("rent"))&&has(v("advM")))set("advance",rent*Number(v("advM")));
     if(id==="b_rent"||id==="b_secM")if(has(v("rent"))&&has(v("secM")))set("secDep",rent*Number(v("secM")));
@@ -2346,7 +2365,7 @@ document.addEventListener("input",e=>{
 });
 function updateBSum(){
   const b={};for(const k of ["earnM","bookingFee","advM","advance","secM","secDep","utilM","utilDep","accDep","fees","disb","rent","earnBy","feeM","sst","commAmt"])b[k]=$("#b_"+k)?.value??"";b.sstOn=!!$("#b_sstOn")?.checked;
-  b.agBank=$("#b_agBank")?.value||"";b.agAcct=$("#b_agAcct")?.value||"";b.landlord={bank:$("#b_l_bank")?.value||"",acct:$("#b_l_acct")?.value||""};b.tenant={phone:$("#b_t_phone")?.value||""};
+  b.payAcct=$("#b_payAcct")?.value||"";b.agBank=$("#b_agBank")?.value||"";b.agAcct=$("#b_agAcct")?.value||"";b.landlord={bank:$("#b_l_bank")?.value||"",acct:$("#b_l_acct")?.value||""};b.tenant={phone:$("#b_t_phone")?.value||""};
   if($("#bsum"))$("#bsum").innerHTML=(payBillHTML(b)||calcHTML(b))+(payBillHTML(b)?`<p class="calc-note">${esc(BILL_NOTE)}</p>${billShareBtn(b)}`:"");
 }
 async function saveBooking(e){
@@ -2359,7 +2378,7 @@ async function saveBooking(e){
   const data={listingId:bform.listingId||"",listingTitle:l?.title||g("p_title")||prev?.listingTitle||"",listingRef:l?.ref||prev?.listingRef||"",listingAddress:l?[l.unitNo,l.address,l.area].filter(Boolean).join(", "):([g("p_unit"),g("p_title"),g("p_addr")].filter(Boolean).join(", ")||prev?.listingAddress||""),kind:g("kind")||"rent",cbName:g("cbName"),cbPhone:g("cbPhone"),p_title:g("p_title"),p_unit:g("p_unit"),p_addr:g("p_addr"),price:n("price"),
     no:g("no"),date:g("date"),status:g("status"),start:g("start"),termY:g("termY"),optY:g("optY"),months:monthsOf(g("termY")),end:endDate(g("start"),monthsOf(g("termY"))),rent:n("rent"),
     earnM:g("earnM"),bookingFee:n("bookingFee"),earnBy:g("earnBy")||"agent",earnDate:g("earnDate"),keysDate:g("keysDate"),balPaid:prev?.balPaid||"",secM:g("secM"),secDep:n("secDep"),utilM:g("utilM"),utilDep:n("utilDep"),fees:n("fees"),disb:n("disb"),accDep:n("accDep"),advM:g("advM"),advance:n("advance"),totalOut:"",payMethod:g("payMethod"),
-    execDays:g("execDays"),interest:g("interest"),feeM:g("feeM"),sst:g("sst"),feeAmt:n("feeAmt"),sstOn:!!$("#b_sstOn")?.checked,commAmt:n("commAmt"),agBank:g("agBank"),agAcct:g("agAcct"),agName:g("agName"),agRen:g("agRen"),
+    execDays:g("execDays"),interest:g("interest"),feeM:g("feeM"),sst:g("sst"),feeAmt:n("feeAmt"),sstOn:!!$("#b_sstOn")?.checked,commAmt:n("commAmt"),payAcct:g("payAcct"),coBank:agentPrefs.coBank||"",coAcct:agentPrefs.coAcct||"",agBank:g("agBank"),agAcct:g("agAcct"),agName:g("agName"),agRen:g("agRen"),
     landlord:{type:g("l_type")||"ind",company:g("l_type")==="company"?g("l_company"):"",reg:g("l_type")==="company"?g("l_reg"):"",desig:g("l_type")==="company"?g("l_desig"):"",name:g("l_name"),ic:g("l_ic"),phone:g("l_phone"),email:g("l_email"),address:g("l_address"),bank:g("l_bank"),acct:g("l_acct"),wName:g("l_wName"),wIc:g("l_wIc")},
     tenant:{type:g("t_type")||"ind",company:g("t_type")==="company"?g("t_company"):"",reg:g("t_type")==="company"?g("t_reg"):"",desig:g("t_type")==="company"?g("t_desig"):"",name:g("t_name"),ic:g("t_ic"),nat:g("t_nat"),phone:g("t_phone"),email:g("t_email"),job:g("t_job"),address:g("t_address"),occ:n("t_occ"),emName:g("t_emName"),emPhone:g("t_emPhone")},
     remarks:g("remarks"),agreement:prev?.agreement??"",agreementEdited:!!prev?.agreementEdited,taSigned:prev?.taSigned||"",stampDone:prev?.stampDone||"",stampNo:prev?.stampNo||"",keysDone:prev?.keysDone||"",renewStatus:prev?.renewStatus||"",renewAlerts:prev?.renewAlerts||[],renewedBy:prev?.renewedBy||"",createdAt:prev?.createdAt||now,updatedAt:now};
@@ -2374,7 +2393,7 @@ async function saveBooking(e){
     await ref.set(data);
     for(const id of icUnused)assets?.delete(id).catch(()=>{});
     if(mark&&l)try{await db.collection("listings").doc(l.id).update({status:data.kind==="sale"?"sold":"rented",updatedAt:now})}catch(_){}
-    const np={};for(const k of AG)np[k]=data[k];
+    const np={...agentPrefs};for(const k of ["payAcct","feeM","sst","execDays"])if(data[k]!==undefined&&data[k]!=="")np[k]=data[k];
     if(AG.some(k=>String(np[k]??"")!==String(agentPrefs[k]??""))){agentPrefs=np;db.doc("settings/agent").set(np).catch(()=>{})}
     if(renewOf)db.collection("bookings").doc(renewOf).update({renewStatus:"renewed",renewedBy:ref.id}).catch(()=>{});
     bform=null;toast(bt("saved"));openBooking(ref.id,data.listingId);
@@ -2844,8 +2863,9 @@ function renderSettings(){
     ${sec("tpl",S.tpl,`<p class="hint" style="margin:0 0 12px">${esc(S.tplHint)} {agent} {url} {deal}</p><div class="fields">${tpls}</div>`)}
     ${sec("ai",S.ai,`<div id="aiBox">${aiPanel()}</div>`)}
     ${sec("inv",yt("invDef"),`<p class="hint" style="margin:0 0 8px">${esc(yt("invDefHint"))}</p><textarea id="invDefTa" rows="14" ${dis}>${esc(invZonesText())}</textarea>`)}
-    ${sec("agent",S.agent,`<div class="fields">${ag("agName")}${ag("agRen",'placeholder="PEA / REN"')}${ag("agWa",'inputmode="tel" placeholder="0123456789"')}${ag("ag2Name")}${ag("ag2Wa",'inputmode="tel" placeholder="0123456789"')}${ag("ag2Ren",'placeholder="REN"')}${ag("ag3Name")}${ag("ag3Wa",'inputmode="tel" placeholder="0123456789"')}${ag("ag3Ren",'placeholder="REN"')}${ag("agBank",'placeholder="Maybank"')}${ag("agAcct",'inputmode="numeric"')}
-      ${ag("feeM",'inputmode="decimal"')}${ag("sst",'inputmode="decimal"')}${ag("execDays",'inputmode="numeric"')}<p class="hint full" style="margin:0">${esc(S.agentHint)}</p></div>`)}
+    ${sec("agent",S.agent,`<div class="fields">${[["1","ag"],["2","ag2"],["3","ag3"]].map(([no,p])=>`<p class="full" style="margin:8px 0 0;font-weight:700">Agent ${no} ${esc(PAY_T[lang].no)}</p>${ag(p+"Name")}${ag(p+"Ren",'placeholder="PEA / REN"')}${ag(p+"Wa",'inputmode="tel" placeholder="0123456789"')}${ag(p==="ag"?"agBank":p+"Bank",'placeholder="Maybank"')}${ag(p==="ag"?"agAcct":p+"Acct",'inputmode="numeric"')}`).join("")}
+      <p class="full" style="margin:12px 0 0;font-weight:700">${esc(PAY_T[lang].co)}</p>${ag("coBank",'placeholder="Maybank"')}${ag("coAcct",'inputmode="numeric"')}
+      <p class="full" style="margin:12px 0 0;font-weight:700">${esc(PAY_T[lang].fee)}</p>${ag("feeM",'inputmode="decimal"')}${ag("sst",'inputmode="decimal"')}${ag("execDays",'inputmode="numeric"')}<p class="hint full" style="margin:0">${esc(S.agentHint)}</p></div>`)}
     ${on("weather")?sec("weather",S.wT,weatherPanel()):""}
     ${canWrite?sec("covers",S.coversT,`<button class="btn" type="button" data-act="covers">${esc(S.coversB)} ›</button>`):""}
     ${window.__standalone?sec("backup",S.backup,`<p class="hint" style="margin:0 0 12px">${esc(S.backupP)}</p><div class="actions"><button class="btn" type="button" data-act="bk-exp">${esc(S.exp)}</button><button class="btn" type="button" data-act="bk-imp">${esc(S.imp)}</button><input type="file" id="bkFile" accept="application/json,.json" hidden></div><p class="hint" id="bkMsg"></p>`):""}
