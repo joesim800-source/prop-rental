@@ -828,7 +828,9 @@ function buildMsg(l,lg,inclAddr,inclRef){
   add(m.size,has(l.size)?l.size+" sqft":"");add(m.furnishing,furnLabel(l.furnishing,lg));add(m.parking,l.parking);
   add(m.deposit,l.deposit);add(m.avail,fmtDate(l.availableFrom,lg));
   if(l.description){out.push("");out.push(l.description)}
-  out.push("");out.push(m.interested);if(agentPrefs.agWa)out.push("💬 WhatsApp: "+waPhone(agentPrefs.agWa));
+  out.push("");out.push(m.interested);
+  const ags=[["agName","agWa","agRen"],["ag2Name","ag2Wa","ag2Ren"],["ag3Name","ag3Wa","ag3Ren"]].map(([n,w,r])=>({n:agentPrefs[n],w:agentPrefs[w],r:agentPrefs[r]})).filter(x=>x.n||x.w);
+  for(const a of ags){out.push("");out.push("👤 "+(a.n||"")+(a.r?" · REN "+a.r:""));if(a.w){out.push("📱 "+a.w);out.push("💬 WhatsApp: "+waPhone(a.w))}}
   return out.join("\n").replace(/\n{3,}/g,"\n\n");
 }
 function openShare(preset){share={lang,ch:"wa",fmt:"text",inclPhotos:true,inclRef:false,text:null,edited:false,saved:{},custName:"",custPhone:"",followOn:true,followAt:localDT(defFollow()),leadId:null,inclVid:true,...(preset||{})};mode="share";renderShare()}
@@ -1945,6 +1947,9 @@ function condoPick(i){
 Object.assign(L.zh,{csBtn:"搜索 Condo 地址",csNeed:"先填 Condo 名字",csBusy:"搜索中…",csNone:"没有找到，请换个写法",csErr:"搜索失败，请检查网络",csPicked:"已选好，请检查地段"});
 Object.assign(L.ms,{csBtn:"Cari alamat kondo",csNeed:"Isi nama kondo dahulu",csBusy:"Mencari…",csNone:"Tiada dijumpai, cuba tulis dengan cara lain",csErr:"Carian gagal, semak rangkaian",csPicked:"Sudah dipilih, semak kawasan"});
 Object.assign(L.en,{csBtn:"Search condo address",csNeed:"Enter the condo name first",csBusy:"Searching…",csNone:"Not found, try another spelling",csErr:"Search failed, check the network",csPicked:"Selected, please check the area"});
+Object.assign(L.zh.b,{ag2Name:"代理 2 名字",ag2Wa:"代理 2 电话（WhatsApp）",ag2Ren:"代理 2 REN / Rent code",ag3Name:"代理 3 名字",ag3Wa:"代理 3 电话（WhatsApp）",ag3Ren:"代理 3 REN / Rent code"});
+Object.assign(L.ms.b,{ag2Name:"Nama ejen 2",ag2Wa:"Telefon ejen 2 (WhatsApp)",ag2Ren:"REN ejen 2 / Rent code",ag3Name:"Nama ejen 3",ag3Wa:"Telefon ejen 3 (WhatsApp)",ag3Ren:"REN ejen 3 / Rent code"});
+Object.assign(L.en.b,{ag2Name:"Agent 2 name",ag2Wa:"Agent 2 phone (WhatsApp)",ag2Ren:"Agent 2 REN / Rent code",ag3Name:"Agent 3 name",ag3Wa:"Agent 3 phone (WhatsApp)",ag3Ren:"Agent 3 REN / Rent code"});
 const bt=k=>t("b")[k];
 const num=v=>has(v)?Number(v)||0:0;
 const bTotals=b=>{const adv=has(b.advance)?num(b.advance):num(b.bookingFee);const earn=num(b.bookingFee);const sub=adv+num(b.secDep)+num(b.utilDep)+num(b.accDep);const balance=r2(sub-earn);const fees=num(b.fees)+num(b.disb);return{adv,earn,sub,balance,fees,grand:r2(balance+fees),total:balance}};
@@ -2003,7 +2008,7 @@ function bookingPanel(l){
 }
 /* agent settings remembered between bookings */
 let agentPrefs={};
-const AG=["agBank","agAcct","agName","agRen","agWa","feeM","sst","execDays"];
+const AG=["agBank","agAcct","agName","agRen","agWa","ag2Name","ag2Wa","ag2Ren","ag3Name","ag3Wa","ag3Ren","feeM","sst","execDays"];
 /* form */
 const BF=["no","date","status","start","termY","optY","rent","earnM","bookingFee","earnBy","earnDate","keysDate","secM","secDep","utilM","utilDep","advM","advance","fees","disb","accDep","payMethod",
   "execDays","interest","feeM","sst","feeAmt","agBank","agAcct","agName","agRen",
@@ -2597,7 +2602,7 @@ function renderSettings(){
     ${sec("tpl",S.tpl,`<p class="hint" style="margin:0 0 12px">${esc(S.tplHint)} {agent} {url} {deal}</p><div class="fields">${tpls}</div>`)}
     ${sec("ai",S.ai,`<div id="aiBox">${aiPanel()}</div>`)}
     ${sec("inv",yt("invDef"),`<p class="hint" style="margin:0 0 8px">${esc(yt("invDefHint"))}</p><textarea id="invDefTa" rows="14" ${dis}>${esc(invZonesText())}</textarea>`)}
-    ${sec("agent",S.agent,`<div class="fields">${ag("agName")}${ag("agRen",'placeholder="PEA / REN"')}${ag("agWa",'inputmode="tel" placeholder="0123456789"')}${ag("agBank",'placeholder="Maybank"')}${ag("agAcct",'inputmode="numeric"')}
+    ${sec("agent",S.agent,`<div class="fields">${ag("agName")}${ag("agRen",'placeholder="PEA / REN"')}${ag("agWa",'inputmode="tel" placeholder="0123456789"')}${ag("ag2Name")}${ag("ag2Wa",'inputmode="tel" placeholder="0123456789"')}${ag("ag2Ren",'placeholder="REN"')}${ag("ag3Name")}${ag("ag3Wa",'inputmode="tel" placeholder="0123456789"')}${ag("ag3Ren",'placeholder="REN"')}${ag("agBank",'placeholder="Maybank"')}${ag("agAcct",'inputmode="numeric"')}
       ${ag("feeM",'inputmode="decimal"')}${ag("sst",'inputmode="decimal"')}${ag("execDays",'inputmode="numeric"')}<p class="hint full" style="margin:0">${esc(S.agentHint)}</p></div>`)}
     ${on("weather")?sec("weather",S.wT,weatherPanel()):""}
     ${canWrite?sec("covers",S.coversT,`<button class="btn" type="button" data-act="covers">${esc(S.coversB)} ›</button>`):""}
