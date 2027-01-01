@@ -3814,6 +3814,20 @@ async function soShare(text,photoIds,cardPost){
   if(downloads)for(const f of files){try{await downloads.save({filename:f.name,data:f})}catch(e){if(e?.code==="declined")break}}
   toast(sot("shareTip"));
 }
+/* WhatsApp text message with listing photos */
+async function waSharePhotos(l,text){
+  const ids=(l?.photos||[]).slice(0,10);let files=[];
+  try{for(const id of ids){const r=await fetch(img(id));const b=await r.blob();files.push(new File([b],`photo-${files.length+1}.jpg`,{type:b.type||"image/jpeg"}))}}catch(_){files=[]}
+  if(files.length&&navigator.canShare&&navigator.canShare({files})){try{await navigator.share({text,files});return true}catch(e){if(e?.name==="AbortError")return true}}
+  return false;
+}
+document.addEventListener("click",async e=>{
+  const a=e.target.closest("#sendBtn");if(!a||!share||share.ch!=="wa"||share.fmt!=="text")return;
+  const l=listings.find(x=>x.id===openId);if(!l?.photos?.length)return;
+  e.preventDefault();
+  const done=await waSharePhotos(l,share.text);
+  if(!done){window.open(a.href,"_blank","noopener");toast(sot("shareTip"))}
+});
 function wrapLines(ctx,text,maxW){const out=[];let line="";const NS="，。、！？：；）」』”’,.!?:;)%";for(const ch of String(text)){const tst=line+ch;if(ctx.measureText(tst).width>maxW&&line&&!NS.includes(ch)){out.push(line);line=ch.trim()?ch:""}else line=tst}if(line)out.push(line);return out}
 const imgCfg=()=>{try{return JSON.parse(localStorage.getItem("rlb-img")||"{}")||{}}catch(_){return{}}};
 const hashStr=x=>{let h=0;for(const ch of String(x||""))h=(h*31+ch.charCodeAt(0))|0;return Math.abs(h)};
