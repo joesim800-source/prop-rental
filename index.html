@@ -812,7 +812,7 @@ async function deleteListing(){
 }
 
 /* ================= share to customer ================= */
-function buildMsg(l,lg,inclAddr,inclRef){
+function buildMsg(l,lg,inclAddr,inclRef,inclVid){
   const d=L[lg],m=d.m,out=[];
   if(l.area)out.push("📍 "+l.area);
   const mapQ=[l.condo,l.area].filter(Boolean).join(", ");
@@ -829,6 +829,8 @@ function buildMsg(l,lg,inclAddr,inclRef){
   out.push(...msgPriceLines(l,lg));
   if(l.description){out.push("");out.push(l.description)}
   out.push("");add(m.avail,fmtDate(l.availableFrom,lg));
+  const vl=inclVid?vidLines(l,lg):"";
+  if(vl){out.push("");out.push(vl.trim())}
   out.push("");out.push(m.interested);
   const ags=[["agName","agWa","agRen"],["ag2Name","ag2Wa","ag2Ren"],["ag3Name","ag3Wa","ag3Ren"]].map(([n,w,r])=>({n:agentPrefs[n],w:agentPrefs[w],r:agentPrefs[r]})).filter(x=>x.n||x.w);
   for(const a of ags){out.push("");const hd=[a.n,a.r?"REN "+a.r:""].filter(Boolean).join(" · ");if(hd)out.push("👤 "+hd);if(a.w){out.push("📱 "+a.w);out.push("💬 WhatsApp: "+waPhone(a.w))}}
@@ -837,7 +839,7 @@ function buildMsg(l,lg,inclAddr,inclRef){
 function openShare(preset){share={lang,ch:"wa",fmt:"text",inclPhotos:true,inclRef:false,text:null,edited:false,saved:{},custName:"",custPhone:"",followOn:true,followAt:localDT(defFollow()),leadId:null,inclVid:true,...(preset||{})};mode="share";renderShare()}
 function renderShare(){
   const l=listings.find(x=>x.id===openId);if(!l){closeSheet();return}
-  if(!share.edited)share.text=buildMsg(l,share.lang,false,share.inclRef)+(share.inclVid!==false?vidLines(l,share.lang):"");
+  if(!share.edited)share.text=buildMsg(l,share.lang,false,share.inclRef,share.inclVid!==false);
   const ph=l.photos||[];
   $("#sheet").innerHTML=`<div class="sheet-bar"><div class="wrap"><button class="btn ghost" type="button" data-act="back-detail">‹ ${t("back")}</button><h2>${t("shareT")}</h2></div></div>
   <div class="wrap sheet-main">
